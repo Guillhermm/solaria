@@ -1,0 +1,114 @@
+{
+  "id": "jupiter-opal-2020a",
+  "sourceId": "jupiter-opal-2020a",
+  "title": "Jupiter, HST OPAL global map, 2020-08-24",
+  "target": {
+    "value": {
+      "name": "Jupiter",
+      "type": "planet"
+    },
+    "source": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020_all_v2_readme.txt",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Hubble Space Telescope",
+    "source": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020_all_v2_readme.txt",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "WFC3/UVIS"
+    ],
+    "source": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020_all_v2_readme.txt",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F631N"
+      },
+      {
+        "id": "F502N"
+      },
+      {
+        "id": "F395N"
+      }
+    ],
+    "source": "https://doi.org/10.3847/1538-4365/ab775f",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F631N",
+          "color": "red"
+        },
+        {
+          "bandId": "F502N",
+          "color": "green"
+        },
+        {
+          "bandId": "F395N",
+          "color": "blue"
+        }
+      ]
+    },
+    "source": "https://doi.org/10.3847/1538-4365/ab775f",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020_all_v2_readme.txt",
+    "status": "verified"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2020-08-24",
+      "end": "2020-08-25"
+    },
+    "source": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020a_f395n_v1_globalmap.fits",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Maps from images navigated by ellipsoid limb fitting, mosaicked over 360 degrees of longitude at 10 pixels per degree, with limb darkening removed by a Minnaert correction; the color image is made from F631N (red), F502N (green) and F395N (blue) with slight contrast enhancement.",
+    "source": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020_all_v2_readme.txt",
+    "status": "verified"
+  },
+  "caveats": [
+    "A map assembled from several exposures over one rotation of Jupiter (about 8 to 11 hours), not a single picture.",
+    "Longitude is rolled so the Great Red Spot sits at the horizontal center of every frame, so the map's own edge is not at the image edge.",
+    "Cropped to 77 degrees north to 72 degrees south, the same for all ten maps, to remove colored edge pixels near the poles in the 2021 to 2025 maps."
+  ],
+  "rollX": 2480,
+  "validation": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 3600,
+    "height": 1490,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 512,
+      "height": 212
+    },
+    "preview": {
+      "width": 2048,
+      "height": 848
+    }
+  },
+  "crop": {
+    "x": 0,
+    "y": 130,
+    "width": 3600,
+    "height": 1490
+  }
+}

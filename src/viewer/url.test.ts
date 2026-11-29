@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { maxZoom, parseViewerParams, serializeViewerParams } from "./url";
+import { maxZoom, modeForKey, parseViewerParams, serializeViewerParams } from "./url";
 
 const IMAGE = { width: 42208, height: 9870 };
 
@@ -128,6 +128,59 @@ describe("light mode in the URL", () => {
     expect(search).toBe("?mode=light&band=c&x=10&y=20&z=2");
     expect(parseViewerParams(search, IMAGE, ["explore", "light"], undefined, LIGHT)).toEqual(state);
     expect(serializeViewerParams({ ...state, light: { set: "sun", band: 0 } }, undefined, LIGHT)).toBe("?mode=light&x=10&y=20&z=2");
+  });
+});
+
+describe("timeline mode in the URL", () => {
+  const SETS = {
+    sets: [
+      { id: "sun", imageIds: ["a", "b", "c"] },
+      { id: "jupiter", imageIds: ["j1", "j2", "j3"], axis: "date" as const },
+    ],
+  };
+  const MODES = ["explore", "light", "timeline"] as const;
+
+  it("is offered only by a set with a date axis, and light only by a band axis", () => {
+    expect(parseViewerParams("?mode=timeline", IMAGE, MODES).mode).toBe("explore");
+    expect(parseViewerParams("?mode=timeline", IMAGE, MODES, undefined, { sets: [SETS.sets[0]] }).mode).toBe("explore");
+    expect(parseViewerParams("?mode=timeline", IMAGE, MODES, undefined, SETS).mode).toBe("timeline");
+    expect(parseViewerParams("?mode=light", IMAGE, MODES, undefined, { sets: [SETS.sets[1]] }).mode).toBe("explore");
+    expect(parseViewerParams("?mode=light", IMAGE, MODES, undefined, SETS).mode).toBe("light");
+  });
+
+  it("reads the set and the frame, falling back to the first of the axis", () => {
+    expect(parseViewerParams("?mode=timeline&frame=j2", IMAGE, MODES, undefined, SETS).light).toEqual({ set: "jupiter", band: 1 });
+    expect(parseViewerParams("?mode=timeline&set=sun&frame=j3", IMAGE, MODES, undefined, SETS).light).toEqual({ set: "jupiter", band: 2 });
+    expect(parseViewerParams("?mode=timeline&band=j2", IMAGE, MODES, undefined, SETS).light).toEqual({ set: "jupiter", band: 0 });
+    expect(parseViewerParams("?mode=light&frame=j2", IMAGE, MODES, undefined, SETS).light).toEqual({ set: "sun", band: 0 });
+  });
+
+  it("serializes the frame with the view and round-trips", () => {
+    const state = { mode: "timeline" as const, view: { x: 10, y: 20, z: 2 }, light: { set: "jupiter", band: 2 } };
+    const search = serializeViewerParams(state, undefined, SETS);
+    expect(search).toBe("?mode=timeline&frame=j3&x=10&y=20&z=2");
+    expect(parseViewerParams(search, IMAGE, MODES, undefined, SETS)).toEqual(state);
+    expect(serializeViewerParams({ ...state, light: { set: "jupiter", band: 0 } }, undefined, SETS)).toBe("?mode=timeline&x=10&y=20&z=2");
+  });
+
+  it("writes the second date set by id", () => {
+    const two = { sets: [...SETS.sets, { id: "saturn", imageIds: ["s1", "s2"], axis: "date" as const }] };
+    const state = { mode: "timeline" as const, view: null, light: { set: "saturn", band: 1 } };
+    const search = serializeViewerParams(state, undefined, two);
+    expect(search).toBe("?mode=timeline&set=saturn&frame=s2");
+    expect(parseViewerParams(search, IMAGE, MODES, undefined, two)).toEqual(state);
+  });
+});
+
+describe("modeForKey", () => {
+  it("maps E, C, L and T to the offered modes, either case", () => {
+    const offered = ["explore", "compare", "light", "timeline"] as const;
+    expect(["e", "C", "l", "T"].map((k) => modeForKey(k, offered))).toEqual(["explore", "compare", "light", "timeline"]);
+  });
+  it("ignores a mode that is not offered and any other key", () => {
+    expect(modeForKey("t", ["explore", "light"])).toBeUndefined();
+    expect(modeForKey("l", ["explore", "timeline"])).toBeUndefined();
+    expect(modeForKey("Tab", ["explore", "timeline"])).toBeUndefined();
   });
 });
 

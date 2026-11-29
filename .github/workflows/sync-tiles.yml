@@ -8,6 +8,16 @@ on:
         default: all
         options:
           - all
+          - jupiter-opal-2015a
+          - jupiter-opal-2016a
+          - jupiter-opal-2017a
+          - jupiter-opal-2018a
+          - jupiter-opal-2019a
+          - jupiter-opal-2020a
+          - jupiter-opal-2021a
+          - jupiter-opal-2022b
+          - jupiter-opal-2024c
+          - jupiter-opal-2025a
           - moon-apollo-11-lroc-nac-2011-11-05
           - moon-apollo-11-lroc-nac-ortho-2011-01-22
           - nili-patera-hirise-2007-06-30

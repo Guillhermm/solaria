@@ -10,6 +10,7 @@ import {
   positionFromPointer,
   preloaded,
   railKey,
+  setsOf,
   shownBands,
   stopCenter,
   wavelengthLabel,
@@ -208,5 +209,19 @@ describe("shownBands", () => {
   it("names both ends of a stop's fade, wherever the rail already is", () => {
     expect(shownBands(1, 7, { from: 6, to: 1 })).toEqual([6, 1]);
     expect(shownBands(4, 7, { from: 4, to: 4 })).toEqual([4]);
+  });
+});
+
+describe("setsOf", () => {
+  const mixed = { sets: [{ id: "sun", imageIds: ["a", "b"] }, { id: "jup", imageIds: ["c", "d"], axis: "date" as const }, { id: "x", imageIds: ["e", "f"], axis: "band" as const }] };
+  it("splits the sets by axis, an absent axis being band", () => {
+    expect(setsOf(mixed).map((s) => s.id)).toEqual(["sun", "x"]);
+    expect(setsOf(mixed, "date").map((s) => s.id)).toEqual(["jup"]);
+    expect(setsOf({ sets: [] }, "date")).toEqual([]);
+  });
+  it("keeps the frame parameter out of Light and the band parameter out of Timeline", () => {
+    expect(lightParams({ set: "jup", band: 1 }, mixed, "date")).toEqual([["frame", "d"]]);
+    expect(lightParams({ set: "jup", band: 1 }, mixed)).toEqual([]);
+    expect(lightParams({ set: "sun", band: 1 }, mixed, "date")).toEqual([]);
   });
 });

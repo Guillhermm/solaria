@@ -47,6 +47,9 @@ const TO_ANGSTROM: Record<NonNullable<Band["wavelength"]>["unit"], number> = { Ã
 // For ordering only; what users see keeps the stated unit.
 const angstroms = (w: NonNullable<Band["wavelength"]>) => w.value * TO_ANGSTROM[w.unit];
 
+// A month stands for its first day, so months and days compare as dates.
+const dayOf = (d: string) => (d.length === 7 ? `${d}-01` : d);
+
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 type Draft<T> = { [K in keyof T]?: T[K] | undefined };
@@ -287,7 +290,7 @@ export const validateImage = (raw: unknown, file: string): Result<ImageManifest>
       "id", "sourceId", "title", "target", "observatory", "instruments", "bands", "colorMapping",
       "productType", "tiles", "validation", "mock",
     ],
-    ["releasedAt", "observedAt", "processing", "pixelScale", "fieldOfView", "orientation", "caveats", "footprint", "crop", "maxPixelRatio"],
+    ["releasedAt", "observedAt", "processing", "pixelScale", "fieldOfView", "orientation", "caveats", "footprint", "crop", "rollX", "maxPixelRatio"],
   );
   if (!o) return bad(c);
   const n = c.errors.length;
@@ -328,6 +331,7 @@ export const validateImage = (raw: unknown, file: string): Result<ImageManifest>
           }, true)
         : undefined,
     crop: optionalCrop(c, o),
+    rollX: "rollX" in o ? int(c, o.rollX, "rollX", 0) : undefined,
     maxPixelRatio:
       "maxPixelRatio" in o
         ? typeof o.maxPixelRatio === "number" && Number.isFinite(o.maxPixelRatio) && o.maxPixelRatio >= 1
@@ -339,7 +343,7 @@ export const validateImage = (raw: unknown, file: string): Result<ImageManifest>
     mock: bool(c, o.mock, "mock"),
   });
   if (value) {
-    for (const k of ["releasedAt", "observedAt", "processing", "pixelScale", "fieldOfView", "orientation", "caveats", "footprint", "crop", "maxPixelRatio"] as const) {
+    for (const k of ["releasedAt", "observedAt", "processing", "pixelScale", "fieldOfView", "orientation", "caveats", "footprint", "crop", "rollX", "maxPixelRatio"] as const) {
       if (value[k] === undefined) delete value[k];
     }
   }
@@ -575,18 +579,44 @@ export const validatePair = (raw: unknown, file: string): Result<ComparePair> =>
 
 export const validateBandSet = (raw: unknown, file: string): Result<BandSet> => {
   const c = newCtx(file);
-  const o = object(c, raw, "", GROUP_KEYS);
+  const o = object(c, raw, "", GROUP_KEYS, ["axis", "frames", "trend", "scaleNote"]);
   if (!o) return bad(c);
   const n = c.errors.length;
-  const value = finish<BandSet>(
-    c,
-    n,
-    group(c, o, (v, p) => {
-      const ids = arrayOf(c, v, p, (x, q) => str(c, x, q), true);
-      if (ids && ids.length < 2) return fail(c, p, "at least two image ids", ids);
-      return distinct(c, ids, p);
-    }) as Draft<BandSet>,
-  );
+  const g = group(c, o, (v, p) => {
+    const ids = arrayOf(c, v, p, (x, q) => str(c, x, q), true);
+    if (ids && ids.length < 2) return fail(c, p, "at least two image ids", ids);
+    return distinct(c, ids, p);
+  });
+  const axis = "axis" in o ? oneOf<"band" | "date">(c, o.axis, "axis", ["band", "date"]) : undefined;
+  let frames = "frames" in o
+    ? arrayOf(c, o.frames, "frames", (v, p) => {
+        const m = c.errors.length;
+        const fo = object(c, v, p, ["label"], ["caveat"]);
+        return fo && finish<{ label: string; caveat?: string }>(c, m, {
+          label: str(c, fo.label, `${p}.label`),
+          ...("caveat" in fo ? { caveat: str(c, fo.caveat, `${p}.caveat`) } : {}),
+        });
+      }, true)
+    : undefined;
+  const trend = "trend" in o ? str(c, o.trend, "trend") : undefined;
+  if (trend !== undefined && axis !== "date") fail(c, "trend", 'absent on a band axis; a trend belongs to axis "date"', trend);
+  const scaleNote = "scaleNote" in o ? str(c, o.scaleNote, "scaleNote") : undefined;
+  if (frames && axis !== "date") frames = fail(c, "frames", 'absent on a band axis; frames belong to axis "date"', frames);
+  if (frames && g.imageIds && frames.length !== g.imageIds.length) {
+    frames = fail(c, "frames", `one frame per image (${g.imageIds.length})`, `${frames.length} frames`);
+  }
+  if (axis === "date") {
+    if (!("frames" in o)) c.errors.push(`${file}: frames: missing (a date axis names each frame)`);
+    if (g.differs && !g.differs.date) fail(c, "differs.date", 'true on a date axis', false);
+    if (g.registration && g.registration.transform !== "none") fail(c, "registration.transform", 'none on a date axis (the frames share one pixel grid)', g.registration.transform);
+  }
+  const value = finish<BandSet>(c, n, { ...g, axis, frames, trend, scaleNote } as Draft<BandSet>);
+  if (value) {
+    if (value.axis === undefined) delete value.axis;
+    if (value.frames === undefined) delete value.frames;
+    if (value.trend === undefined) delete value.trend;
+    if (value.scaleNote === undefined) delete value.scaleNote;
+  }
   return result(c, value);
 };
 
@@ -690,6 +720,9 @@ export const validateContent = (files: { path: string; raw: unknown }[]): Result
     if (crop && (crop.x + crop.width > src.file.width || crop.y + crop.height > src.file.height)) {
       errors.push(`${file}: crop: (${crop.x}, ${crop.y}) + ${crop.width} x ${crop.height} lies outside the source file (${src.file.width} x ${src.file.height})`);
     }
+    if (img.rollX !== undefined && img.rollX >= (crop ? crop.width : src.file.width)) {
+      errors.push(`${file}: rollX: ${img.rollX} is not below the width of ${crop ? "the crop" : "the source file"} (${crop ? crop.width : src.file.width})`);
+    }
     const [w, h, what] = crop ? [crop.width, crop.height, "the crop"] : [src.file.width, src.file.height, "the source file"];
     if (img.tiles.width !== w) errors.push(`${file}: tiles.width: expected ${w} (${what}), got ${img.tiles.width}`);
     if (img.tiles.height !== h) errors.push(`${file}: tiles.height: expected ${h} (${what}), got ${img.tiles.height}`);
@@ -760,6 +793,24 @@ export const validateContent = (files: { path: string; raw: unknown }[]): Result
     const file = fileOf.get(set)!;
     const members = set.imageIds.map((id) => images.get(id)).filter((i) => i !== undefined);
     if (members.length !== set.imageIds.length) continue;
+    if (set.axis === "date") {
+      const [first] = members;
+      members.forEach((img, i) => {
+        if (img.tiles.width !== first.tiles.width || img.tiles.height !== first.tiles.height) {
+          errors.push(`${file}: imageIds[${i}]: image "${img.id}" is ${img.tiles.width} x ${img.tiles.height}, expected ${first.tiles.width} x ${first.tiles.height} like "${first.id}" (a date axis is one pixel grid)`);
+        }
+        const start = img.observedAt?.value.start;
+        if (start === undefined) {
+          errors.push(`${file}: imageIds[${i}]: image "${img.id}" has no observedAt; a date axis is ordered by observation`);
+          return;
+        }
+        const prev = members[i - 1]?.observedAt?.value.start;
+        if (prev !== undefined && dayOf(start) <= dayOf(prev)) {
+          errors.push(`${file}: imageIds[${i}]: ${start} does not come after ${prev}; a date axis is ordered by observation`);
+        }
+      });
+      continue;
+    }
     members.forEach((img, i) => {
       if (img.bands.value.length !== 1) errors.push(`${file}: imageIds[${i}]: image "${img.id}" has ${img.bands.value.length} bands, expected one per rail stop`);
     });

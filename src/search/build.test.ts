@@ -65,6 +65,21 @@ describe("buildSearchIndex (design.md 15.2, Q1 and Q3)", () => {
     expect(index.example).toBe("500, 150");
   });
 
+  it.each([
+    ["date", "timeline"],
+    ["band", "light"],
+  ] as const)("links a %s-axis set's labels and place to ?mode=%s", (axis, mode) => {
+    // Timeline shows no feature labels, so its link leaves labels=1 out.
+    const labels = axis === "band" ? "&labels=1" : "";
+    const content = fixture();
+    content.images.push({ ...fx.image(), id: "demo-b", title: "Demo image b" });
+    content.bandSets = [{ ...fx.bandSet(), imageIds: ["demo", "demo-b"], axis }];
+    content.labels = [{ ...fx.labelSet(), imageIds: ["demo", "demo-b"] }];
+    const index = buildSearchIndex(content);
+    expect(index.entries.find((e) => e.text === "Feature B")!.href).toBe(`/demo/?mode=${mode}${labels}&x=900&y=250&z=2.5`);
+    expect(index.places.find((p) => p.href.startsWith("/demo/"))!.href).toBe(`/demo/?mode=${mode}`);
+  });
+
   it("is empty when nothing is published", () => {
     const empty: Content = { sources: [], images: [], journeys: [], pairs: [], bandSets: [], labels: [], weekly: [] };
     expect(buildSearchIndex(empty)).toEqual({ entries: [], places: [], example: "" });
@@ -75,9 +90,9 @@ describe("the index of the real content", () => {
   const content = loadContent({ root: process.cwd(), mode: "production" });
   const index = buildSearchIndex(content);
 
-  it("holds 15 images, 4 labels and the 25 stops that land on one place (Q1)", () => {
+  it("holds 25 images, 4 labels and the 31 stops that land on one place (Q1)", () => {
     const count = (k: string) => index.entries.filter((e) => e.kind === k).length;
-    expect([count("image"), count("label"), count("stop")]).toEqual([15, 4, 25]);
+    expect([count("image"), count("label"), count("stop")]).toEqual([25, 4, 31]);
     expect(index.entries.some((e) => e.text === "Your turn" || e.text === "The Andromeda Galaxy" || e.text === "One Sun, seven bands")).toBe(false);
   });
 

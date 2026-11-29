@@ -18,6 +18,7 @@ import {
   LuArrowLeft,
   LuArrowRight,
   LuChevronDown,
+  LuChevronUp,
   LuInfo,
   LuMaximize,
   LuMinimize,
@@ -39,6 +40,7 @@ import WhatDiffers from "@/components/compare/WhatDiffers";
 import type { CompareView } from "@/components/compare/types";
 import { type Opened, useCompareLayer } from "@/components/compare/useCompareLayer";
 import LightBar from "@/components/light/LightBar";
+import ZoomCap, { capZoom, sheetScaleText } from "@/components/light/ZoomCap";
 import type { LightView } from "@/components/light/types";
 import { type Fade, useLightLayer } from "@/components/light/useLightLayer";
 import { tileSource } from "@/content/tiles";
@@ -47,9 +49,10 @@ import type { Info } from "@/viewer/info";
 import { overviewHeightRem, shapeOf } from "@/viewer/overview";
 import { keyAction, zoomAnnouncement } from "@/viewer/keys";
 import { type SheetState, stepSheet } from "@/viewer/sheet";
-import { type CompareOptions, type CompareState, DEFAULT_SPLIT, type Layout, type Mode, LAYOUTS, maxZoom, parseCompareParams, parseViewerParams, serializeViewerParams } from "@/viewer/url";
-import { bandValueText, type LightOptions, type LightState, nearestStop, parseLightParams, shownBands, stopBand, wavelengthLabel } from "@/viewer/light";
+import { type CompareOptions, type CompareState, DEFAULT_SPLIT, type Layout, type Mode, LAYOUTS, maxZoom, modeForKey, parseCompareParams, parseViewerParams, serializeViewerParams } from "@/viewer/url";
+import { bandValueText, type LightOptions, type LightState, nearestStop, setsOf, shownBands, stopBand, wavelengthLabel } from "@/viewer/light";
 import { pairCaveats, sides } from "@/viewer/compare";
+import { fillHeightZoom, timelineRail } from "@/viewer/timeline";
 import { dividerValueText } from "@/viewer/divider";
 import { chipText, flipTags, mergeMarks, reticleSide, type Tag } from "@/viewer/route";
 import { type Bounds, clearStop, type DraggedSplit, flightPlan, parseStop, stepStop, stopCompare, stopNumber, stopOf, stopTarget, storySearch, viewBounds, zoomSpan } from "@/viewer/story";
@@ -59,6 +62,7 @@ import { useAttract, useKiosk } from "@/kiosk/useKiosk";
 import { labelView, parseLabelsParam } from "@/viewer/labels";
 import { drawRuler } from "./drawRuler";
 import FeatureLabels, { type LabelPainter } from "./FeatureLabels";
+import MoreMenu from "./MoreMenu";
 import InfoPanel from "./InfoPanel";
 import RouteOverlay from "./RouteOverlay";
 import StoryPanel from "./StoryPanel";
@@ -117,20 +121,23 @@ const settledView = (viewer: OpenSeadragon.Viewer, size: Size) => {
 // What a mode other than Explore adds to the URL.
 type ModeUrl =
   | { mode: "compare"; state: CompareState; defaultPair: string }
-  | { mode: "light"; state: LightState; opts: LightOptions };
+  | { mode: "light" | "timeline"; state: LightState; opts: LightOptions };
 
-// The page's mode and its state come along, so a view change never leaves Compare or Light.
+// The rail's part of a mode's URL: Light steps through bands, Timeline through frames.
+const railUrl = (m?: ModeUrl) => (m && m.mode !== "compare" ? m : undefined);
+
+// The page's mode and its state come along, so a view change never leaves Compare, Light or Timeline.
 const viewUrl = (viewer: OpenSeadragon.Viewer, size: Size, m?: ModeUrl, labels = false) =>
   `${window.location.pathname}${serializeViewerParams(
     {
       mode: m?.mode ?? "explore",
       view: settledView(viewer, size),
       compare: m?.mode === "compare" ? m.state : undefined,
-      light: m?.mode === "light" ? m.state : undefined,
+      light: railUrl(m)?.state,
       labels,
     },
     m?.mode === "compare" ? m.defaultPair : undefined,
-    m?.mode === "light" ? m.opts : undefined,
+    railUrl(m)?.opts,
   )}`;
 
 const compareHref = (imageId: string, pair: string, view: Viewport) =>
@@ -169,19 +176,26 @@ const STORY_MODES: readonly Mode[] = ["story", "explore"];
 const DESKTOP = "(min-width: 64rem)";
 
 const modesFor = (journey: Journey | undefined, compare: CompareOptions | undefined, light: LightOptions | undefined): Mode[] =>
-  journey ? [...STORY_MODES] : ["explore", ...(compare ? (["compare"] as const) : []), ...(light ? (["light"] as const) : [])];
+  journey
+    ? [...STORY_MODES]
+    : [
+        "explore",
+        ...(compare ? (["compare"] as const) : []),
+        ...(light && setsOf(light).length ? (["light"] as const) : []),
+        ...(light && setsOf(light, "date").length ? (["timeline"] as const) : []),
+      ];
 
-// "story:2", "explore", "compare:<pair>:<layout>" or "light:<set>": only what the page renders
+// "story:2", "explore", "compare:<pair>:<layout>", "light:<set>" or "timeline:<set>": only what the page renders
 // from, so a view, divider or band change alone does not re-render it.
 const routeKey = (search: string, journey: Journey | undefined, image: Size, compare: CompareOptions | undefined, light: LightOptions | undefined) => {
   const state = parseViewerParams(search, image, modesFor(journey, compare, light), compare, light);
   if (state.mode === "story" && journey) return `story:${parseStop(search, journey.stops.length)}`;
   if (state.mode === "compare" && state.compare) return `compare:${state.compare.pair}:${state.compare.layout}`;
-  if (state.mode === "light" && state.light) return `light:${state.light.set}`;
+  if ((state.mode === "light" || state.mode === "timeline") && state.light) return `${state.mode}:${state.light.set}`;
   return state.mode;
 };
 
-const MODE_NAMES: Record<Mode, string> = { story: "Story", explore: "Explore", compare: "Compare", light: "Light" };
+const MODE_NAMES: Record<Mode, string> = { story: "Story", explore: "Explore", compare: "Compare", light: "Light", timeline: "Timeline" };
 
 const PHONE = "(max-width: 40rem)";
 const RETICLE_REM = 5.5;
@@ -241,7 +255,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     [pairIds],
   );
   const lightOptions = useMemo(
-    (): LightOptions | undefined => (bandSets.length ? { sets: bandSets.map((b) => ({ id: b.set.id, imageIds: b.set.imageIds })) } : undefined),
+    (): LightOptions | undefined => (bandSets.length ? { sets: bandSets.map((b) => ({ id: b.set.id, imageIds: b.set.imageIds, axis: b.set.axis })) } : undefined),
     [bandSets],
   );
   const route = useSyncExternalStore(
@@ -270,15 +284,24 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
   const [position, setPosition] = useState(() => {
     if (typeof window === "undefined") return 0;
     if (journey && stopBands) return stopBand(stopBands, parseStop(window.location.search, journey.stops.length));
-    return lightOptions ? parseLightParams(window.location.search, lightOptions).band : 0;
+    if (!lightOptions) return 0;
+    const at = parseViewerParams(window.location.search, { width: imageWidth, height: imageHeight }, modesFor(undefined, undefined, lightOptions), undefined, lightOptions);
+    return at.light?.band ?? 0;
   });
   const [fade, setFade] = useState<Fade | null>(null);
   const fadeFrame = useRef(0);
-  const lighting = mode === "light";
+  const lighting = mode === "light" || mode === "timeline";
   // A Journey with a band set shows the rail in Story and Explore alike.
   const lightActive = journey ? (bandSets[0] ?? null) : lighting ? (bandSets.find((b) => b.set.id === routePair) ?? null) : null;
   const bandCount = lightActive?.bands.length ?? 1;
   const band = nearestStop(position, bandCount);
+  // A date set's rail: frames placed by when they were observed (J-05).
+  const timeRail = useMemo(() => {
+    const set = lightActive?.set;
+    if (!lightActive || set?.axis !== "date" || !set.frames) return null;
+    const frames = set.frames;
+    return timelineRail(lightActive.bands.map(({ image: b }, i) => ({ ...frames[i], observed: b.observedAt?.value.start })));
+  }, [lightActive]);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [blinkPlaying, setBlinkPlaying] = useState(true);
   const [showMoving, setShowMoving] = useState(false);
@@ -325,20 +348,23 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
   const [openLabel, setOpenLabel] = useState<string | null>(null);
   const [viewerReady, setViewerReady] = useState(false);
   const [atMaxZoom, setAtMaxZoom] = useState(false);
+  const capZoomRef = useRef<HTMLSpanElement>(null);
+  const searchOpenRef = useRef<((opener: Element | null) => void) | null>(null);
+  const capMaxRef = useRef<HTMLSpanElement>(null);
   const painterRef = useRef<LabelPainter | null>(null);
   const kiosk = useKiosk();
   const attract = useAttract();
   const router = useRouter();
   // The attract loop's dwell starts when a stop's flight settles (K6).
   const landedRef = useRef<() => void>(() => {});
-  const labelsMode = labels.length > 0 && (mode === "explore" || mode === "light");
+  const labelsMode = labels.length > 0 && (mode === "explore" || lighting);
   const labelsShown = labelsMode && labelsOn && viewerReady;
 
   const size = { width: image.tiles.width, height: image.tiles.height };
   const modeUrl: ModeUrl | undefined = active
     ? { mode: "compare", state: { pair: active.pair.id, layout, split }, defaultPair: pairs[0].pair.id }
     : lighting && lightActive && lightOptions
-      ? { mode: "light", state: { set: lightActive.set.id, band }, opts: lightOptions }
+      ? { mode: mode as "light" | "timeline", state: { set: lightActive.set.id, band }, opts: lightOptions }
       : undefined;
   const labelsInUrl = labelsMode && labelsOn;
   const closeLabelRef = useRef<() => void>(() => {});
@@ -429,6 +455,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       if (xRef.current) xRef.current.textContent = formatInt(view.x);
       if (yRef.current) yRef.current.textContent = formatInt(view.y);
       if (zRef.current) zRef.current.textContent = formatZoom(view.z);
+      if (capZoomRef.current) capZoomRef.current.textContent = capZoom(view.z);
+      if (capMaxRef.current) capMaxRef.current.textContent = capZoom(vp.getMaxZoom() / vp.getHomeZoom());
       // Bounds cover the area inside the margins; screen pixels count from the host's corner.
       const bounds = vp.getBoundsNoRotate(true);
       const scale = (host.clientWidth - margins.left - margins.right) / (bounds.width * width);
@@ -576,6 +604,14 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       // What waits for the flight to land (Show opens a label's description there).
       let afterFlight: (() => void) | null = null;
       let fitted = false;
+      let fillFocus = false; // the held view is Timeline's phone opening, refit as the margins change
+      // The set the URL opens in Timeline, at its focus and the zoom that fills the frame's height.
+      const phoneFocus = (): Viewport | null => {
+        const light = { sets: bandSets.map((b) => ({ id: b.set.id, imageIds: b.set.imageIds, axis: b.set.axis })) };
+        const { light: l } = parseViewerParams(window.location.search, size, modesFor(journey, undefined, light), undefined, light);
+        const at = bandSets.find((b) => b.set.id === l?.set)?.focus;
+        return at ? { x: at.x, y: at.y, z: fillHeightZoom(viewerPx(), size) } : null;
+      };
       let flying = false;
       let started = false;
       const springs = () => {
@@ -691,6 +727,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             if (flying) fly(stopView(j.stops[at]));
             else fitImageBounds(viewBounds(stopView(j.stops[at]), size, viewerPx(), stopCap), 0);
           } else if (heldViewRef.current) {
+            if (fillFocus) heldViewRef.current = phoneFocus() ?? heldViewRef.current;
             const held = heldViewRef.current;
             allow(held);
             if (flying) fly(held, afterFlight ?? undefined, true);
@@ -706,6 +743,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       };
       const moved = () => {
         fitted = false;
+        fillFocus = false;
         holdUrlRef.current = null;
         heldViewRef.current = null;
       };
@@ -785,7 +823,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         // A shared link restores its view; anything invalid in it was already clamped or dropped.
         // A Journey link opens on its stop.
         const compare = pairs.length ? { pairs: pairs.map((p) => p.pair.id), side: window.matchMedia(DESKTOP).matches } : undefined;
-        const light = bandSets.length ? { sets: bandSets.map((b) => ({ id: b.set.id, imageIds: b.set.imageIds })) } : undefined;
+        const light = bandSets.length ? { sets: bandSets.map((b) => ({ id: b.set.id, imageIds: b.set.imageIds, axis: b.set.axis })) } : undefined;
         const { view, mode: asked } = parseViewerParams(window.location.search, { width, height }, modesFor(journey, compare, light), compare, light);
         fitOverlapRef.current = asked === "compare" && !view;
         fitted = !(journey && asked === "story") && !fitOverlapRef.current && (!view || view.z === 1);
@@ -793,6 +831,13 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         if (journey && asked === "story") {
           fitImageBounds(viewBounds(stopView(journey.stops[parseStop(window.location.search, journey.stops.length)]), size, viewerPx(), stopCap), 0);
           requestAnimationFrame(() => land());
+        } else if (!view && asked === "timeline" && window.matchMedia(PHONE).matches && phoneFocus()) {
+          // A phone opens Timeline on the set's subject, filling the height between the bar and
+          // the sheet; Home goes back to the fit.
+          fitted = false;
+          heldViewRef.current = phoneFocus();
+          fillFocus = true;
+          fitImageBounds(viewBounds(heldViewRef.current!, size, viewerPx(), Infinity), 0);
         } else if (view) {
           heldViewRef.current = view;
           allow(view);
@@ -1004,18 +1049,50 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       if (!viewer) return;
       holdUrlRef.current = null;
       if (to === "compare") setCompare({ mode: "compare" });
-      else if (to === "light" && lightOptions) {
-        const set = lightOptions.sets[0];
-        replaceUrl(viewUrl(viewer, { width: imageWidth, height: imageHeight }, { mode: "light", state: { set: set.id, band: nearestStop(position, set.imageIds.length) }, opts: lightOptions }, labelsOn));
+      else if ((to === "light" || to === "timeline") && lightOptions) {
+        const set = setsOf(lightOptions, to === "timeline" ? "date" : "band")[0];
+        // A switch between Light and Timeline changes set, so the rail starts at its first stop.
+        const at = lighting && lightActive?.set.id === set.id ? nearestStop(position, set.imageIds.length) : 0;
+        setPosition(at);
+        replaceUrl(viewUrl(viewer, { width: imageWidth, height: imageHeight }, { mode: to, state: { set: set.id, band: at }, opts: lightOptions }, labelsOn));
       } else replaceUrl(viewUrl(viewer, { width: imageWidth, height: imageHeight }, undefined, labelsOn));
     },
-    [setCompare, lightOptions, position, imageWidth, imageHeight, labelsOn],
+    [setCompare, lightOptions, lighting, lightActive, position, imageWidth, imageHeight, labelsOn],
   );
 
-  // Markers move with the image; a new stop or mode places them again at once.
+  // The overview can open from display: none (Timeline's phone peek); OpenSeadragon sizes its
+  // navigator only on a window resize, so a hidden one would come back blank.
+  useEffect(() => {
+    const overview = overviewRef.current;
+    if (!overview) return;
+    const observer = new ResizeObserver(() => viewerRef.current?.navigator?.updateSize());
+    observer.observe(overview);
+    return () => observer.disconnect();
+  }, []);
+
+  // Phone: the zoom buttons float between the bar (or the top bar) and the sheet, measured.
+  useEffect(() => {
+    const root = rootRef.current;
+    const sheetEl = sheetRef.current;
+    if (!root || !sheetEl) return;
+    const measure = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const above = root.querySelector("[data-testid='light-bar'], [data-testid='compare-bar']") ?? root.querySelector("header");
+      const space = sheetEl.getBoundingClientRect().top - (above?.getBoundingClientRect().bottom ?? 0);
+      root.toggleAttribute("data-tight", window.matchMedia(PHONE).matches && space < 13 * rem);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(sheetEl);
+    observer.observe(root);
+    measure();
+    return () => observer.disconnect();
+  }, [sheet, mode, lightActive, opened]);
+
+  // Markers move with the image; a new stop or mode places them again at once, and the zoom cap
+  // readout gets its first numbers.
   useEffect(() => {
     cameraRef.current?.schedule();
-  }, [story, stop]);
+  }, [story, stop, timeRail]);
 
   // design.md 5.5: the chrome fades after 5 s without input (CSS decides how far, per part
   // and per device). It stays while a panel is open, or while focus or the pointer is in it.
@@ -1062,13 +1139,16 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     const measure = () => {
       const r = root.getBoundingClientRect();
       root.style.setProperty("--ov-right", `${overview.getBoundingClientRect().right - r.left}px`);
-      root.style.setProperty("--controls-room", `${r.right - controls.getBoundingClientRect().left}px`);
+      // Timeline's zoom cap readouts stand above the controls and are wider: the bar keeps clear of them.
+      const cap = controls.querySelector<HTMLElement>("[data-zoom-cap]");
+      const left = Math.min(controls.getBoundingClientRect().left, cap?.getBoundingClientRect().left ?? Infinity);
+      root.style.setProperty("--controls-room", `${r.right - left}px`);
     };
     const observer = new ResizeObserver(measure);
-    for (const el of [root, overview, controls]) observer.observe(el);
+    for (const el of [root, overview, controls, controls.querySelector("[data-zoom-cap]")]) if (el) observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, []);
+  }, [timeRail]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
@@ -1125,10 +1205,16 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     setToast(null);
   }, [drag, story]);
 
+  // "Full credit" opens About at its credit: the bars and the sheet show each credit on one line.
   const openFromCredit = useCallback(() => {
     setSheet("full");
     setToast(null);
-  }, []);
+    requestAnimationFrame(() => {
+      const credit = document.getElementById(`${infoId}-credit`);
+      credit?.scrollIntoView({ block: "start" });
+      credit?.focus({ preventScroll: true });
+    });
+  }, [infoId]);
 
   const announce = useCallback((text: string) => {
     if (liveRef.current) liveRef.current.textContent = text;
@@ -1200,7 +1286,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement;
       if (target.closest?.("input, textarea, select, [contenteditable], [role='slider']")) return;
-      const to = offered.find((m) => m[0] === e.key.toLowerCase());
+      const to = modeForKey(e.key, offered);
       if (!to || to === mode) return;
       e.preventDefault();
       switchMode(to);
@@ -1391,11 +1477,11 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             mode: m?.mode ?? "explore",
             view: { x, y, z },
             compare: m?.mode === "compare" ? m.state : undefined,
-            light: m?.mode === "light" ? m.state : undefined,
+            light: railUrl(m)?.state,
             labels: page.story ? labelsOn && labels.length > 0 : page.labels,
           },
           m?.mode === "compare" ? m.defaultPair : undefined,
-          m?.mode === "light" ? m.opts : undefined,
+          railUrl(m)?.opts,
         );
         return `${window.location.pathname}${params}`;
       },
@@ -1423,7 +1509,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       setLabelsOn(labels.length > 0 && parseLabelsParam(url.search));
       setOpenLabel(null);
       setSheet("peek");
-      if (state.mode === "light" && state.light) setPosition(state.light.band);
+      if ((state.mode === "light" || state.mode === "timeline") && state.light) setPosition(state.light.band);
       holdUrlRef.current = `${url.pathname}${url.search}`;
       replaceUrl(holdUrlRef.current);
       heldViewRef.current = state.view;
@@ -1470,6 +1556,29 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
   const mission = info.fields
     .filter((f) => !f.draft && (f.label === "Observatory" || f.label === "Released"))
     .flatMap((f) => f.values);
+
+  const timeline = Boolean(timeRail && !story);
+  const sheetCredit = (
+    <button type="button" className={styles.sheetCredit} onClick={openFromCredit} data-testid="sheet-credit" data-credit>
+      <span className={styles.sheetCreditLines}>
+        {shownPair && pairSides ? (
+          <>
+            <span className={styles.sheetCreditLine}>Left, {pairSides.left.short}: {info.credit}</span>
+            <span className={styles.sheetCreditLine}>Right, {pairSides.right.short}: {shownPair.movingInfo.credit}</span>
+          </>
+        ) : lightShown ? (
+          lightCredits.map((c) => (
+            <span key={c} className={styles.sheetCreditLine}>
+              {c}
+            </span>
+          ))
+        ) : (
+          <span className={styles.sheetCreditLine}>{info.credit}</span>
+        )}
+      </span>
+      <span className={styles.fullCredit}>Full credit</span>
+    </button>
+  );
 
   return (
     <main
@@ -1604,13 +1713,17 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             About this image
           </button>
           {/* K4: a kiosk runs full screen already, and a copied link has nowhere to go. */}
-          <Search variant="viewer" buttonClassName={styles.iconButton} index={search} here={here} onPick={openHref} />
+          <Search variant="viewer" buttonClassName={`${styles.iconButton} ${styles.wideOnly}`} index={search} here={here} onPick={openHref} openRef={searchOpenRef} />
           {!kiosk && (
-            <button type="button" className={styles.iconButton} onClick={share} aria-label="Share this view">
+            <button type="button" className={`${styles.iconButton} ${styles.wideOnly}`} onClick={share} aria-label="Share this view">
               <LuShare aria-hidden />
             </button>
           )}
-          <ThemeSwitcher />
+          <span className={styles.wideOnly}>
+            <ThemeSwitcher />
+          </span>
+          {/* Phones: Search, Share and Theme fold into one menu so Back and every mode fit. */}
+          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} />
         </div>
       </header>
 
@@ -1623,6 +1736,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             headline={shownPair.pair.headline}
             draft={pairDraft}
             chips={[pairSides.left.short, pairSides.right.short]}
+            onFullCredit={openFromCredit}
             credits={[
               { label: `Left, ${pairSides.left.short}:`, credit: info.credit },
               { label: `Right, ${pairSides.right.short}:`, credit: shownPair.movingInfo.credit },
@@ -1652,19 +1766,28 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         </div>
       )}
 
-      {lightShown && (
+      {/* A Story stop with a pair takes the bar's slot: the compare bar shows, the rail comes back
+          on the next stop. */}
+      {lightShown && !atStop?.view && (
         <div className={styles.compareBar}>
           <LightBar
-            stops={lightShown.bands.map(({ image: b }) => {
-              const spec = b.bands.value[0];
-              return { label: wavelengthLabel(spec), region: spec.region, valueText: bandValueText(spec) };
-            })}
+            stops={
+              timeRail?.stops ??
+              lightShown.bands.map(({ image: b }) => {
+                const spec = b.bands.value[0];
+                return { label: wavelengthLabel(spec), region: spec.region, valueText: bandValueText(spec) };
+              })
+            }
+            time={timeRail?.at ? { at: timeRail.at, gaps: timeRail.gaps, years: timeRail.years, fades: story ? undefined : timeRail.fades } : undefined}
+            caveat={lightShown.set.frames?.[band]?.caveat}
+            trend={lightShown.set.trend}
             position={position}
             onPosition={moveRail}
             showing={lightShown.bands[band].image.title}
             shows={lightShown.bands[band].image.bands.value[0].shows}
             draft={lightDraft}
             credits={lightCredits}
+            onFullCredit={openFromCredit}
             compact={story}
           >
             {lightShown.set.whatDiffers.trim() !== "" && (
@@ -1706,9 +1829,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           className={styles.grip}
           data-testid="sheet-grip"
           onPointerDown={drag.onPointerDown}
-          onPointerMove={drag.onPointerMove}
-          onPointerUp={drag.onPointerUp}
-          onPointerCancel={drag.onPointerCancel}
         >
           {story && journey ? (
             <button
@@ -1732,10 +1852,26 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
               aria-controls={infoId}
             >
               <span className={styles.gripBar} aria-hidden />
-              {sheet === "min" ? "Show overview" : "About this image"}
+              {sheet === "min" && !timeRail ? "Show overview" : "About this image"}
             </button>
           )}
-          {sheet === "peek" && (
+          {/* Timeline on a phone: "What differs?" rides in the header row, in every sheet state. */}
+          {timeRail && !story && lightShown && lightShown.set.whatDiffers.trim() !== "" && (
+            <span className={styles.gripDiffers}>
+              <WhatDiffers
+                note={lightShown.set.whatDiffers}
+                differs={lightShown.set.differs}
+                caveats={[...new Set(lightShown.bands.flatMap((b) => b.info.caveats))]}
+                draft={lightShown.set.validation.status !== "approved"}
+              />
+            </span>
+          )}
+          {timeRail && !story && sheet !== "full" && (
+            <button type="button" className={styles.iconButton} onClick={openInfo} aria-label="Expand the panel">
+              <LuChevronUp aria-hidden />
+            </button>
+          )}
+          {sheet === "peek" && !(timeRail && !story) && (
             <button
               type="button"
               className={styles.iconButton}
@@ -1770,16 +1906,31 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
               <LuTag aria-hidden />
             </button>
           )}
-          <button type="button" className={styles.iconButton} onClick={reset} aria-label="Reset view">
+          <button type="button" className={`${styles.iconButton} ${styles.spare}`} onClick={reset} aria-label="Reset view">
             <LuRotateCcw aria-hidden />
           </button>
           {canFullscreen && !kiosk && (
             <button
               type="button"
-              className={styles.iconButton}
+              className={`${styles.iconButton} ${styles.spare}`}
               onClick={toggleFullscreen}
               aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
             >
+              {fullscreen ? <LuMinimize aria-hidden /> : <LuMaximize aria-hidden />}
+            </button>
+          )}
+          {/* A map's zoom range is shallow: Timeline says how far it goes, and why it stops. */}
+          {timeRail && !story && <ZoomCap zoomRef={capZoomRef} maxRef={capMaxRef} atCap={atMaxZoom} scaleNote={lightShown?.set.scaleNote} />}
+        </div>
+
+        {/* A phone with under 13rem between the bar and the sheet keeps only + and - over the
+            image; reset and fullscreen wait here. */}
+        <div className={styles.spareRow} role="group" aria-label="More view controls">
+          <button type="button" className={styles.iconButton} onClick={reset} aria-label="Reset view">
+            <LuRotateCcw aria-hidden />
+          </button>
+          {canFullscreen && !kiosk && (
+            <button type="button" className={styles.iconButton} onClick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}>
               {fullscreen ? <LuMinimize aria-hidden /> : <LuMaximize aria-hidden />}
             </button>
           )}
@@ -1829,24 +1980,24 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             <span className={styles.key}>Shows</span> {lightShown.bands[band].image.bands.value[0].shows}
           </p>
         )}
-        {!infoOpen && (
-          <button type="button" className={styles.sheetCredit} onClick={openFromCredit} data-testid="sheet-credit" data-credit>
-            {shownPair && pairSides ? (
-              <>
-                <span className={styles.sheetCreditLine}>Left, {pairSides.left.short}: {info.credit}</span>
-                <span className={styles.sheetCreditLine}>Right, {pairSides.right.short}: {shownPair.movingInfo.credit}</span>
-              </>
-            ) : lightShown ? (
-              lightCredits.map((c) => (
-                <span key={c} className={styles.sheetCreditLine}>
-                  {c}
-                </span>
-              ))
-            ) : (
-              info.credit
-            )}
-          </button>
+        {/* Timeline: the credit leads the expanded sheet, under the readouts. */}
+        {timeline && sheetCredit}
+        {!story && timeRail && lightShown?.set.frames?.[band]?.caveat && (
+          <p className={styles.sheetShows} data-testid="sheet-note">
+            <span className={styles.key}>Note</span> {lightShown.set.frames[band].caveat}
+          </p>
         )}
+        {!story && timeRail && lightShown?.set.trend && (
+          <p className={styles.sheetShows} data-testid="sheet-trend">
+            <span className={styles.key}>Trend</span> {lightShown.set.trend}
+          </p>
+        )}
+        {!story && timeRail && lightShown?.set.scaleNote && (
+          <p className={styles.sheetShows} data-testid="sheet-scale">
+            <span className={styles.key}>Scale</span> {sheetScaleText(lightShown.set.scaleNote)}
+          </p>
+        )}
+        {!infoOpen && !timeline && sheetCredit}
 
         <div className={`${styles.info} ${styles.glass}`} hidden={!infoOpen} data-testid="info">
           <InfoPanel id={infoId} info={shownInfo} onClose={closeInfo} titleRef={infoTitleRef} labels={labels} onShowLabel={showLabel} />

@@ -210,5 +210,7 @@ describe("journeyModes", () => {
     expect(journeyModes({ stops: [stop("a")] })).toBe("Story, Explore");
     expect(journeyModes({ stops: [stop("a"), { ...stop("b"), compare: { pairId: "p", split: 50 } }] })).toBe("Story, Explore, Compare");
     expect(journeyModes({ bandSetId: "s", stops: [stop("a")] })).toBe("Story, Explore, Light");
+    expect(journeyModes({ bandSetId: "s", stops: [stop("a")] }, true)).toBe("Story, Explore, Timeline");
+    expect(journeyModes({ stops: [stop("a")] }, true)).toBe("Story, Explore");
   });
 });

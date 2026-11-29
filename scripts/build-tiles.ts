@@ -80,7 +80,7 @@ export interface BuildDeps {
   root: string;
   fetchSource: (src: Source) => Promise<{ path: string; cached: boolean }>;
   decode: (jp2: string) => Promise<string>;
-  tile: (input: string, outDir: string, crop: ImageManifest["crop"]) => Promise<TilePyramid>;
+  tile: (input: string, outDir: string, crop: ImageManifest["crop"], rollX?: number) => Promise<TilePyramid>;
   log: (line: string) => void;
 }
 
@@ -94,7 +94,7 @@ export const buildImage = async (id: string, deps: BuildDeps) => {
   const work = join(deps.root, WORK_DIR, id);
   rmSync(work, { recursive: true, force: true });
   try {
-    const tiles = await deps.tile(path, work, manifest.crop);
+    const tiles = await deps.tile(path, work, manifest.crop, manifest.rollX);
     if (!isDeepStrictEqual(tiles, manifest.tiles)) {
       throw new Error(`${id}: the cut differs from the tiles block in data/images/${id}.json (cut ${JSON.stringify(tiles)})`);
     }
@@ -165,7 +165,7 @@ const main = async () => {
     root,
     fetchSource: (src) => fetchSource(src, { cacheDir: join(root, ".cache", "sources") }),
     decode: decodeJp2,
-    tile: async (input, outDir, crop) => (await tileImage(vips, { input, outDir, crop })).tiles,
+    tile: async (input, outDir, crop, rollX) => (await tileImage(vips, { input, outDir, crop, rollX })).tiles,
     log: (l) => console.log(l),
   });
 };

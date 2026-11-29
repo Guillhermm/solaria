@@ -1,0 +1,27 @@
+{
+  "id": "jupiter-opal-2020a",
+  "title": "Jupiter, HST WFC3/UVIS OPAL global map 2020a, F395N F502N F631N color composite",
+  "pageUrl": "https://archive.stsci.edu/hlsp/opal",
+  "fileUrl": "https://archive.stsci.edu/hlsps/opal/cycle27/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2020a_f395n-f502n-f631n_v1_globalmap.tif",
+  "releaseId": null,
+  "releasedAt": "2015-10-13",
+  "credit": "This work used data acquired from the NASA/ESA HST Space Telescope, associated with OPAL program (PI: Simon, GO13937), and archived by the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS 5-26555. All maps are available at http://dx.doi.org/10.17909/T9G593.",
+  "terms": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "retrievedAt": "2026-11-29",
+  "file": {
+    "format": "tif",
+    "bytes": 25925948,
+    "sha256": "44a4819c324cd0cd5b18191069340ff6acce1575d3778614975b5695d5912585",
+    "width": 3600,
+    "height": 1800
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+  },
+  "mock": false
+}

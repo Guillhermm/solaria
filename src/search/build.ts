@@ -37,9 +37,10 @@ export const centerExample = (width: number, height: number) => `${Math.floor(wi
 export const labelHref = (content: Content, set: LabelSet, label: FeatureLabel) => {
   const first = set.imageIds[0];
   const image = content.images.find((i) => i.id === first)!;
-  const banded = content.bandSets.some((b) => b.imageIds[0] === first && b.imageIds.length === set.imageIds.length && set.imageIds.every((id) => b.imageIds.includes(id)));
+  const banded = content.bandSets.find((b) => b.imageIds[0] === first && b.imageIds.length === set.imageIds.length && set.imageIds.every((id) => b.imageIds.includes(id)));
+  const mode = banded ? (banded.axis === "date" ? "timeline" : "light") : "explore";
   const z = label.r ? Number((Math.min(image.tiles.width, image.tiles.height) / (3 * label.r)).toFixed(2)) : nearestStopZoom(content, first, label);
-  return `/${first}/${serializeViewerParams({ mode: banded ? "light" : "explore", view: { x: label.x, y: label.y, z }, labels: true })}`;
+  return `/${first}/${serializeViewerParams({ mode, view: { x: label.x, y: label.y, z }, labels: true })}`;
 };
 
 export const nearestStop = (content: Content, imageId: string, at: { x: number; y: number }): Stop | null => {
@@ -119,7 +120,7 @@ const places = (content: Content, images: ImageManifest[], journeys: Content["jo
       title: set ? set.title : image.title,
       width: image.tiles.width,
       height: image.tiles.height,
-      href: `/${first}/?mode=${set ? "light" : "explore"}`,
+      href: `/${first}/?mode=${set ? (set.axis === "date" ? "timeline" : "light") : "explore"}`,
     });
   }
   return out;

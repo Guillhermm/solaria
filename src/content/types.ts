@@ -101,6 +101,10 @@ export interface ImageManifest {
   // The box of the source file that was tiled, in source pixels (origin top-left, size in pixels).
   // Absent: the whole file. Adding (x, y) to a point of this image gives its pixel in the product.
   crop?: { x: number; y: number; width: number; height: number };
+  // Columns the tiled image is rolled to the right, wrapping around, so a feature of a cylindrical
+  // map sits where the viewer wants it (column k lands on k + rollX). An integer, 0 up to the width of the
+  // crop (the file without one). Absent: 0.
+  rollX?: number;
   // How far past one screen pixel per image pixel the viewer may magnify this image, for Journey
   // stops and by hand: 2 shows each image pixel as 2 x 2 screen pixels. Absent: 1 (stops stop at
   // native zoom, the hand cap stays 1.1). It magnifies; it adds no detail.
@@ -204,6 +208,15 @@ export interface PairLabel {
 // Light: the same field in several bands, in rail order (at least two).
 export interface BandSet extends ImageGroup {
   imageIds: string[];
+  // What the rail steps through. Absent: "band" (one band per image, ordered by wavelength).
+  // "date": the same field at successive dates, in observation order; `frames` names each stop.
+  axis?: "band" | "date";
+  // One entry per image, in imageIds order; required on a date axis, absent on a band axis.
+  frames?: { label: string; caveat?: string }[];
+  // What the frames show together, one validated sentence; date axis only.
+  trend?: string;
+  // The map scale in words, a short validated text such as "0.1° per pixel"; either axis.
+  scaleNote?: string;
 }
 
 // A named feature on an image, in full-resolution pixels (design.md 14.2). `r` is the extent

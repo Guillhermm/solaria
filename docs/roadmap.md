@@ -26,12 +26,12 @@ Sprints run back to back. Each one ends with a short report, and the next starts
 | 11 | Mars Journey, installable app, smooth zoom | F-05, F-07, T-02, T-03 | done |
 | 12 | Tiles out of git, weekly rebuild, Pillars Journey with Webb, analytics | R-03, W-01, C-05, L-08 (H-01 blocked) | done |
 | 13 | Moon Journey, large originals cut through their crop | J-01 | done |
-| 14 | Jupiter Journey | J-05 | planned |
+| 14 | Jupiter Journey and Timeline mode | J-05 | done |
 
 Deferred on 2026-11-17, not needed for now: sky coordinates in search (F-09)
 and offline support (F-08).
 
-Planned, in this order: Jupiter (J-05), Moon south pole (J-03), Webb and Hubble deep field (J-04), Mars dust storm (J-06).
+Planned, in this order: Moon south pole (J-03), Webb and Hubble deep field (J-04), Mars dust storm (J-06).
 Deferred: Earth deforestation Journey (J-02), to be revisited as a Journey linked to the wildfire app.
 Blocked: half-resolution Andromeda (H-01), by the science review of the half file.
 
@@ -162,7 +162,7 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | J-02 | Earth Journey: deforestation in Rondônia, Brazil, seen by Landsat across decades (Compare across dates); needs careful science on dates, bands and atmospheric correction | deferred |
 | J-03 | Moon south pole Journey: a permanently shadowed crater seen by LROC NAC (dark) and by ShadowCam (inside the shadow), as a Compare; sources and terms not yet checked | planned |
 | J-04 | Deep field Journey: one field seen by Hubble and by Webb (for example SMACS 0723), a band comparison in the Pillars pattern, with lensed galaxies; sources and terms not yet checked | planned |
-| J-05 | Jupiter Journey: the Great Red Spot shrinking across years in Hubble's OPAL (Outer Planets Atmospheres Legacy) maps, as a Compare across dates; rotation and map projection need the science review; sources and terms not yet checked | planned |
+| J-05 | Jupiter Journey: the Great Red Spot shrinking across years in Hubble's OPAL (Outer Planets Atmospheres Legacy) maps, as a Compare across dates. Built as ten maps from 2015 to 2025 rolled to put the spot at the center, in a new Timeline mode, with a 2015 and 2025 Compare (`docs/science/jupiter-grs.md`); its tiles reach R2 when the sync workflow is run | done |
 | J-06 | Mars dust storm Journey: the 2018 global dust storm, before and during, as a Compare; needs a pair with comparable geometry; sources and terms not yet checked | planned |
 | F-01 | Kiosk mode: attract loop, idle reset, no links out | done |
 | F-02 | Detail of the week, rotated at build time (rebuilt weekly by W-01) | done |

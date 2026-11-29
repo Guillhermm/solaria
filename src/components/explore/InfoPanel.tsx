@@ -41,7 +41,9 @@ const InfoPanel = ({ id, info, onClose, titleRef, labels = [], onShowLabel }: In
         </div>
       ))}
       <div className={styles.field}>
-        <dt>Credit</dt>
+        <dt id={`${id}-credit`} tabIndex={-1}>
+          Credit
+        </dt>
         <dd>{info.credit}</dd>
       </div>
     </dl>

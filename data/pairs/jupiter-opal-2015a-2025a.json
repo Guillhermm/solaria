@@ -1,0 +1,41 @@
+{
+  "id": "jupiter-opal-2015a-2025a",
+  "title": "Jupiter, HST OPAL global maps, 2015 and 2025",
+  "imageIds": [
+    "jupiter-opal-2015a",
+    "jupiter-opal-2025a"
+  ],
+  "reference": "jupiter-opal-2015a",
+  "headline": "The Great Red Spot's red cloud region in 2015 and in 2025, at the edge of the colored region",
+  "labels": [
+    {
+      "full": "2015, Hubble WFC3",
+      "short": "2015"
+    },
+    {
+      "full": "2025, Hubble WFC3",
+      "short": "2025"
+    }
+  ],
+  "differs": {
+    "instrument": false,
+    "band": false,
+    "date": true,
+    "illumination": false,
+    "geometry": false,
+    "processing": true
+  },
+  "registration": {
+    "method": "none: both maps share one cylindrical grid; each is rolled in longitude to put the Great Red Spot on column 1800",
+    "transform": "none",
+    "residualPx": 2.78,
+    "notes": "One control point, the center of the Great Red Spot after the roll: column 1799.75 against 1799.91, row 1007.67 against 1004.89 in the cropped image (source rows 1137.67 and 1134.89). The row difference of 2.78 px (0.28 degrees) is measurement scatter of the center; the expected drift is about 0.09 degrees south."
+  },
+  "whatDiffers": "The same planet ten years apart on one grid; the date differs, and so may each map's contrast and viewing geometry, so compare the outline of the red region, not its color or brightness.",
+  "validation": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+  },
+  "mock": false
+}

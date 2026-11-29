@@ -10,6 +10,7 @@ import { journeyOrder, nextJourney } from "@/kiosk/kiosk";
 import { buildSearchIndex } from "@/search/build";
 import { journeyImage, pageMetadata, SITE_DESCRIPTION, thumbnailFor } from "@/seo/seo";
 import { infoFor } from "@/viewer/info";
+import { setFocus } from "@/viewer/timeline";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -81,7 +82,8 @@ const ViewerPage = async ({ params }: Params) => {
             const src = img && content.sources.find((s) => s.id === img.sourceId);
             return img && src ? [{ image: img, info: infoFor(img, src) }] : [];
           });
-          return bands.length === set.imageIds.length ? [{ set, bands }] : [];
+          const focus = setFocus(content.journeys, set.id) ?? undefined;
+          return bands.length === set.imageIds.length ? [{ set, bands, focus }] : [];
         });
 
   // Labels of this image; Show takes its zoom from the stops of the Journeys on the same image.

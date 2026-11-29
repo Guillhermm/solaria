@@ -89,6 +89,14 @@ describe("buildImage", () => {
     expect(existsSync(join(root, ".cache", "tiles-build", "demo"))).toBe(false);
   }, 60_000);
 
+  it("hands the manifest's rollX to the cutter", async () => {
+    const manifest = JSON.parse(readFileSync(join(root, "data/images/demo.json"), "utf8"));
+    writeFileSync(join(root, "data/images/demo.json"), JSON.stringify({ ...manifest, rollX: 150 }));
+    const tile = vi.fn(async (input: string, outDir: string, crop: unknown, rollX?: number) => (await tileImage(vips, { input, outDir, crop: crop as undefined, rollX })).tiles);
+    await buildImage("demo", deps({ tile }));
+    expect(tile.mock.calls[0][3]).toBe(150);
+  }, 60_000);
+
   it("decodes a jp2 source first, cuts the decoded file and removes it", async () => {
     const source = JSON.parse(readFileSync(join(root, "data/sources/demo.json"), "utf8"));
     source.file.format = "jp2";

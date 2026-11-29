@@ -16,13 +16,16 @@ is where development continues.
 
 - Journeys: guided tours with a short validated text per stop and a camera that flies
   there. Published: Andromeda, the Sun, Mars (Nili Patera), the Pillars of Creation (Hubble
-  with Webb), and the Moon (the Apollo 11 landing site).
+  with Webb), the Moon (the Apollo 11 landing site), and Jupiter (the Great Red Spot over a
+  decade of Hubble OPAL maps).
 - Explore: pan and zoom a full-window image with rulers in image pixels, an overview, and a
   share button. The URL holds the view, so a shared link reopens it.
 - Compare: the same place at two moments, as a wipe or side by side, with a note on what
-  differs. Published: the Pillars of Creation (Hubble, 1995 and 2014) and Nili Patera
-  (HiRISE, 2007).
+  differs. Published: the Pillars of Creation (Hubble, 1995 and 2014), Nili Patera
+  (HiRISE, 2007), the Apollo 11 landing site (LROC, 2011) and Jupiter (OPAL, 2015 and 2025).
 - Light: slide through the bands of one image, for example the Sun in seven SDO channels.
+- Timeline: step or play through the same place at successive dates, on a rail spaced by
+  time with the gaps named. Published: Jupiter in ten OPAL maps, 2015 to 2025.
 - Labels: draw the validated feature labels on the image, each with a description.
 - Search: find images, features and Journey stops by name, or go to a pixel by typing two
   numbers. Press `/` to open it. Sky coordinates are deferred (F-09).
