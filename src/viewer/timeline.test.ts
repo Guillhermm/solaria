@@ -184,18 +184,12 @@ describe("fitLabels", () => {
 
 describe("railPriority", () => {
   const edges = new Set([6, 7]);
-  it("leads with the current frame on a wide rail", () => {
-    expect(railPriority(4, 4, 10, edges, false)).toBe(0);
-    expect(railPriority(0, 4, 10, edges, false)).toBe(1);
-    expect(railPriority(7, 4, 10, edges, false)).toBe(1);
-    expect(railPriority(2, 4, 10, edges, false)).toBe(3);
-  });
-
-  it("keeps both ends before the current frame on a phone", () => {
-    expect(railPriority(0, 0, 10, edges, true)).toBe(-1);
-    expect(railPriority(9, 4, 10, edges, true)).toBe(-1);
-    expect(railPriority(4, 4, 10, edges, true)).toBe(0);
-    expect(railPriority(6, 4, 10, edges, true)).toBe(1);
+  it("keeps both ends first, then the current frame, then the years either side of a gap", () => {
+    expect(railPriority(0, 4, 10, edges)).toBe(-1);
+    expect(railPriority(9, 9, 10, edges)).toBe(-1);
+    expect(railPriority(4, 4, 10, edges)).toBe(0);
+    expect(railPriority(6, 4, 10, edges)).toBe(1);
+    expect(railPriority(2, 4, 10, edges)).toBe(3);
   });
 });
 

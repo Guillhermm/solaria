@@ -1143,12 +1143,21 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       const cap = controls.querySelector<HTMLElement>("[data-zoom-cap]");
       const left = Math.min(controls.getBoundingClientRect().left, cap?.getBoundingClientRect().left ?? Infinity);
       root.style.setProperty("--controls-room", `${r.right - left}px`);
+      // About open on a wide screen covers the overview's corner and more: the bar starts 1rem
+      // past the panel, unless that leaves it under 30rem, when it keeps its place by the overview.
+      // Layout boxes, not the panel's entering translate.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const panel = info && !info.hidden && window.matchMedia(DESKTOP).matches ? info.offsetLeft + info.offsetWidth + rem : null;
+      const room = panel === null ? 0 : left - 0.75 * rem - panel;
+      if (panel !== null && room >= 30 * rem) root.style.setProperty("--bar-left", `${panel}px`);
+      else root.style.removeProperty("--bar-left");
     };
+    const info = root.querySelector<HTMLElement>("[data-testid=info]");
     const observer = new ResizeObserver(measure);
-    for (const el of [root, overview, controls, controls.querySelector("[data-zoom-cap]")]) if (el) observer.observe(el);
+    for (const el of [root, overview, controls, controls.querySelector("[data-zoom-cap]"), info]) if (el) observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, [timeRail]);
+  }, [timeRail, infoOpen]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
@@ -1211,8 +1220,17 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     setToast(null);
     requestAnimationFrame(() => {
       const credit = document.getElementById(`${infoId}-credit`);
-      credit?.scrollIntoView({ block: "start" });
-      credit?.focus({ preventScroll: true });
+      if (!credit) return;
+      credit.scrollIntoView({ block: "start" });
+      // A phone's sheet header stays on top: the row lands 1rem below it.
+      const grip = window.matchMedia(PHONE).matches ? document.querySelector("[data-testid=sheet-grip]") : null;
+      let scroller = credit.parentElement;
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+      if (grip && scroller) {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        scroller.scrollTop += credit.getBoundingClientRect().top - (grip.getBoundingClientRect().bottom + rem);
+      }
+      credit.focus({ preventScroll: true });
     });
   }, [infoId]);
 
@@ -1723,7 +1741,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             <ThemeSwitcher />
           </span>
           {/* Phones: Search, Share and Theme fold into one menu so Back and every mode fit. */}
-          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} />
+          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={story ? openInfo : undefined} />
         </div>
       </header>
 

@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { isNew } from "../../src/content/journey";
+import { buildDate } from "../../src/weekly/pick";
 import { homeJourneys } from "./content";
+
+// The build date the Home page used, by the same call (SOLARIA_BUILD_DATE or today).
+const TODAY = buildDate(process.env, new Date());
 
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const source = read("data/sources/andromeda-phat-phast-2025.json");
@@ -169,7 +174,7 @@ test.describe("desktop", () => {
     await page.goto("/");
     const index = page.getByRole("region", { name: "Journeys" });
     const rows = index.getByRole("listitem");
-    await expect(rows.getByRole("heading", { level: 3 })).toHaveText(homeJourneys().map((j) => j.title));
+    await expect(rows.getByRole("heading", { level: 3 })).toHaveText(homeJourneys().map((j) => j.title + (isNew(j, TODAY) ? "New" : "")));
     const mars = JSON.parse(readFileSync("data/journeys/nili-patera.json", "utf8"));
     const rowOf = (title: string) => rows.filter({ has: page.getByRole("heading", { level: 3, name: title, exact: true }) });
     const marsRow = rowOf(mars.title);
@@ -248,6 +253,84 @@ test.describe("phone", () => {
       expect(begin.width).toBeGreaterThan(390 - 2 * 16 - 1);
       await strip(page).getByRole("link", { name: "Open stop 05" }).tap();
       await expect(page).toHaveURL(/\/andromeda\/\?mode=story&stop=5$/);
+    });
+  }
+});
+
+test.describe("Journey cards", () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1016, height: 800 }, { width: 1440, height: 900 }]) {
+    test(`Begin spans the content below 48rem and keeps its size from there (${viewport.width})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      const rows = page.getByRole("region", { name: "Journeys" }).getByRole("listitem");
+      const count = await rows.count();
+      expect(count).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        const row = (await rows.nth(i).boundingBox())!;
+        const begin = (await rows.nth(i).getByRole("link", { name: /^Begin / }).boundingBox())!;
+        if (viewport.width < 768) {
+          expect(Math.abs(begin.width - row.width)).toBeLessThanOrEqual(1);
+          expect(Math.abs(begin.x - row.x)).toBeLessThanOrEqual(1);
+        } else {
+          expect(begin.width).toBeLessThan(12 * 16);
+          expect(begin.x).toBeGreaterThan(row.x + row.width / 2);
+        }
+        // 48 to 64rem: size and Begin go under the text, so it keeps a readable measure.
+        if (viewport.width >= 768 && viewport.width < 1024) expect((await rows.nth(i).locator("h3").locator("..").boundingBox())!.width).toBeGreaterThanOrEqual(20 * 16);
+      }
+    });
+  }
+
+  for (const colorScheme of ["dark", "light"] as const) {
+    test(`a New tag sits in the title of the Journeys still new at build time, and only there (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      const rows = page.getByRole("region", { name: "Journeys" }).getByRole("listitem");
+      const journeys = homeJourneys();
+      test.skip(!journeys.some((j) => isNew(j, TODAY)), "no Journey is new at this build date");
+      for (const j of journeys) {
+        const heading = rows.getByRole("heading", { level: 3 }).filter({ hasText: j.title });
+        if (isNew(j, TODAY)) {
+          await expect(heading).toHaveAccessibleName(`${j.title}, New`);
+          const tag = heading.getByTestId("new-tag");
+          await expect(tag).toBeVisible();
+          // Filled amber: the computed colors are the theme's accent tokens.
+          const colors = await tag.evaluate((el) => {
+            const probe = document.createElement("span");
+            probe.style.color = "var(--accent)";
+            probe.style.backgroundColor = "var(--on-accent)";
+            el.parentElement!.append(probe);
+            const p = getComputedStyle(probe);
+            const want = { background: p.color, color: p.backgroundColor };
+            probe.remove();
+            const s = getComputedStyle(el);
+            return { background: s.backgroundColor, color: s.color, want };
+          });
+          expect({ background: colors.background, color: colors.color }).toEqual(colors.want);
+        } else {
+          await expect(heading).toHaveAccessibleName(j.title);
+          await expect(heading.getByTestId("new-tag")).toHaveCount(0);
+        }
+        await expect(rows.getByRole("link", { name: `Begin ${j.title}`, exact: true })).toBeVisible();
+      }
+    });
+  }
+
+  for (const colorScheme of ["dark", "light"] as const) {
+    test(`scrollbars take the muted text token on a clear track (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      const { color, muted, width } = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const probe = document.createElement("span");
+        probe.style.color = "var(--text-muted)";
+        document.body.append(probe);
+        const muted = getComputedStyle(probe).color;
+        probe.remove();
+        return { color: root.scrollbarColor, muted, width: getComputedStyle(document.body).scrollbarWidth };
+      });
+      expect(color).toBe(`${muted} rgba(0, 0, 0, 0)`);
+      expect(width).toBe("thin");
     });
   }
 });

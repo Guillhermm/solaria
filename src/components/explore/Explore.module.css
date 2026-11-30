@@ -684,6 +684,30 @@ span.wideOnly {
   }
 }
 
+/* Story between 40 and 64rem: the story column leaves the top bar too little room for every
+   control, so it takes the compact form, with About first in More. The bar never wraps. */
+@media (min-width: 40.0625rem) and (max-width: 63.99rem) {
+  .root[data-mode="story"] .bar .wideOnly,
+  .root[data-mode="story"] .about {
+    display: none;
+  }
+
+  .root[data-mode="story"] .more {
+    position: relative;
+    display: block;
+  }
+
+  .root[data-mode="story"] .modes {
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .root[data-mode="story"] .modes button,
+  .root[data-mode="story"] .modes a {
+    padding-inline: var(--space-2);
+  }
+}
+
 .spareRow,
 .gripDiffers {
   display: none;
@@ -904,7 +928,8 @@ span.wideOnly {
 }
 
 .pill:focus-visible,
-.modes button:focus-visible {
+.modes button:focus-visible,
+.modes a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1284,7 +1309,7 @@ span.wideOnly {
 .compareBar {
   position: absolute;
   bottom: var(--bottom);
-  left: calc(max(var(--left), var(--ov-right, 17rem)) + var(--space-3));
+  left: var(--bar-left, calc(max(var(--left), var(--ov-right, 17rem)) + var(--space-3)));
   right: calc(max(var(--edge), var(--controls-room, 3.5rem)) + var(--space-3));
   display: flex;
   justify-content: center;
@@ -1332,7 +1357,7 @@ span.wideOnly {
 }
 
 :global(:root[data-kiosk]) .modes button,
-.modes a {
+:global(:root[data-kiosk]) .modes a {
   display: inline-flex;
   align-items: center;
   min-height: 3.5rem;

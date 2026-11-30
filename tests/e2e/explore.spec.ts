@@ -291,6 +291,28 @@ test.describe("phone, 390 px wide", () => {
     await expect(page.getByRole("region", { name: /Andromeda Galaxy/ })).toBeVisible();
   });
 
+  test("the About credit value wraps inside its row, long URL included", async ({ page }) => {
+    const slug = "/jupiter-opal-2022b/";
+    const source = JSON.parse(readFileSync("data/sources/jupiter-opal-2022b.json", "utf8"));
+    await page.goto(slug);
+    await ready(page);
+    await page.getByRole("button", { name: "About this image", exact: true }).tap();
+    const row = page.locator("dl > div", { has: page.locator('dt:text-is("Credit")') });
+    const value = row.locator("dd");
+    await expect(value).toHaveText(source.credit);
+    // Both edges are read in one frame: the sheet is still settling after the tap.
+    await expect(async () => {
+      const edges = await row.evaluate((el) => {
+        const dd = el.querySelector("dd")!.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return { value: dd.right, row: r.right };
+      });
+      expect(edges.value).toBeLessThanOrEqual(edges.row + 0.5);
+      expect(edges.row).toBeLessThanOrEqual(390);
+    }).toPass();
+    expect(await value.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
   test("on a phone only the zoom buttons dim when idle", async ({ page }) => {
     await page.goto(PATH);
     await ready(page);

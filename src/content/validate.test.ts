@@ -163,6 +163,19 @@ describe("journey rules", () => {
     return errorsOf(validateJourney(s, "data/journeys/demo-tour.json"));
   };
 
+  it("accepts a real newUntil date and keeps it", () => {
+    expect(run((s) => (s.newUntil = "2026-12-31"))).toEqual([]);
+    expect(run((s) => (s.newUntil = "2028-02-29"))).toEqual([]);
+    const r = validateJourney({ ...fx.journey(), newUntil: "2026-12-31" }, "data/journeys/demo-tour.json");
+    expect(r.ok && r.value.newUntil).toBe("2026-12-31");
+    const plain = validateJourney(fx.journey(), "data/journeys/demo-tour.json");
+    expect(plain.ok && "newUntil" in plain.value).toBe(false);
+  });
+  it("rejects a newUntil that is not a real YYYY-MM-DD date", () => {
+    for (const bad of ["2026-12", "2026-02-30", "2026-13-01", "31/12/2026", "2026-12-31T00:00:00Z", "", 20261231, null]) {
+      expect(run((s) => (s.newUntil = bad))[0]).toContain("newUntil: expected a date as YYYY-MM-DD");
+    }
+  });
   it("rejects a stop without sources", () => {
     expect(run((s) => (s.stops[1].sources = []))[0]).toContain("stops[1].sources: expected a non-empty array");
   });

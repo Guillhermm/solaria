@@ -3,6 +3,7 @@ import HomeHero from "@/components/home/HomeHero";
 import InstrumentKey from "@/components/home/InstrumentKey";
 import JourneyIndex, { type JourneyEntry } from "@/components/home/JourneyIndex";
 import WeeklyDetail from "@/components/home/WeeklyDetail";
+import { isNew } from "@/content/journey";
 import { getContent } from "@/content/load";
 import { resolveTileBase } from "@/content/tiles";
 import { orderJourneys } from "@/kiosk/kiosk";
@@ -17,12 +18,13 @@ export const metadata: Metadata = pageMetadata({ path: "/", title: SITE_NAME, de
 
 const entries = (): JourneyEntry[] => {
   const { journeys, images, sources, bandSets } = getContent();
+  const today = buildDate(process.env, new Date());
   return orderJourneys(journeys, images).flatMap((journey) => {
     // A Journey through a band set shows the band it opens on.
     const image = images.find((i) => i.id === (journey.stops[0]?.band ?? journey.imageId));
     const source = image && sources.find((s) => s.id === image.sourceId);
     const timeline = bandSets.find((b) => b.id === journey.bandSetId)?.axis === "date";
-    return image && source ? [{ journey, image, source, timeline }] : [];
+    return image && source ? [{ journey, image, source, timeline, isNew: isNew(journey, today) }] : [];
   });
 };
 

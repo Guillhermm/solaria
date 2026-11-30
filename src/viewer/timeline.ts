@@ -123,14 +123,13 @@ export const fillHeightZoom = (frame: { width: number; height: number }, image: 
   return Math.max(1, frame.height / image.height / fit);
 };
 
-// Which rail label keeps its place first (lower wins). The current frame leads on a wide rail; on
-// a phone the first and last years always show, then the current one, then the years either
-// side of a gap. Labels that are not years (the gap's length) rank 2, the rest 3.
-export const railPriority = (i: number, band: number, count: number, gapEdges: ReadonlySet<number>, phone: boolean) => {
-  const end = i === 0 || i === count - 1;
-  if (phone && end) return -1;
+// Which rail label keeps its place first (lower wins): the first and last years always show,
+// then the current one, then the years either side of a gap. The gap's length ranks 2, the
+// other years 3.
+export const railPriority = (i: number, band: number, count: number, gapEdges: ReadonlySet<number>) => {
+  if (i === 0 || i === count - 1) return -1;
   if (i === band) return 0;
-  return end || gapEdges.has(i) ? 1 : 3;
+  return gapEdges.has(i) ? 1 : 3;
 };
 
 // The date the headline adds after the title, unless the title already says it.

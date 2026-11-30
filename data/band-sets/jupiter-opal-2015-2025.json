@@ -44,7 +44,7 @@
     },
     {
       "label": "2019-06-26",
-      "caveat": "Studies of 2018 to 2020 report that incoming anticyclones tore fragments off the red area, reducing its visible area, while the vortex kept its vorticity."
+      "caveat": "In May and June 2019 anticyclones tore fragments off the red area; this map falls in a pause between those events."
     },
     {
       "label": "2020-08-24"
@@ -68,6 +68,6 @@
     "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
   },
   "mock": false,
-  "trend": "Over recent decades the Great Red Spot's red cloud region got smaller and less elongated, measured at the edge of the colored region; read the maps as a whole, not any single year.",
+  "trend": "Studies covering recent decades report the Great Red Spot's red cloud region getting shorter and less elongated, measured at the edge of the colored region. In these ten maps its length changes little from 2015 to 2020 and is shorter in the last maps of the set; the change in shape is too small to see. Read the maps as a whole, not any single year.",
   "scaleNote": "Hubble OPAL global map, 0.1° per pixel (about 115 km east to west at the Great Red Spot)"
 }

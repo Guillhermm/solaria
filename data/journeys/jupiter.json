@@ -2,13 +2,14 @@
   "slug": "jupiter",
   "imageId": "jupiter-opal-2015a",
   "bandSetId": "jupiter-opal-2015-2025",
+  "newUntil": "2026-12-31",
   "title": "Jupiter, a decade of the Great Red Spot",
-  "summary": "Seven stops through ten Hubble maps of Jupiter, 2015 to 2025: how the Great Red Spot's red cloud region got smaller and less elongated, what a single pair of years cannot show, and why color and brightness are not comparable between maps.",
+  "summary": "How the Great Red Spot's red cloud region got shorter, what a single pair of years cannot show, and why color and brightness are not comparable between maps.",
   "stops": [
     {
       "id": "ten-maps",
       "title": "Ten maps, one planet",
-      "body": "These are ten global maps of Jupiter made with the Hubble Space Telescope, from 2015 to 2025. They come from OPAL, a Hubble program that maps the giant planets about once a year. There is no map for 2023 in this set.\n\nEach map stitches several exposures taken over one turn of the planet into a strip around all 360 degrees of longitude, with 10 pixels to each degree. The color is made from three narrow filters (F631N shown as red, F502N as green, F395N as blue), and the archive calls the color TIF files \"arbitrarily scaled\". So it is not true color, and colors and brightness are not compared from one year to the next.",
+      "body": "These are ten global maps of Jupiter made with the Hubble Space Telescope, from 2015 to 2025. They come from OPAL, a Hubble program that maps the giant planets about once a year. There is no map for 2023 in this set.\n\nEach map stitches several exposures taken over one turn of the planet into a strip around all 360 degrees of longitude, with 10 pixels to each degree. The color is made from three narrow filters (F631N shown as red, F502N as green, F395N as blue), and the archive calls the color TIF files \"arbitrarily scaled\". So it is not true color, and colors and brightness are not comparable from one year to the next.",
       "viewport": {
         "x": 1800,
         "y": 745,
@@ -71,8 +72,8 @@
     },
     {
       "id": "smaller",
-      "title": "Smaller and less elongated",
-      "body": "A 2018 study of spacecraft images from 1979 to 2017 measured the edge of the colored region of the spot getting shorter by 0.194 degrees a year and narrower by 0.048 degrees a year. Its aspect ratio, length against width, fell by about 0.011 a year: the spot is becoming less elongated.\n\nThis map is 2018. Step back to 2015 and forward again and compare the outline of the red region by eye, keeping in mind that it is measured at the edge of the colored region.",
+      "title": "Smaller",
+      "body": "A 2018 study of spacecraft images from 1979 to 2017 measured the edge of the colored region of the spot getting shorter by 0.194 degrees a year and narrower by 0.048 degrees a year. Its aspect ratio, length against width, fell by about 0.011 a year: the spot is becoming less elongated.\n\nThis map is 2018. Step back to 2015 and forward to 2025 and compare the length of the red region by eye. Over ten years the length changes more clearly than the shape: the change in elongation is too small to see in these maps.",
       "viewport": {
         "x": 1800,
         "y": 1005,
@@ -94,7 +95,7 @@
     {
       "id": "flaking-2019",
       "title": "2019: fragments torn off",
-      "body": "The 2019 map needs a note. Studies of 2018 to 2020 report that incoming anticyclones tore fragments off the red area, reducing its visible area, while the vortex kept its vorticity. A smaller red area in this one frame does not mean the vortex itself changed.",
+      "body": "In May and June 2019, incoming anticyclones tore large fragments off the red area and reduced its visible area for a while; by October 2019 the red oval had almost recovered (Sanchez-Lavega et al. 2021; BAA Jupiter Section 2019 GRS report). This map was taken on 26 June 2019, in a pause between those events. Hubble wind measurements found no change in its winds linked to the flaking (Wong et al. 2021).",
       "viewport": {
         "x": 1800,
         "y": 1005,
@@ -105,6 +106,10 @@
         {
           "label": "Sanchez-Lavega et al. 2021, Journal of Geophysical Research: Planets",
           "url": "https://doi.org/10.1029/2020JE006686"
+        },
+        {
+          "label": "BAA Jupiter Section, Great Red Spot report for 2019, Part I",
+          "url": "https://britastro.org/wp-content/uploads/2020/06/GRS-2019-report_PartI-2020june-text-v2.pdf"
         },
         {
           "label": "Wong et al. 2021, Geophysical Research Letters",

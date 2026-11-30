@@ -278,6 +278,7 @@ export interface Journey {
   slug: string; // file name and URL segment
   imageId: string;
   bandSetId?: string; // Sprint 8: a band set whose first image is imageId
+  newUntil?: IsoDate; // Home tags the Journey "New" while the build date is on or before this day
   title: string;
   summary: string;
   stops: Stop[];
@@ -719,6 +720,13 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
 - `releasedAt` is null on a source and absent on an image when no source gives a release
   date; About then shows no release row, and the info panel no "Released" line.
 - Tiles, measured: 2,422 files, 22.9 MB of JPEG (27.2 MB on disk), 2.8 to 6.2 MB per channel.
+
+### New Journeys
+
+- `newUntil` (optional, `YYYY-MM-DD`, validated as a real date) marks a Journey as new.
+  `isNew(journey, buildDate)` in `src/content/journey.ts` is true while the build's UTC date is on
+  or before it. It is judged at build time, not in the browser, so the tag can linger up to one
+  weekly rebuild past the date.
 
 ### Journeys through a band set (G-04)
 

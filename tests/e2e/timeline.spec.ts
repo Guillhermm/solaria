@@ -119,9 +119,20 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800
         expect(line.height).toBeLessThan(1.5 * 0.75 * rem);
         const full = page.getByTestId("light-bar").getByTestId("full-credit");
         expect((await full.boundingBox())!.height).toBeGreaterThanOrEqual(2.75 * rem - 0.5);
+        // The credit row is one line; the bar's height follows the Note and Trend text, so what
+        // holds is geometry: the fitted map ends above the bar, and the bar misses the zoom controls.
+        const row = await box(page, "[data-testid=light-bar] [data-credit]");
+        expect(row.height).toBeLessThan(1.5 * 0.75 * rem);
         const bar = await box(page, "[data-testid=light-bar]");
-        // Was 306 px at 1280 before the one-line credits; the Note and Trend text keeps it near 250.
-        expect(bar.height).toBeLessThan(16.5 * rem);
+        const controls = await box(page, "[role=group][aria-label='View controls']");
+        expect(bar.x + bar.width <= controls.x || controls.y + controls.height <= bar.y).toBe(true);
+        // At the fit the map sits centered between the top ruler and the bar: its bottom is that
+        // middle plus the image pixels below the center, at the viewer's scale.
+        const ruler = await box(page, "canvas[data-ruler=top]");
+        const scale = Number(await page.getByTestId("viewer").getAttribute("data-scale"));
+        const centerY = Number((await page.getByTestId("readout").locator("span").nth(3).textContent())!.replace(/\D/g, ""));
+        const mapBottom = (ruler.y + ruler.height + bar.y) / 2 + (read("images", first).tiles.height - centerY) * scale;
+        expect(mapBottom).toBeLessThanOrEqual(bar.y + 1);
         await full.click();
         await expect(page.getByTestId("info")).toBeVisible();
         await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? "")).toMatch(/-credit$/);
@@ -155,6 +166,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800
         expect(found.length).toBeGreaterThan(0);
         expect(shown.some((t) => /\d+ d$/i.test(t))).toBe(true);
         const two = (t: string) => t.slice(-2);
+        const ends = [set.imageIds[0], set.imageIds[set.imageIds.length - 1]].map((id: string) => read("images", id).observedAt.value.start.slice(2, 4));
+        for (const y of ends) expect(shown.map(two)).toContain(y);
         for (const g of found)
           for (const i of [g.from, g.from + 1]) expect(shown.map(two)).toContain(read("images", set.imageIds[i]).observedAt.value.start.slice(2, 4));
       });
@@ -213,7 +226,31 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800
         await expect(full).toBeFocused();
       });
 
+      test("About open on a wide screen leaves Play clear", async ({ page }) => {
+        test.skip(phone || viewport.width < 1280, "desktop");
+        await page.goto(`/${first}/?mode=timeline`);
+        await page.locator("main header").getByRole("button", { name: "About this image" }).click();
+        await expect(page.getByTestId("info")).toBeVisible();
+        await page.waitForTimeout(600);
+        const play = await box(page, "[data-testid=timeline-play]");
+        const panel = await box(page, "[data-testid=info]");
+        const meets = play.x < panel.x + panel.width && panel.x < play.x + play.width && play.y < panel.y + panel.height && panel.y < play.y + play.height;
+        expect(meets, JSON.stringify({ play, panel })).toBe(false);
+      });
+
       if (phone) {
+        test("Full credit focuses the whole credit row, 1rem below the sheet header", async ({ page }) => {
+          await page.goto(`/${journey.slug}/?mode=story&stop=1`);
+          await page.getByTestId("sheet-credit").click();
+          const row = page.locator("[id$='-credit']");
+          await expect(row).toBeFocused();
+          await expect(row.locator("dt")).toHaveText("Credit");
+          await page.waitForTimeout(500);
+          const grip = await box(page, "[data-testid=sheet-grip]");
+          const r = (await row.boundingBox())!;
+          expect(Math.abs(r.y - (grip.y + grip.height + rem))).toBeLessThanOrEqual(2);
+        });
+
         test("the expanded Timeline sheet puts the credit before the Trend", async ({ page }) => {
           await page.goto(`/${first}/?mode=timeline`);
           await page.getByRole("button", { name: "Expand the panel" }).click();

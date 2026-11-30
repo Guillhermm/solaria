@@ -446,6 +446,11 @@ shared by the header, the Home sections and the footer; About keeps its centered
 **Radius**: 0.125rem for buttons, tags and segmented controls; 0.25rem for panels and
 glass. Markers are square. No pills.
 
+**Scrollbars**: thin, thumb `--text-muted` on a transparent track (`scrollbar-color`, so each
+theme and the dark viewer subtree take their own token); the kiosk keeps the full width. A
+WebKit fallback (0.625rem, thumb `--text-2` on hover and `--text` when pressed) applies only
+where `scrollbar-color` is unsupported; forced colors keep the system's scrollbars.
+
 **Elevation**: no drop shadows. Panels separate by glass plus hairline; everything drawn
 over the image (markers, view box, leader lines, crosshair) carries the dark halo.
 
@@ -483,6 +488,7 @@ them). Credits are text.
 | View box | 1px white rectangle with a 1px halo: the part of the image on screen, or in the loupe. |
 | Reticle | Amber bracket, 5.5rem, at the view center, with four white ticks outside it, a center dot and a "STOP 02" tag. Story only. |
 | Draft tag | 1px dashed border at 0.45, Label type. Every text not yet validated carries it. |
+| New tag | On a Home Journey card, inside its title after the text: a filled chip, `--accent` with `--on-accent` text (11.3:1 dark, 5.8:1 light), 1.25rem tall, Label type at weight 500, no border; Highlight with HighlightText in forced colors. Amber otherwise marks actions only; a new Journey is the one exception, chosen in review. Screen readers hear "Title, New". Shown while the Journey's `newUntil` date is on or after the build date. |
 | Placeholder | Field hatched with 1px lines at 135 degrees, labeled "Placeholder". Mockups only. |
 
 ### 6.3 Readouts show computed values only
@@ -621,7 +627,7 @@ of Sprint 14.
   not in equal columns. Year marks are hairlines. An interval longer than 1.5 times the median
   one is drawn as a gap and labeled from the dates ("gap 738 d"). The current frame shows its
   date in a flag over the thumb and in the title line. The slider is named "Date", and its
-  value is spoken as "26 June 2019, frame 5 of 10, has a note".
+  value is spoken as "26 June 2019, frame 5 of 10, has a note". When the rail is too narrow for every year label, the first and last years keep theirs at every width, then the current year, then the years on either side of a gap.
 - **Notes and trend.** A frame with a caveat has a hollow ring for a tick, and the bar shows its
   "Note" line while that frame is current. The set's "Trend" line is always shown.
 - **Play.** Play, Pause and Replay share one button. Playback never starts by itself. It holds
@@ -1394,7 +1400,18 @@ descriptions, stop bodies and credits, all from validated data.
   Light and Timeline bars and the phone sheet, each credit sits on one line, cut with an
   ellipsis, followed by a "Full credit" button. For one image it opens About at the Credit
   field. For a pair it opens a popover with both credits in full (Esc and a click outside close
-  it, and focus returns to the button), since About shows one image.
+  it, and focus returns to the button), since About shows one image. About's whole Credit row
+  takes focus; on a phone it is scrolled to 1rem below the sheet's header.
+- **D22, the top bar is one row (as built, Sprint 14).** Every mode item, button or link, has
+  the same 2.75rem size; only the kiosk enlarges them. Below 40rem, and in Story below 64rem,
+  the bar takes its compact form: the mode tabs and one More menu (Search, Share, Theme; in
+  Story "About this image" comes first). It never wraps or runs off screen.
+- **D23, the bars clear an open About (as built, Sprint 14).** On a wide screen with About
+  open, the compare, Light and Timeline bars start 1rem past the panel's right edge; if that
+  leaves them under 30rem they keep their place by the overview card.
+- **D24, Journey cards between 48 and 64rem (as built, Sprint 14).** The size and Begin go
+  on a second line under the text (number and thumbnail span both lines), so the text keeps
+  at least 20rem; from 64rem the card is one line again.
 - **D21, the phone's zoom buttons yield (as built, Sprint 14).** On a phone the zoom buttons
   float between the bar (or the top bar) and the sheet. With under 13rem of room, only + and -
   stay over the image. Reset and fullscreen move to a row in the sheet.

@@ -140,6 +140,7 @@ export interface Journey {
   slug: string; // file name and URL segment
   imageId: string;
   bandSetId?: string; // a band set whose first image is imageId; its stops may pick a band
+  newUntil?: IsoDate; // Home tags the Journey "New" while the build date is on or before this day
   title: string;
   summary: string;
   stops: Stop[];

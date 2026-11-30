@@ -1,7 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { LuEllipsis, LuMoon, LuSearch, LuShare, LuSun } from "react-icons/lu";
+import { LuEllipsis, LuInfo, LuMoon, LuSearch, LuShare, LuSun } from "react-icons/lu";
 import { useKiosk } from "@/kiosk/useKiosk";
 import { useTheme } from "@/theme/useTheme";
 import styles from "./Explore.module.css";
@@ -10,10 +10,11 @@ import { menuKey, openKey } from "./menu";
 interface MoreMenuProps {
   onSearch: (opener: Element | null) => void;
   onShare?: () => void; // absent in a kiosk
+  onAbout?: () => void; // Story's compact bar has no room for its About button
 }
 
 // Phone top bar: Search, Share and Theme behind one button (WAI-ARIA menu button pattern).
-const MoreMenu = ({ onSearch, onShare }: MoreMenuProps) => {
+const MoreMenu = ({ onSearch, onShare, onAbout }: MoreMenuProps) => {
   const [open, setOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const kiosk = useKiosk();
@@ -22,8 +23,9 @@ const MoreMenu = ({ onSearch, onShare }: MoreMenuProps) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const focusOn = useRef(0);
 
-  type Action = "search" | "share" | "theme";
+  type Action = "about" | "search" | "share" | "theme";
   const items: { action: Action; label: string; icon: ReactNode }[] = [
+    ...(onAbout ? [{ action: "about" as const, label: "About this image", icon: <LuInfo aria-hidden /> }] : []),
     { action: "search", label: "Search", icon: <LuSearch aria-hidden /> },
     ...(onShare ? [{ action: "share" as const, label: "Share this view", icon: <LuShare aria-hidden /> }] : []),
     ...(kiosk
@@ -41,6 +43,8 @@ const MoreMenu = ({ onSearch, onShare }: MoreMenuProps) => {
   const run = (action: Action) => {
     setOpen(false);
     if (action === "search") onSearch(buttonRef.current);
+    // About takes focus to its panel's title.
+    else if (action === "about") onAbout?.();
     else {
       buttonRef.current?.focus();
       if (action === "share") onShare?.();

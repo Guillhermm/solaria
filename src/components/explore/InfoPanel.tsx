@@ -40,10 +40,9 @@ const InfoPanel = ({ id, info, onClose, titleRef, labels = [], onShowLabel }: In
           </dd>
         </div>
       ))}
-      <div className={styles.field}>
-        <dt id={`${id}-credit`} tabIndex={-1}>
-          Credit
-        </dt>
+      {/* "Full credit" lands here: the whole row takes focus. */}
+      <div id={`${id}-credit`} className={`${styles.field} ${styles.creditField}`} tabIndex={-1}>
+        <dt>Credit</dt>
         <dd>{info.credit}</dd>
       </div>
     </dl>

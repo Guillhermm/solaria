@@ -70,11 +70,11 @@ const LightBar = ({ stops, position, onPosition, showing, shows, draft, credits,
     if (!atKey || !rail) return;
     const measure = () => {
       const els = [...rail.querySelectorAll<HTMLElement>("[data-rail-label]")];
-      // A phone keeps both ends first and packs labels closer.
+      // A phone packs labels closer.
       const phone = window.matchMedia("(max-width: 40rem)").matches;
       const boxes = els.map((el) => {
         const r = el.getBoundingClientRect();
-        return { left: r.left, right: r.right, priority: phone && el.dataset.edge ? -1 : Number(el.dataset.priority) };
+        return { left: r.left, right: r.right, priority: Number(el.dataset.priority) };
       });
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       return { els, show: fitLabels(boxes, (phone ? 0.25 : 0.5) * rem), boxes };
@@ -236,7 +236,7 @@ const LightBar = ({ stops, position, onPosition, showing, shows, draft, credits,
     const here = stops[band];
     // On a phone only the current frame, the ends and the gaps compete for room.
     const edges = new Set(time.gaps.flatMap((g) => [g.from, g.from + 1]));
-    const priority = (i: number) => railPriority(i, band, count, edges, false);
+    const priority = (i: number) => railPriority(i, band, count, edges);
     return (
       <section ref={ref} className={`${compare.bar} ${compare.glass} ${styles.bar}`} aria-label="Timeline" data-testid="light-bar" data-timeline data-compact={compact || undefined}>
         <div className={styles.timeline} style={{ "--f": frac(position) } as CSSProperties} data-play={fades ? "" : undefined}>

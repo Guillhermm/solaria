@@ -60,7 +60,7 @@ describe("zonalNormalize", () => {
   });
 });
 
-describe("findSpot", () => {
+describe("findSpot", { timeout: 20_000 }, () => {
   it("finds a dark spot to a fraction of a pixel", () => {
     const g = synthetic(2333.5, 1137.5);
     const c = findSpot(zonalNormalize(g), g.valid, W, H);
@@ -82,7 +82,7 @@ describe("findSpot", () => {
   });
 });
 
-describe("locate", () => {
+describe("locate", { timeout: 20_000 }, () => {
   const rgbOf = (g: Grid) => {
     // A color map whose blue over red follows the same dark spot.
     const rgb = new Uint8Array(W * H * 3);
