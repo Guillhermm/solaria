@@ -88,7 +88,8 @@ is running). The end-to-end suite also runs axe-core on Home and About and measu
 and interaction latency on a throttled phone profile.
 
 CI (`.github/workflows/ci.yml`) runs the same checks plus `npm audit --omit=dev --audit-level=high`,
-which audits the dependencies that ship.
+which audits the dependencies that ship. It runs once per pull request and on each push to `main`;
+a new push to a pull request cancels the run it replaces.
 
 ## Deploy
 

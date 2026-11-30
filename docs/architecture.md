@@ -1045,9 +1045,8 @@ the ones in the repository today.
   already match. It reads `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and
   `R2_BUCKET` from the environment, or from a `.env` file in the repository root when one
   exists (copy `.env.example`), and has no dependency. In GitHub Actions the "Sync tiles to
-  R2" workflow runs it with `--apply` on every push to `main` that changes `public/tiles/` or
-  `data/`, and on demand (uncheck "apply" for a dry run), reading the four `R2_*` repository
-  secrets. The bucket exists and is served at `https://tiles.solariadata.com`.
+  R2" workflow runs it on demand only (uncheck "apply" for a dry run), reading the four `R2_*`
+  repository secrets. The bucket exists and is served at `https://tiles.solariadata.com`.
   `TILE_BASE_URL` (a root-relative path or an https URL, default `/tiles`) is read at build
   time and sets where the viewer loads tiles from; a build serves one base.
 - Look: design tokens in `src/styles/tokens.css` (direction C of the design), Geist and

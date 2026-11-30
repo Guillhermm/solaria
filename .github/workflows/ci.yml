@@ -1,7 +1,12 @@
 name: CI
 on:
+  # Branches other than main get their run from the pull request, so a PR is checked once.
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 env:
