@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { LuPause, LuPlay, LuRepeat } from "react-icons/lu";
 import type { Layout } from "@/viewer/url";
 import styles from "./Compare.module.css";
+import CreditRow from "./CreditRow";
 import { useBarEdges } from "./useBarEdges";
 
 interface CompareBarProps {
@@ -13,6 +14,7 @@ interface CompareBarProps {
   headline: string;
   draft: boolean;
   credits: { label: string; credit: string }[]; // both images, left first
+  onFullCredit?: () => void; // opens About at the credit
   chips: [string, string]; // phone: "Left: 1995"
   blink: { playing: boolean | null; showing: string; onToggle: () => void; onSwap: () => void } | null;
   children?: React.ReactNode; // the "What differs?" control
@@ -22,7 +24,7 @@ const NAMES: Record<Layout, string> = { wipe: "Wipe", side: "Side by side", blin
 
 // design.md 5.6: the layouts, the pair's validated headline and both credits. The credits
 // never fade (the licenses ask that every user can see them).
-const CompareBar = ({ layout, layouts, onLayout, headline, draft, credits, chips, blink, children }: CompareBarProps) => {
+const CompareBar = ({ layout, layouts, onLayout, headline, draft, credits, chips, blink, onFullCredit, children }: CompareBarProps) => {
   const ref = useRef<HTMLElement>(null);
 
   useBarEdges(ref);
@@ -76,13 +78,7 @@ const CompareBar = ({ layout, layouts, onLayout, headline, draft, credits, chips
           </button>
         </div>
       )}
-      <ul className={styles.credits} aria-label="Credits" data-credit>
-        {credits.map((c) => (
-          <li key={c.label}>
-            <span className={styles.creditLabel}>{c.label}</span> {c.credit}
-          </li>
-        ))}
-      </ul>
+      <CreditRow credits={credits} onFullCredit={onFullCredit} />
     </section>
   );
 };

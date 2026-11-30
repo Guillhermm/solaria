@@ -28,7 +28,8 @@
   grid-template-areas:
     "number frame frame"
     ". body body"
-    ". size begin";
+    ". size size"
+    "begin begin begin";
   align-items: center;
   gap: var(--space-3) var(--space-3);
   padding-block: var(--space-4);
@@ -135,6 +136,38 @@
   transition: background-color var(--dur-fast) var(--ease-standard);
 }
 
+/* Below 48rem Begin takes its own row across the content width (the kiosk too). */
+@media (max-width: 47.99rem) {
+  .begin {
+    width: 100%;
+  }
+}
+
+/* A filled amber chip: the one use of amber that is not an action, a new Journey. */
+.new {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  margin-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  vertical-align: 0.2em;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-control);
+}
+
+@media (forced-colors: active) {
+  .new {
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
 .begin:hover {
   background: var(--accent-press);
 }
@@ -186,6 +219,17 @@
     grid-template-areas: "number frame body size begin";
     gap: var(--space-6);
     padding-block: var(--space-5);
+  }
+}
+
+/* 48 to 64rem: five columns crush the text, so size and Begin go under it. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .row {
+    grid-template-columns: 3rem 10.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "number frame body body"
+      "number frame size begin";
+    row-gap: var(--space-3);
   }
 }
 

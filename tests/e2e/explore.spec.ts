@@ -224,7 +224,8 @@ test.describe("phone, 390 px wide", () => {
     await page.goto(PATH);
     await ready(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    for (const name of ["Back to home", "Share this view", "Zoom in", "Zoom out", "Reset view", "About this image"]) {
+    // Share and Theme live in the top bar's More menu on a phone.
+    for (const name of ["Back to home", "More", "Zoom in", "Zoom out", "Reset view", "About this image"]) {
       // The back link names the image it leaves: "Back to home from <title>".
       const target =
         name === "Back to home"
@@ -235,7 +236,9 @@ test.describe("phone, 390 px wide", () => {
       expect(box.x + box.width).toBeLessThanOrEqual(390);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.getByRole("button", { name: /Switch to (light|dark) theme/ })).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    for (const name of ["Share this view", /Switch to (light|dark) theme/])
+      await expect(page.getByRole("menuitem", { name })).toBeInViewport({ ratio: 1 });
   });
 
   test("the sheet holds the readout and overview, and its handle opens the details", async ({ page }) => {
@@ -276,7 +279,9 @@ test.describe("phone, 390 px wide", () => {
     const source = JSON.parse(readFileSync("data/sources/andromeda-phat-phast-2025.json", "utf8"));
     await page.goto(PATH);
     await ready(page);
-    const credit = page.getByRole("button", { name: source.credit, exact: true });
+    // One line with a "Full credit" button; About holds the whole text.
+    const credit = page.getByTestId("sheet-credit");
+    await expect(credit).toHaveAccessibleName(`${source.credit} Full credit`);
     await expect(credit).toBeInViewport({ ratio: 1 });
     expect(await credit.evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
     await page.getByRole("button", { name: "Minimize the panel" }).tap();
@@ -284,6 +289,28 @@ test.describe("phone, 390 px wide", () => {
     await page.getByRole("button", { name: "Show overview" }).tap();
     await credit.tap();
     await expect(page.getByRole("region", { name: /Andromeda Galaxy/ })).toBeVisible();
+  });
+
+  test("the About credit value wraps inside its row, long URL included", async ({ page }) => {
+    const slug = "/jupiter-opal-2022b/";
+    const source = JSON.parse(readFileSync("data/sources/jupiter-opal-2022b.json", "utf8"));
+    await page.goto(slug);
+    await ready(page);
+    await page.getByRole("button", { name: "About this image", exact: true }).tap();
+    const row = page.locator("dl > div", { has: page.locator('dt:text-is("Credit")') });
+    const value = row.locator("dd");
+    await expect(value).toHaveText(source.credit);
+    // Both edges are read in one frame: the sheet is still settling after the tap.
+    await expect(async () => {
+      const edges = await row.evaluate((el) => {
+        const dd = el.querySelector("dd")!.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return { value: dd.right, row: r.right };
+      });
+      expect(edges.value).toBeLessThanOrEqual(edges.row + 0.5);
+      expect(edges.row).toBeLessThanOrEqual(390);
+    }).toPass();
+    expect(await value.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   });
 
   test("on a phone only the zoom buttons dim when idle", async ({ page }) => {

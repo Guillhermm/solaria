@@ -1,0 +1,73 @@
+{
+  "id": "jupiter-opal-2015-2025",
+  "title": "Jupiter in ten OPAL global maps, 2015 to 2025",
+  "imageIds": [
+    "jupiter-opal-2015a",
+    "jupiter-opal-2016a",
+    "jupiter-opal-2017a",
+    "jupiter-opal-2018a",
+    "jupiter-opal-2019a",
+    "jupiter-opal-2020a",
+    "jupiter-opal-2021a",
+    "jupiter-opal-2022b",
+    "jupiter-opal-2024c",
+    "jupiter-opal-2025a"
+  ],
+  "differs": {
+    "instrument": false,
+    "band": false,
+    "date": true,
+    "illumination": false,
+    "geometry": false,
+    "processing": true
+  },
+  "registration": {
+    "method": "none: the maps share one cylindrical grid; each is rolled in longitude to put the Great Red Spot on column 1800, checked on the spot's center in the F395N map and in the color map",
+    "transform": "none",
+    "residualPx": 5.23,
+    "notes": "Worst distance of the spot's center from its place in the first frame, after the roll: 5.23 px (RMS 3.66 px over nine frames, one control point per frame). Columns agree within 0.5 px by construction; the rows differ by up to 5.2 px, which is measurement scatter of the center; the expected drift is about 0.09 degrees south."
+  },
+  "whatDiffers": "Ten maps of one planet on one grid, each from one rotation; the date differs, and so may each map's contrast and viewing geometry, so compare the outline of the red region, not its color or brightness.",
+  "axis": "date",
+  "frames": [
+    {
+      "label": "2015-01-19"
+    },
+    {
+      "label": "2016-02-09"
+    },
+    {
+      "label": "2017-04-03"
+    },
+    {
+      "label": "2018-04-17"
+    },
+    {
+      "label": "2019-06-26",
+      "caveat": "In May and June 2019 anticyclones tore fragments off the red area; this map falls in a pause between those events."
+    },
+    {
+      "label": "2020-08-24"
+    },
+    {
+      "label": "2021-09-04"
+    },
+    {
+      "label": "2022-11-12"
+    },
+    {
+      "label": "2024-11-19"
+    },
+    {
+      "label": "2025-12-11"
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+  },
+  "mock": false,
+  "trend": "Studies covering recent decades report the Great Red Spot's red cloud region getting shorter and less elongated, measured at the edge of the colored region. In these ten maps its length changes little from 2015 to 2020 and is shorter in the last maps of the set; the change in shape is too small to see. Read the maps as a whole, not any single year.",
+  "scaleNote": "Hubble OPAL global map, 0.1° per pixel (about 115 km east to west at the Great Red Spot)"
+}

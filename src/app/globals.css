@@ -69,3 +69,56 @@ a {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Scrollbars (design.md 6.1): thin and muted from the theme tokens, on the transparent track.
+   [data-theme] repeats the rule so a dark subtree in the light theme gets its own color. The
+   kiosk keeps the full width for touch. WebKit-only rules stand in where scrollbar-color is
+   missing; forced colors keep the system's scrollbars. */
+:root,
+[data-theme] {
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+:root[data-kiosk] * {
+  scrollbar-width: auto;
+}
+
+@supports not (scrollbar-color: auto) {
+  @media not (forced-colors: active) {
+    ::-webkit-scrollbar {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      background-clip: padding-box;
+      border: 2px solid transparent;
+      border-radius: var(--radius-control);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--text-2);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--text);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-theme] {
+    scrollbar-color: auto;
+  }
+}

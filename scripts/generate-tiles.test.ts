@@ -5,7 +5,7 @@ import Vips from "wasm-vips";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { jpegSize } from "../src/content/__fixtures__/jpeg";
 import { levelSize, tileCount } from "../src/content/pyramid";
-import { cropTo, cutPyramid, openForCutting, stitchPoster, tilesBlock, updateManifestTiles, writeThumbnails } from "./generate-tiles";
+import { cropTo, cutPyramid, openForCutting, rollTo, stitchPoster, tilesBlock, updateManifestTiles, writeThumbnails } from "./generate-tiles";
 
 const W = 1000;
 const H = 300;
@@ -146,6 +146,33 @@ describe("cropTo", () => {
   });
 });
 
+describe("rollTo", () => {
+  // Each pixel holds its own x.
+  const columns = (w: number) => vips.Image.xyz(w, 2).extractBand(0);
+  const row = (img: ReturnType<typeof columns>) => Array.from({ length: img.width }, (_, x) => img.getpoint(x, 0)[0]);
+
+  it("moves columns right and brings the ones that leave back on the left", () => {
+    expect(row(rollTo(columns(10), 3))).toEqual([7, 8, 9, 0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it("puts a centroid at column k on column 1800 with rollX = 1800 - k", () => {
+    const out = rollTo(columns(3600), 1800 - 250);
+    expect(out.getpoint(1800, 0)).toEqual([250]);
+  });
+
+  it("wraps a negative roll and one longer than the width", () => {
+    expect(row(rollTo(columns(10), -3))).toEqual([3, 4, 5, 6, 7, 8, 9, 0, 1, 2]);
+    expect(row(rollTo(columns(10), 13))).toEqual(row(rollTo(columns(10), 3)));
+  });
+
+  it("changes nothing for 0, absent or a whole width", () => {
+    const source = columns(10);
+    expect(rollTo(source, 0)).toBe(source);
+    expect(rollTo(source, undefined)).toBe(source);
+    expect(rollTo(source, 10)).toBe(source);
+  });
+});
+
 describe("openForCutting", () => {
   let path: string;
   beforeAll(() => {
@@ -175,6 +202,27 @@ describe("openForCutting", () => {
     const out = openForCutting(vips, tall, { x: 0, y: 0, width: 2, height: 4000 }, 10_000);
     expect(out.getpoint(0, 3999)).toEqual([3999]);
     expect(out.getpoint(0, 0)).toEqual([0]);
+  });
+
+  it("rolls after the crop, so rollX counts columns of the crop", () => {
+    const out = openForCutting(vips, path, { x: 10, y: 0, width: 20, height: 4 }, undefined, 5);
+    expect(out.width).toBe(20);
+    expect(out.getpoint(0, 0)).toEqual([25]);
+    expect(out.getpoint(5, 0)).toEqual([10]);
+    const big = openForCutting(vips, path, { x: 10, y: 0, width: 20, height: 4 }, 10_000, 5);
+    expect(big.getpoint(0, 0)).toEqual([25]);
+    expect(big.getpoint(5, 0)).toEqual([10]);
+  });
+
+  it("returns 3 bands for an RGBA file, transparent pixels black", () => {
+    const rgba = join(dir, "rgba.tif");
+    vips.Image.black(8, 4, { bands: 3 }).add(200).cast("uchar").bandjoin(vips.Image.black(8, 4).add(255).cast("uchar")).writeToFile(rgba);
+    const out = openForCutting(vips, rgba, undefined);
+    expect(out.bands).toBe(3);
+    expect(out.getpoint(0, 0)).toEqual([200, 200, 200]);
+    const clear = join(dir, "clear.tif");
+    vips.Image.black(8, 4, { bands: 3 }).add(200).cast("uchar").bandjoin(vips.Image.black(8, 4).cast("uchar")).writeToFile(clear);
+    expect(openForCutting(vips, clear, undefined).getpoint(0, 0)).toEqual([0, 0, 0]);
   });
 
   it("refuses a file over the limit without a crop", () => {

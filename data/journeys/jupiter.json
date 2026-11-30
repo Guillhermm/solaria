@@ -1,0 +1,210 @@
+{
+  "slug": "jupiter",
+  "imageId": "jupiter-opal-2015a",
+  "bandSetId": "jupiter-opal-2015-2025",
+  "newUntil": "2026-12-31",
+  "title": "Jupiter, a decade of the Great Red Spot",
+  "summary": "How the Great Red Spot's red cloud region got shorter, what a single pair of years cannot show, and why color and brightness are not comparable between maps.",
+  "stops": [
+    {
+      "id": "ten-maps",
+      "title": "Ten maps, one planet",
+      "body": "These are ten global maps of Jupiter made with the Hubble Space Telescope, from 2015 to 2025. They come from OPAL, a Hubble program that maps the giant planets about once a year. There is no map for 2023 in this set.\n\nEach map stitches several exposures taken over one turn of the planet into a strip around all 360 degrees of longitude, with 10 pixels to each degree. The color is made from three narrow filters (F631N shown as red, F502N as green, F395N as blue), and the archive calls the color TIF files \"arbitrarily scaled\". So it is not true color, and colors and brightness are not comparable from one year to the next.",
+      "viewport": {
+        "x": 1800,
+        "y": 745,
+        "z": 1
+      },
+      "band": "jupiter-opal-2015a",
+      "sources": [
+        {
+          "label": "OPAL program page",
+          "url": "https://archive.stsci.edu/hlsp/opal"
+        },
+        {
+          "label": "Wong et al. 2020, The Astrophysical Journal Supplement Series",
+          "url": "https://doi.org/10.3847/1538-4365/ab775f"
+        },
+        {
+          "label": "OPAL README, cycle 22 (2015 maps)",
+          "url": "https://archive.stsci.edu/hlsps/opal/cycle22/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2015_all_v2_readme.txt"
+        },
+        {
+          "label": "OPAL README, cycle 32 (2025 maps)",
+          "url": "https://archive.stsci.edu/hlsps/opal/cycle32/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2025_all_v1_readme.txt"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    },
+    {
+      "id": "the-spot",
+      "title": "The Great Red Spot",
+      "body": "The oval at the center is the Great Red Spot, a storm in Jupiter's southern hemisphere. Every map has been shifted in longitude so the spot sits in the same place, which lets you step through the years with the rail below. The rest of the planet does not line up from year to year, because features in other latitude bands move at different speeds. The spot's center lands within about half a degree of latitude in every frame; that small shift is not a measured motion.\n\nWhat the maps show, and what the studies below measure, is the red cloud region. That is an edge in color, and it is not the same as the size of the vortex set by its winds.",
+      "viewport": {
+        "x": 1800,
+        "y": 1005,
+        "z": 3.6
+      },
+      "band": "jupiter-opal-2015a",
+      "sources": [
+        {
+          "label": "Simon et al. 2018, The Astronomical Journal",
+          "url": "https://doi.org/10.3847/1538-3881/aaae01"
+        },
+        {
+          "label": "OPAL README, cycle 22 (2015 maps)",
+          "url": "https://archive.stsci.edu/hlsps/opal/cycle22/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2015_all_v2_readme.txt"
+        },
+        {
+          "label": "OPAL README, cycle 32 (2025 maps)",
+          "url": "https://archive.stsci.edu/hlsps/opal/cycle32/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2025_all_v1_readme.txt"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    },
+    {
+      "id": "smaller",
+      "title": "Smaller",
+      "body": "A 2018 study of spacecraft images from 1979 to 2017 measured the edge of the colored region of the spot getting shorter by 0.194 degrees a year and narrower by 0.048 degrees a year. Its aspect ratio, length against width, fell by about 0.011 a year: the spot is becoming less elongated.\n\nThis map is 2018. Step back to 2015 and forward to 2025 and compare the length of the red region by eye. Over ten years the length changes more clearly than the shape: the change in elongation is too small to see in these maps.",
+      "viewport": {
+        "x": 1800,
+        "y": 1005,
+        "z": 3.6
+      },
+      "band": "jupiter-opal-2018a",
+      "sources": [
+        {
+          "label": "Simon et al. 2018, The Astronomical Journal",
+          "url": "https://doi.org/10.3847/1538-3881/aaae01"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    },
+    {
+      "id": "flaking-2019",
+      "title": "2019: fragments torn off",
+      "body": "In May and June 2019, incoming anticyclones tore large fragments off the red area and reduced its visible area for a while; by October 2019 the red oval had almost recovered (Sanchez-Lavega et al. 2021; BAA Jupiter Section 2019 GRS report). This map was taken on 26 June 2019, in a pause between those events. Hubble wind measurements found no change in its winds linked to the flaking (Wong et al. 2021).",
+      "viewport": {
+        "x": 1800,
+        "y": 1005,
+        "z": 3.6
+      },
+      "band": "jupiter-opal-2019a",
+      "sources": [
+        {
+          "label": "Sanchez-Lavega et al. 2021, Journal of Geophysical Research: Planets",
+          "url": "https://doi.org/10.1029/2020JE006686"
+        },
+        {
+          "label": "BAA Jupiter Section, Great Red Spot report for 2019, Part I",
+          "url": "https://britastro.org/wp-content/uploads/2020/06/GRS-2019-report_PartI-2020june-text-v2.pdf"
+        },
+        {
+          "label": "Wong et al. 2021, Geophysical Research Letters",
+          "url": "https://doi.org/10.1029/2021GL093982"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    },
+    {
+      "id": "two-ends",
+      "title": "2015 and 2025",
+      "body": "Drag the divider to compare the first map of the set with the last. The red region looks smaller in 2025, but two maps cannot give a rate. The length of the red region swings by about a degree over a roughly 90-day cycle, so two single days, ten years apart, can sit anywhere on that swing.\n\nRead the decade as a whole, not one pair of years.",
+      "viewport": {
+        "x": 1800,
+        "y": 1005,
+        "z": 3.6
+      },
+      "band": "jupiter-opal-2025a",
+      "compare": {
+        "pairId": "jupiter-opal-2015a-2025a",
+        "split": 50
+      },
+      "sources": [
+        {
+          "label": "Simon et al. 2024, The Planetary Science Journal",
+          "url": "https://doi.org/10.3847/PSJ/ad71d1"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    },
+    {
+      "id": "decade",
+      "title": "Since 1879",
+      "body": "A 2024 study of the spot's size since 1879 finds its length shrinking, faster in recent years, and its shape becoming rounder: eccentricity fell from about 0.92 in 1879 to 0.6 in 2023.\n\nThese maps do not show whether the decrease will go on. What comes next is a prediction, not a measurement.",
+      "viewport": {
+        "x": 1800,
+        "y": 1005,
+        "z": 3.6
+      },
+      "band": "jupiter-opal-2024c",
+      "sources": [
+        {
+          "label": "Sanchez-Lavega et al. 2024, Geophysical Research Letters (arXiv:2406.13222)",
+          "url": "https://doi.org/10.1029/2024GL108993"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    },
+    {
+      "id": "scale",
+      "title": "How far this map zooms",
+      "body": "This is a global map at 0.1 degrees per pixel, about 115 kilometers east to west at the Great Red Spot. Zooming further makes the pixels bigger and adds no detail, which is why the zoom here is shallow.\n\nThe credit for these maps, and the terms, are in About this image.",
+      "viewport": {
+        "x": 1800,
+        "y": 1005,
+        "z": 3.6
+      },
+      "band": "jupiter-opal-2025a",
+      "sources": [
+        {
+          "label": "OPAL program page",
+          "url": "https://archive.stsci.edu/hlsp/opal"
+        },
+        {
+          "label": "OPAL README, cycle 22 (2015 maps)",
+          "url": "https://archive.stsci.edu/hlsps/opal/cycle22/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2015_all_v2_readme.txt"
+        },
+        {
+          "label": "OPAL README, cycle 32 (2025 maps)",
+          "url": "https://archive.stsci.edu/hlsps/opal/cycle32/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2025_all_v1_readme.txt"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-11-29",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/jupiter-grs.md, Validation of J-05."
+  },
+  "mock": false
+}

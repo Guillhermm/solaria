@@ -136,6 +136,24 @@ const levelsOnDisk = async (dir: string) => {
   return levels[levels.length - 1];
 };
 
+// Moves every column `rollX` places to the right, modulo the width: column c of the output is
+// column (c - rollX) mod width of the input, so the columns that leave the right edge come back on
+// the left. A centroid at column k lands on column k + rollX, so rollX = 1800 - k puts it on 1800.
+// A seam of a wrapped map moves with it. 0, absent or a whole width changes nothing.
+export const rollTo = (image: VipsImage, rollX: number | undefined) => {
+  const shift = (((rollX ?? 0) % image.width) + image.width) % image.width;
+  if (shift === 0) return image;
+  const cut = image.width - shift;
+  return image.extractArea(cut, 0, shift, image.height).join(image.extractArea(0, 0, cut, image.height), "horizontal");
+};
+
+// JPEG tiles carry no alpha. An RGBA input (OPAL 2020a) is flattened onto black rather than
+// stripped: a transparent pixel then reads as black, not as whatever color it stored under zero alpha.
+export const withoutAlpha = (image: VipsImage) => (image.hasAlpha() ? image.flatten({ background: [0, 0, 0] }) : image);
+
+const prepare = (image: VipsImage, crop: ImageManifest["crop"], rollX: number | undefined) =>
+  rollTo(withoutAlpha(cropTo(image, crop)), rollX);
+
 // Each pyramid level reads the original again, which a sequential reader refuses ("out of order
 // read"), so the cutter needs random access. Up to `limit` pixels the file is opened that way,
 // which holds it in memory. A larger original needs a crop: one sequential pass copies the crop
@@ -145,25 +163,26 @@ export const openForCutting = (
   input: string,
   crop: ImageManifest["crop"],
   limit = RANDOM_ACCESS_PIXELS,
+  rollX?: number,
 ) => {
   const header = vips.Image.newFromFile(input);
-  if (header.width * header.height <= limit) return cropTo(vips.Image.newFromFile(input, { access: "random" }), crop);
+  if (header.width * header.height <= limit) return prepare(vips.Image.newFromFile(input, { access: "random" }), crop, rollX);
   if (!crop) {
     throw new Error(`${input} is ${header.width} x ${header.height}, over the ${limit / 1e6} Mpx the cutter holds in memory: give its manifest a crop`);
   }
   if (crop.width * crop.height > limit) {
     throw new Error(`crop ${crop.width} x ${crop.height} is over the ${limit / 1e6} Mpx the cutter holds in memory`);
   }
-  return cropTo(vips.Image.newFromFile(input, { access: "sequential" }), crop).copyMemory();
+  return prepare(vips.Image.newFromFile(input, { access: "sequential" }), crop, rollX).copyMemory();
 };
 
 // Cuts one original into `outDir` (pyramid, preview, thumbnail, poster) and returns the `tiles` block.
 export const tileImage = async (
   vips: Awaited<ReturnType<typeof Vips>>,
-  opts: { input: string; outDir: string; crop: ImageManifest["crop"]; noPyramid?: boolean },
+  opts: { input: string; outDir: string; crop: ImageManifest["crop"]; rollX?: number; noPyramid?: boolean },
 ) => {
-  const { input, outDir, crop } = opts;
-  const image = openForCutting(vips, input, crop);
+  const { input, outDir, crop, rollX } = opts;
+  const image = openForCutting(vips, input, crop, undefined, rollX);
   let maxLevel = MAX_LEVEL;
   if (opts.noPyramid) maxLevel = await levelsOnDisk(outDir);
   else await cutPyramid(image, outDir, { tileSize: TILE_SIZE, maxLevel });
@@ -192,8 +211,8 @@ const main = async () => {
   const manifestPath = contentFile(process.cwd(), "images", id);
 
   const outDir = join("public", "tiles", id);
-  const { crop } = JSON.parse(readFileSync(manifestPath, "utf8")) as Pick<ImageManifest, "crop">;
-  const { tiles, poster } = await tileImage(await Vips(), { input, outDir, crop, noPyramid });
+  const { crop, rollX } = JSON.parse(readFileSync(manifestPath, "utf8")) as Pick<ImageManifest, "crop" | "rollX">;
+  const { tiles, poster } = await tileImage(await Vips(), { input, outDir, crop, rollX, noPyramid });
   updateManifestTiles(manifestPath, tiles);
   console.log(`Wrote ${manifestPath} and poster.jpg (level ${poster.level}, ${poster.width} x ${poster.height})`);
 };

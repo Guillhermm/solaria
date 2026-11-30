@@ -74,11 +74,19 @@ export const useCompareLayer = ({ opened, view, reference, referenceFootprint, l
     let fadeFrame = 0;
 
     // The overview stays a map of the reference: OpenSeadragon mirrors every new image into the
-    // navigator, so the mirror of the moving image is taken out as soon as it arrives.
+    // navigator, so the mirror of the moving image is cropped to nothing. It stays in the
+    // navigator's world: OpenSeadragon reorders the mirrors by the main world's indexes, so
+    // taking one out (or another layer's, such as a Timeline band's) breaks every later reorder
+    // ("Index bigger than number of layers").
     const nav = viewer.navigator;
-    const dropMirror = (e: { item: OpenSeadragon.TiledImage }) => {
-      if (nav && nav.world.getIndexOfItem(e.item) > 0) queueMicrotask(() => nav.world.removeItem(e.item));
+    const hideMirror = () => {
+      if (!nav || !item) return;
+      for (let i = 0; i < nav.world.getItemCount(); i++) {
+        const mirror = nav.world.getItemAt(i);
+        if ((mirror as unknown as { _originalForNavigator?: OpenSeadragon.TiledImage })._originalForNavigator === item) crop(mirror, NOTHING);
+      }
     };
+    const dropMirror = () => queueMicrotask(hideMirror);
     nav?.world.addHandler("add-item", dropMirror as unknown as OpenSeadragon.EventHandler<OpenSeadragon.WorldEvent>);
 
     // Both images are cut with cropping polygons, never with setClip or opacity: the navigator
@@ -119,6 +127,7 @@ export const useCompareLayer = ({ opened, view, reference, referenceFootprint, l
         }
         item = e.item;
         itemRef.current = item;
+        hideMirror();
         update.current();
         const ms = state.current.fadeInMs;
         if (ms > 0) {

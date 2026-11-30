@@ -40,7 +40,7 @@ describe("the real data directory", () => {
     expect(() => loadContent({ root: process.cwd(), mode: "production" })).not.toThrow();
   });
 
-  it("loads the mock and the Hubble pairs and both band sets in development", () => {
+  it("loads the mock and the Hubble pairs and the band sets in development", () => {
     const c = loadContent({ root: process.cwd(), mode: "development" });
     // Staged content (data/staging/, the science team's drafts) loads last, whatever it holds.
     const staged = (kind: string) => readKind(`staging/${kind}`).map(({ raw }) => {
@@ -62,8 +62,10 @@ describe("the real data directory", () => {
     ]);
     expect(c.journeys.find((j) => j.slug === "nili-patera")?.stops).toHaveLength(6);
     expect(c.bandSets.map((b) => [b.id, b.mock, b.validation.status])).toEqual([
+      ["jupiter-opal-2015-2025", false, "approved"],
       ["sun-sdo-2024-05-10", false, "approved"],
       ["mock-light", true, "draft"],
+      ...staged("band-sets").map((id) => [id, false, "draft"]),
     ]);
   });
 
@@ -116,7 +118,7 @@ describe("the real data directory", () => {
 
   it("leaves the mock pair and band set out of a production load", () => {
     const c = loadContent({ root: process.cwd(), mode: "production" });
-    expect([c.pairs.some((p) => p.mock), c.bandSets.map((b) => b.id)]).toEqual([false, ["sun-sdo-2024-05-10"]]);
+    expect([c.pairs.some((p) => p.mock), c.bandSets.map((b) => b.id)]).toEqual([false, ["jupiter-opal-2015-2025", "sun-sdo-2024-05-10"]]);
     expect(c.images.some((i) => i.mock)).toBe(false);
   });
 });

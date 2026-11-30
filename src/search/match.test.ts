@@ -54,12 +54,12 @@ describe("search vectors on Home (Q16)", () => {
     expect(search(index, "sun").live).toBe("7 results");
   });
 
-  it("the: 20 matches, 8 shown, with the overflow line", () => {
+  it("the: 21 matches, 8 shown, with the overflow line", () => {
     // Stops rank in Home's order (K5), then labels, then images (Q15).
-    expect(homeOrder).toEqual(["andromeda", "pillars", "nili-patera", "moon", "sun"]);
-    expect(names("the")).toEqual(["The bright center", "The companion galaxy M32", "The ripples moved", "The dunes stayed", "The descent stage", "The shadow flips", ...SUN.slice(0, 2).map(sunTitle)]);
-    expect(lines("the")).toEqual(["Showing 8 of 20. Type more to narrow."]);
-    expect(search(index, "the").live).toBe("20 results");
+    expect(homeOrder).toEqual(["andromeda", "pillars", "nili-patera", "moon", "sun", "jupiter"]);
+    expect(names("the")).toEqual(["The bright center", "The companion galaxy M32", "The ripples moved", "The dunes stayed", "The descent stage", "The shadow flips", "The Great Red Spot", ...SUN.slice(0, 1).map(sunTitle)]);
+    expect(lines("the")).toEqual(["Showing 8 of 21. Type more to narrow."]);
+    expect(search(index, "the").live).toBe("21 results");
   });
 
   it("pillars", () =>

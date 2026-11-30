@@ -5,26 +5,35 @@ export interface LightState {
   band: number; // index of the band on the rail, 0 first
 }
 
+export type RailAxis = "band" | "date";
+
 export interface LightOptions {
-  sets: readonly { id: string; imageIds: readonly string[] }[]; // the default set first
+  // The default set first. An absent axis is "band"; Light offers the band sets, Timeline the date ones.
+  sets: readonly { id: string; imageIds: readonly string[]; axis?: RailAxis }[];
 }
 
-// ?mode=light&set=<id>&band=<imageId>: an unknown set falls back to the first, an unknown band
-// to the first stop of the set.
-export const parseLightParams = (search: string, opts: LightOptions): LightState => {
+// The sets one mode offers, in order.
+export const setsOf = (opts: LightOptions, axis: RailAxis = "band") => opts.sets.filter((s) => (s.axis ?? "band") === axis);
+
+// ?mode=light&set=<id>&band=<imageId>, or ?mode=timeline&set=<id>&frame=<imageId>: an unknown set
+// falls back to the first of the axis, an unknown band or frame to the first stop of the set.
+// The caller offers the mode only when the axis has a set.
+export const parseLightParams = (search: string, opts: LightOptions, axis: RailAxis = "band"): LightState => {
   const params = new URLSearchParams(search);
-  const set = opts.sets.find((s) => s.id === params.get("set")) ?? opts.sets[0];
-  const band = Math.max(0, set.imageIds.indexOf(params.get("band") ?? ""));
+  const sets = setsOf(opts, axis);
+  const set = sets.find((s) => s.id === params.get("set")) ?? sets[0];
+  const band = Math.max(0, set.imageIds.indexOf(params.get(axis === "date" ? "frame" : "band") ?? ""));
   return { set: set.id, band };
 };
 
-// The parameters Light adds to the URL, defaults (the first set, the first band) left out.
-export const lightParams = (state: LightState, opts: LightOptions): [string, string][] => {
-  const set = opts.sets.find((s) => s.id === state.set);
+// The parameters Light or Timeline adds to the URL, defaults (the first set, the first stop) left out.
+export const lightParams = (state: LightState, opts: LightOptions, axis: RailAxis = "band"): [string, string][] => {
+  const sets = setsOf(opts, axis);
+  const set = sets.find((s) => s.id === state.set);
   if (!set) return [];
   const out: [string, string][] = [];
-  if (set.id !== opts.sets[0].id) out.push(["set", set.id]);
-  if (state.band > 0 && state.band < set.imageIds.length) out.push(["band", set.imageIds[state.band]]);
+  if (set.id !== sets[0].id) out.push(["set", set.id]);
+  if (state.band > 0 && state.band < set.imageIds.length) out.push([axis === "date" ? "frame" : "band", set.imageIds[state.band]]);
   return out;
 };
 

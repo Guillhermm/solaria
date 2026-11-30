@@ -163,6 +163,19 @@ describe("journey rules", () => {
     return errorsOf(validateJourney(s, "data/journeys/demo-tour.json"));
   };
 
+  it("accepts a real newUntil date and keeps it", () => {
+    expect(run((s) => (s.newUntil = "2026-12-31"))).toEqual([]);
+    expect(run((s) => (s.newUntil = "2028-02-29"))).toEqual([]);
+    const r = validateJourney({ ...fx.journey(), newUntil: "2026-12-31" }, "data/journeys/demo-tour.json");
+    expect(r.ok && r.value.newUntil).toBe("2026-12-31");
+    const plain = validateJourney(fx.journey(), "data/journeys/demo-tour.json");
+    expect(plain.ok && "newUntil" in plain.value).toBe(false);
+  });
+  it("rejects a newUntil that is not a real YYYY-MM-DD date", () => {
+    for (const bad of ["2026-12", "2026-02-30", "2026-13-01", "31/12/2026", "2026-12-31T00:00:00Z", "", 20261231, null]) {
+      expect(run((s) => (s.newUntil = bad))[0]).toContain("newUntil: expected a date as YYYY-MM-DD");
+    }
+  });
   it("rejects a stop without sources", () => {
     expect(run((s) => (s.stops[1].sources = []))[0]).toContain("stops[1].sources: expected a non-empty array");
   });
@@ -234,6 +247,27 @@ describe("cross-file rules", () => {
     ]);
     expect(withCrop({ x: -1, y: 0, width: 400, height: 300 })[0]).toContain("crop.x");
     expect(withCrop({ x: 0, y: 0, width: 400 })[0]).toContain("crop.height: missing");
+  });
+  it("bounds rollX by the crop width, or the file width without a crop", () => {
+    const withRoll = (rollX: unknown, crop?: unknown, width = 1000) =>
+      run((f) => {
+        const img = f[1].raw as unknown as Record<string, unknown>;
+        img.rollX = rollX;
+        if (crop) img.crop = crop;
+        (img as unknown as ReturnType<typeof fx.image>).tiles.width = width;
+      });
+    expect(withRoll(0)).toEqual([]);
+    expect(withRoll(999)).toEqual([]);
+    expect(withRoll(1000)).toEqual(["data/images/demo.json: rollX: 1000 is not below the width of the source file (1000)"]);
+    expect(withRoll(799, { x: 100, y: 0, width: 800, height: 300 }, 800)).toEqual([]);
+    expect(withRoll(800, { x: 100, y: 0, width: 800, height: 300 }, 800)).toEqual(["data/images/demo.json: rollX: 800 is not below the width of the crop (800)"]);
+  });
+  it("accepts only an integer of zero or more as rollX", () => {
+    const roll = (rollX: unknown) => errorsOf(validateImage({ ...fx.image(), rollX }, "data/images/demo.json"));
+    expect(roll(12)).toEqual([]);
+    expect(roll(-1)[0]).toContain("rollX: expected a non-negative integer");
+    expect(roll(1.5)[0]).toContain("rollX: expected a non-negative integer");
+    expect(roll("3")[0]).toContain("rollX: expected a non-negative integer");
   });
   it("rejects an id that differs from the file name", () => {
     const e = run((f) => (f[0].path = "data/sources/other.json"));
@@ -340,6 +374,67 @@ describe("pairs and band sets", () => {
     expect(run("set", (g) => (g.imageIds = ["demo"]))[0]).toContain("imageIds: expected at least two image ids");
     expect(run("set", (g) => (g.imageIds = ["demo", "demo"]))[0]).toContain("expected distinct image ids");
   });
+  describe("band set date axis", () => {
+    const dated = (g: Record<string, any>) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+      g.axis = "date";
+      g.frames = g.imageIds.map((_: string, i: number) => ({ label: `Frame ${i + 1}` }));
+    };
+    const date = (edit: (g: Record<string, any>) => void = () => {}) => run("set", (g) => { dated(g); edit(g); }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    it("accepts a date axis with its frames, and a band axis without", () => {
+      expect(date()).toEqual([]);
+      expect(date((g) => (g.frames[1].caveat = "Cloud edge."))).toEqual([]);
+      expect(run("set", (g) => (g.axis = "band"))).toEqual([]);
+      const r = validateBandSet((() => { const g = clone(fx.bandSet()) as unknown as Record<string, any>; dated(g); return g; })(), "data/band-sets/demo-bands.json"); // eslint-disable-line @typescript-eslint/no-explicit-any
+      expect(r.ok && [r.value.axis, r.value.frames?.length]).toEqual(["date", 3]);
+    });
+    it("leaves axis and frames out of a plain band set", () => {
+      const r = validateBandSet(fx.bandSet(), "data/band-sets/demo-bands.json");
+      expect(r.ok && Object.keys(r.value)).not.toContain("axis");
+      expect(r.ok && Object.keys(r.value)).not.toContain("frames");
+    });
+    it("rejects an unknown axis", () => {
+      expect(date((g) => (g.axis = "time"))[0]).toContain("axis: expected one of band, date");
+    });
+    it("needs one frame per image", () => {
+      expect(date((g) => g.frames.pop())).toEqual(["data/band-sets/demo-bands.json: frames: expected one frame per image (3), got \"2 frames\""]);
+      expect(date((g) => (g.frames = []))[0]).toContain("frames: expected a non-empty array");
+    });
+    it("needs frames on a date axis", () => {
+      expect(date((g) => delete g.frames)).toEqual(["data/band-sets/demo-bands.json: frames: missing (a date axis names each frame)"]);
+    });
+    it("accepts a trend and a scale note, and keeps them", () => {
+      const g = clone(fx.bandSet()) as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+      dated(g);
+      g.trend = "Read the decade as a whole.";
+      g.scaleNote = "0.1° per pixel";
+      const r = validateBandSet(g, "data/band-sets/demo-bands.json");
+      expect(r.ok && [r.value.trend, r.value.scaleNote]).toEqual(["Read the decade as a whole.", "0.1° per pixel"]);
+    });
+    it("rejects a trend on a band axis, and an empty trend or scale note", () => {
+      expect(run("set", (g) => (g.trend = "A trend."))[0]).toContain("trend: expected absent on a band axis");
+      expect(date((g) => (g.trend = ""))[0]).toContain("trend: expected a non-empty string");
+      expect(date((g) => (g.scaleNote = ""))[0]).toContain("scaleNote: expected a non-empty string");
+      expect(date((g) => (g.scaleNote = 5))[0]).toContain("scaleNote");
+    });
+    it("allows a scale note on a band axis", () => {
+      expect(run("set", (g) => (g.scaleNote = "1 km per pixel"))).toEqual([]);
+    });
+    it("needs a label on every frame", () => {
+      expect(date((g) => delete g.frames[0].label)).toEqual(["data/band-sets/demo-bands.json: frames[0].label: missing"]);
+      expect(date((g) => (g.frames[0].extra = 1))[0]).toContain("frames[0].extra: unknown key");
+    });
+    it("rejects frames on a band axis", () => {
+      expect(run("set", (g) => (g.frames = [{ label: "a" }, { label: "b" }, { label: "c" }]))[0]).toContain("frames: expected absent on a band axis");
+      expect(date((g) => (g.axis = "band"))[0]).toContain("frames: expected absent on a band axis");
+    });
+    it("needs differs.date to be true", () => {
+      expect(date((g) => (g.differs.date = false))[0]).toContain("differs.date: expected true on a date axis, got false");
+      expect(run("set", (g) => (g.differs.date = false))).toEqual([]);
+    });
+    it("needs registration none", () => {
+      expect(date((g) => (g.registration = fx.similarityRegistration()))[0]).toContain("registration.transform: expected none on a date axis");
+    });
+  });
   it("reject an unknown key", () => {
     expect(run("set", (g) => (g.bands = []))).toEqual(["data/band-sets/demo-bands.json: bands: unknown key"]);
   });
@@ -399,6 +494,51 @@ describe("pairs and band sets", () => {
       expect(errorsOf(validateContent(f))).toEqual([
         'data/band-sets/demo-bands.json: imageIds[2]: image "demo-c" is 500 x 150, expected 1000 x 300 like "demo" (registration "none" means one pixel grid)',
       ]);
+    });
+    describe("a date-axis band set", () => {
+      const dateSet = () => {
+        const f = withSet();
+        const set = f.find((x) => x.path === "data/band-sets/demo-bands.json")!.raw as unknown as Record<string, unknown>;
+        set.axis = "date";
+        set.frames = [{ label: "a" }, { label: "b" }, { label: "c" }];
+        // Wavelengths out of order and two bands each: the band-axis checks must not apply.
+        imageIn(f, "demo-c").bands.value = [{ id: "x" }, { id: "y" }];
+        const days = { demo: "2020-01-01", "demo-b": "2020-03-01", "demo-c": "2020-06-01" };
+        for (const [id, d] of Object.entries(days)) imageIn(f, id).observedAt = { value: { start: d, end: d }, source: "docs/science/sources.md#1", status: "supported" };
+        return f;
+      };
+      it("accepts images in observation order, without the band rail checks", () => {
+        expect(errorsOf(validateContent(dateSet()))).toEqual([]);
+      });
+      it("accepts months mixed with days when they still order", () => {
+        const f = dateSet();
+        imageIn(f, "demo-b").observedAt = { value: { start: "2020-02", end: "2020-02" }, source: "docs/science/sources.md#1", status: "supported" };
+        expect(errorsOf(validateContent(f))).toEqual([]);
+      });
+      it("rejects an image that is not later than the previous one", () => {
+        const f = dateSet();
+        imageIn(f, "demo-c").observedAt!.value = { start: "2020-03-01", end: "2020-03-01" };
+        expect(errorsOf(validateContent(f))).toEqual([
+          "data/band-sets/demo-bands.json: imageIds[2]: 2020-03-01 does not come after 2020-03-01; a date axis is ordered by observation",
+        ]);
+        imageIn(f, "demo-c").observedAt!.value = { start: "2020-02-01", end: "2020-02-01" };
+        expect(errorsOf(validateContent(f))[0]).toContain("imageIds[2]: 2020-02-01 does not come after 2020-03-01");
+      });
+      it("rejects an image with no observedAt", () => {
+        const f = dateSet();
+        delete imageIn(f, "demo-b").observedAt;
+        expect(errorsOf(validateContent(f))[0]).toContain('imageIds[1]: image "demo-b" has no observedAt');
+      });
+      it("rejects images of different sizes", () => {
+        const f = dateSet();
+        const c = imageIn(f, "demo-c");
+        c.sourceId = "demo-c";
+        c.tiles = { ...c.tiles, width: 500, height: 150 };
+        f.push({ path: "data/sources/demo-c.json", raw: { ...fx.source(), id: "demo-c", file: { ...fx.source().file, width: 500, height: 150 } } });
+        expect(errorsOf(validateContent(f))).toEqual([
+          'data/band-sets/demo-bands.json: imageIds[2]: image "demo-c" is 500 x 150, expected 1000 x 300 like "demo" (a date axis is one pixel grid)',
+        ]);
+      });
     });
     describe("a Journey stop that compares", () => {
       const tour = (f: ReturnType<typeof withGroups>) => f.find((x) => x.path === "data/journeys/demo-tour.json")!.raw as ReturnType<typeof fx.journey>;

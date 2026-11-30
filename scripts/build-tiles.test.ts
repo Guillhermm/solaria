@@ -6,7 +6,7 @@ import Vips from "wasm-vips";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as fx from "../src/content/__fixtures__/content";
 import { loadContent } from "../src/content/load";
-import { type BuildDeps, buildImage, expectedTiles, imageIds, parseTargets, run, runIsolated, targetIds, writeExpected } from "./build-tiles";
+import { type BuildDeps, buildImage, expectedTiles, groupPatterns, imageIds, parseTargets, run, runIsolated, targetIds, writeExpected } from "./build-tiles";
 import { tileImage } from "./generate-tiles";
 
 describe("expectedTiles", () => {
@@ -28,6 +28,14 @@ describe("expectedTiles", () => {
   });
 });
 
+describe("groupPatterns", () => {
+  it("names each group by its common prefix up to a dash, and skips lone and not-rebuilt images", () =>
+    expect(
+      groupPatterns(["jupiter-opal-2015a", "jupiter-opal-2025a", "moon-x-1", "moon-x-2", "solo-1", "keep-1", "keep-2"], { "keep-2": "kept" }),
+    ).toEqual(["jupiter-opal-*", "moon-x-*"]));
+  it("keeps the dash boundary when ids differ inside a word", () => expect(groupPatterns(["sun-aia-171", "sun-aia-1700"], {})).toEqual(["sun-aia-*"]));
+});
+
 describe("parseTargets", () => {
   const known = ["a-1", "b-2", "c-3"];
   it("expands all", () => expect(parseTargets("all", known, {})).toEqual({ ids: known, skipped: [] }));
@@ -40,6 +48,21 @@ describe("parseTargets", () => {
   it("never rebuilds the quarter Andromeda by default", () => {
     expect(parseTargets("all", imageIds(process.cwd())).skipped).toEqual(["andromeda-phat-phast-2025"]);
     expect(() => parseTargets("andromeda-phat-phast-2025", imageIds(process.cwd()))).toThrow(/stays on R2 as cut/);
+  });
+  it("expands a group to its ids", () =>
+    expect(parseTargets("jupiter-opal-*", ["jupiter-opal-2015a", "jupiter-opal-2025a", "jupiter-juno-1"], {})).toEqual({
+      ids: ["jupiter-opal-2015a", "jupiter-opal-2025a"],
+      skipped: [],
+    }));
+  it("mixes groups and ids without repeats", () =>
+    expect(parseTargets("a-1, a-* c-3", ["a-1", "a-2", "c-3"], {}).ids).toEqual(["a-1", "a-2", "c-3"]));
+  it("leaves a not-rebuilt id out of a group and reports it", () =>
+    expect(parseTargets("b-*", ["b-1", "b-2"], { "b-2": "kept" })).toEqual({ ids: ["b-1"], skipped: ["b-2"] }));
+  it("refuses a group with nothing to rebuild", () =>
+    expect(() => parseTargets("andromeda-*", imageIds(process.cwd()))).toThrow(/nothing to rebuild: andromeda-phat-phast-2025: not rebuilt/));
+  it("refuses a group that matches nothing", () => expect(() => parseTargets("zzz-*", known, {})).toThrow(/zzz-\*: matches no/));
+  it("refuses a wildcard anywhere but after a dash at the end", () => {
+    for (const t of ["*", "a*", "a-*-b", "a-**", "../*"]) expect(() => parseTargets(t, known, {}), t).toThrow(/not an image id/);
   });
   it("rejects an unknown id", () => expect(() => parseTargets("zzz", known)).toThrow(/no data\/images\/zzz.json/));
   it("rejects anything that is not an id", () => expect(() => parseTargets("a-1;rm", known)).toThrow(/not an image id/));
@@ -87,6 +110,14 @@ describe("buildImage", () => {
     await buildImage("demo", deps());
     expect(readdirSync(target()).sort()).toEqual(["0", "1", "2", "3", "4", "5", "6", "poster.jpg", "preview.jpg", "thumbnail.jpg"]);
     expect(existsSync(join(root, ".cache", "tiles-build", "demo"))).toBe(false);
+  }, 60_000);
+
+  it("hands the manifest's rollX to the cutter", async () => {
+    const manifest = JSON.parse(readFileSync(join(root, "data/images/demo.json"), "utf8"));
+    writeFileSync(join(root, "data/images/demo.json"), JSON.stringify({ ...manifest, rollX: 150 }));
+    const tile = vi.fn(async (input: string, outDir: string, crop: unknown, rollX?: number) => (await tileImage(vips, { input, outDir, crop: crop as undefined, rollX })).tiles);
+    await buildImage("demo", deps({ tile }));
+    expect(tile.mock.calls[0][3]).toBe(150);
   }, 60_000);
 
   it("decodes a jp2 source first, cuts the decoded file and removes it", async () => {

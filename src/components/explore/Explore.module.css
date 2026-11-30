@@ -649,11 +649,150 @@
   text-decoration: none;
 }
 
-/* A phone's top bar has no room for a third item; the stop card carries the link there. */
+/* Phones: Back, every mode and one More menu (Search, Share, Theme); the tabs tighten to fit
+   three at 390 px. */
+.more {
+  display: none;
+}
+
+span.wideOnly {
+  display: contents;
+}
+
 @media (max-width: 40rem) {
-  .modes .compareLink {
+  .topbar {
+    gap: var(--space-2);
+  }
+
+  .bar .wideOnly {
     display: none;
   }
+
+  .more {
+    position: relative;
+    display: block;
+  }
+
+  .modes {
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .modes button,
+  .modes a {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Story between 40 and 64rem: the story column leaves the top bar too little room for every
+   control, so it takes the compact form, with About first in More. The bar never wraps. */
+@media (min-width: 40.0625rem) and (max-width: 63.99rem) {
+  .root[data-mode="story"] .bar .wideOnly,
+  .root[data-mode="story"] .about {
+    display: none;
+  }
+
+  .root[data-mode="story"] .more {
+    position: relative;
+    display: block;
+  }
+
+  .root[data-mode="story"] .modes {
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .root[data-mode="story"] .modes button,
+  .root[data-mode="story"] .modes a {
+    padding-inline: var(--space-2);
+  }
+}
+
+.spareRow,
+.gripDiffers {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .root[data-tight] .controls .spare {
+    display: none;
+  }
+
+  .root[data-tight] .spareRow {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+  }
+
+  .root[data-mode="timeline"] .gripDiffers {
+    display: flex;
+    flex: none;
+  }
+
+  .gripDiffers button {
+    min-height: var(--target);
+    padding-inline: var(--space-2);
+  }
+
+  /* Timeline: peek is the header row alone; the overview, Note, Trend, Scale and credit open
+     with About. */
+  .root[data-mode="timeline"]:not([data-sheet="full"]) :is(.overview, .sheetShows, .sheetCredit) {
+    display: none;
+  }
+
+  .root[data-mode="timeline"][data-sheet="full"] .overview {
+    display: grid;
+  }
+}
+
+.moreMenu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 3;
+  display: grid;
+  min-width: 13rem;
+  padding: var(--space-1);
+}
+
+/* The bars are glass (their own stacking contexts); an open menu lifts the top bar over them. */
+.topbar:has(.moreMenu:not([hidden])) {
+  z-index: 4;
+}
+
+.moreMenu[hidden] {
+  display: none;
+}
+
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target);
+  padding-inline: var(--space-3);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.moreItem svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.moreItem:hover {
+  color: var(--accent);
+}
+
+.moreItem:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .modes button:hover,
@@ -789,7 +928,8 @@
 }
 
 .pill:focus-visible,
-.modes button:focus-visible {
+.modes button:focus-visible,
+.modes a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1006,9 +1146,13 @@
     display: none;
   }
 
+  /* Each credit on one line, and "Full credit" opens About at the whole text. */
   .sheetCredit {
-    display: block;
+    display: flex;
     flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
     padding: 0;
     font: inherit;
     font-size: 0.75rem;
@@ -1018,6 +1162,26 @@
     background: none;
     border: none;
     cursor: pointer;
+  }
+
+  .sheetCreditLines {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sheetCreditLines > .sheetCreditLine {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fullCredit {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .overviewHead {
@@ -1145,7 +1309,7 @@
 .compareBar {
   position: absolute;
   bottom: var(--bottom);
-  left: calc(max(var(--left), var(--ov-right, 17rem)) + var(--space-3));
+  left: var(--bar-left, calc(max(var(--left), var(--ov-right, 17rem)) + var(--space-3)));
   right: calc(max(var(--edge), var(--controls-room, 3.5rem)) + var(--space-3));
   display: flex;
   justify-content: center;
@@ -1193,7 +1357,7 @@
 }
 
 :global(:root[data-kiosk]) .modes button,
-.modes a {
+:global(:root[data-kiosk]) .modes a {
   display: inline-flex;
   align-items: center;
   min-height: 3.5rem;

@@ -46,9 +46,17 @@ const dialog = (page: Page) => page.getByRole("dialog", { name: "Search" });
 const input = (page: Page) => page.getByRole("combobox", { name: "Search Solaria" });
 const options = (page: Page) => dialog(page).getByRole("option");
 const trigger = (page: Page) => page.getByRole("button", { name: "Search", exact: true });
+// A phone's viewer keeps Search in the top bar's More menu.
+const more = (page: Page) => page.locator("main > header").getByRole("button", { name: "More" });
+const pressSearch = async (page: Page) => {
+  if (await more(page).isVisible()) {
+    await more(page).click();
+    await page.getByRole("menuitem", { name: "Search" }).click();
+  } else await trigger(page).click();
+};
 
 const open = async (page: Page) => {
-  await trigger(page).click();
+  await pressSearch(page);
   await expect(dialog(page)).toBeVisible();
   await expect(input(page)).toBeFocused();
   await settle(page);
@@ -145,12 +153,15 @@ for (const cell of CELLS) {
       for (const path of [IMAGE, "/andromeda/", `${SUN}?mode=light`, "/pillars-hubble-2014/?mode=compare", "/sun/"]) {
         await page.goto(path);
         await ready(page);
-        const s = page.locator("main > header").getByRole("button", { name: "Search", exact: true });
+        const phoneBar = await more(page).isVisible();
+        const s = phoneBar ? more(page) : page.locator("main > header").getByRole("button", { name: "Search", exact: true });
         const b = (await s.boundingBox())!;
         expect(b.width, path).toBeGreaterThanOrEqual(44);
         expect(b.height, path).toBeGreaterThanOrEqual(44);
-        const next = await s.evaluate((el) => el.nextElementSibling?.getAttribute("aria-label"));
-        expect(next, path).toBe("Share this view");
+        if (!phoneBar) {
+          const next = await s.evaluate((el) => el.nextElementSibling?.getAttribute("aria-label"));
+          expect(next, path).toBe("Share this view");
+        }
         const groups = await boxes(page, "main > header > *");
         for (const [i, g] of groups.entries()) {
           expect(g.height, `${path}: one row`).toBeLessThanOrEqual(46);
@@ -405,7 +416,7 @@ test.describe("behavior at 1440x900", () => {
     await expect(status).toHaveText("2 results");
     await input(page).fill("the");
     await expect(options(page)).toHaveCount(8);
-    await expect(dialog(page).getByTestId("search-line")).toHaveText(["Showing 8 of 20. Type more to narrow."]);
+    await expect(dialog(page).getByTestId("search-line")).toHaveText(["Showing 8 of 21. Type more to narrow."]);
     await input(page).fill("your turn");
     await expect(options(page)).toHaveCount(0);
     await expect(dialog(page).getByTestId("search-line")).toHaveText([
@@ -511,12 +522,12 @@ test.describe("behavior at 1440x900", () => {
     // Journey images in Home's order, a band set as one row under its title, then the rest by id.
     // Search lists validated images only; a staged draft stays out.
     const images = readContent("images").filter((i) => i.validation.status === "approved");
-    const sets = readContent("band-sets");
+    const sets = readContent("band-sets").filter((b: { validation: { status: string } }) => b.validation.status === "approved");
     const holds = (id: string) => {
       const t = images.find((i) => i.id === id).tiles;
       return t.width > 2048 && t.height > 2048;
     };
-    const lead = homeJourneys().map((j) => j.imageId);
+    const lead = homeJourneys().map((j) => j.imageId).filter((id) => images.some((i) => i.id === id));
     const rest = images.map((i) => i.id).filter((id) => !lead.includes(id) && !sets.some((s: { imageIds: string[] }) => s.imageIds.includes(id))).sort();
     const title = (id: string) => sets.find((s: { imageIds: string[] }) => s.imageIds[0] === id)?.title ?? images.find((i) => i.id === id).title;
     await expect(options(page).getByTestId("search-context")).toHaveText([...lead, ...rest].filter(holds).map(title));
@@ -553,7 +564,7 @@ test.describe("phone behavior", () => {
     await ready(page);
     await expect(page.locator("main[data-idle]")).toHaveCount(1, { timeout: 8000 });
     await page.waitForTimeout(500);
-    expect(await effectiveOpacity(page.locator("main > header").getByRole("button", { name: "Search", exact: true }))).toBe(1);
+    expect(await effectiveOpacity(more(page))).toBe(1);
   });
 
   // On a phone the view at z 6 is taller than the image, so the viewer holds it inside and the
@@ -561,7 +572,7 @@ test.describe("phone behavior", () => {
   test("Q21: in place, the URL stays the row's href when the view is held inside the image", async ({ page }) => {
     await page.goto(IMAGE);
     await ready(page);
-    await trigger(page).click();
+    await pressSearch(page);
     await input(page).fill("andromeda core");
     await page.keyboard.press("Enter");
     await expect(dialog(page)).toBeHidden();
@@ -591,7 +602,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       await page.goto(`${SUN}?mode=light`);
       await ready(page);
       await settle(page);
-      await trigger(page).click();
+      await pressSearch(page);
       await input(page).fill("active region");
       await options(page).filter({ hasText: "Feature" }).first().click();
       await expect(dialog(page)).toBeHidden();

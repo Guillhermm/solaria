@@ -12,7 +12,7 @@ data/                     content, JSON only; written by hand and by scripts
   images/<id>.json        image manifest; `tiles` block written by generate-tiles
   journeys/<slug>.json    Journey stops
   pairs/<id>.json         Compare pair: two image ids, `differs` flags, registration, note
-  band-sets/<id>.json     Light band set: two or more image ids, same fields as a pair
+  band-sets/<id>.json     Light or Timeline set: two or more image ids, same fields as a pair
   labels/<id>.json        feature labels (F-03): image ids that share one pixel grid, and
                           { id, text, x, y, r?, description } per label; an image is in one set at most
   mock/{sources,images,journeys,pairs,band-sets,labels}/  mock content, loaded by `next dev` only (D-09)
@@ -26,6 +26,7 @@ scripts/                  pipeline, Node only, never imported by the app
   generate-mock.ts        writes the synthetic mock images, tiles, pair and band set (D-09)
   strip-mock-tiles.ts     postbuild: removes mock and staged tile trees from the production output
   register-pair.ts        fits a pair's similarity from its control points and writes it back
+  opal-centroid.ts        Great Red Spot center in an OPAL Jupiter map (F395N, color TIF cross-check) and the rollX for it
   sync-r2.ts              pushes public/tiles to a Cloudflare R2 bucket (D-08)
   serve-static.ts         serves out/ on 127.0.0.1 for `npm start` and end-to-end tests
 src/content/              no React, no browser
@@ -245,6 +246,10 @@ export interface ImageManifest {
   // The box of the source file that was tiled, in source pixels; absent: the whole file.
   // tiles.width and height equal its size, and generate-tiles cuts it from the input.
   crop?: { x: number; y: number; width: number; height: number };
+  // Columns the tiled image is rolled to the right after the crop, wrapping around (J-05):
+  // column k of the crop lands on k + rollX. An integer, 0 up to the crop width (the file
+  // width without a crop). Absent: 0.
+  rollX?: number;
   tiles: TilePyramid;
   validation: Validation;
   mock: boolean;
@@ -273,6 +278,7 @@ export interface Journey {
   slug: string; // file name and URL segment
   imageId: string;
   bandSetId?: string; // Sprint 8: a band set whose first image is imageId
+  newUntil?: IsoDate; // Home tags the Journey "New" while the build date is on or before this day
   title: string;
   summary: string;
   stops: Stop[];
@@ -304,6 +310,10 @@ export interface ComparePair extends ImageGroup {
 
 export interface BandSet extends ImageGroup {
   imageIds: string[]; // rail order; at least two distinct ids
+  axis?: "band" | "date"; // J-05; absent: "band" (Light). "date" is Timeline
+  frames?: { label: string; caveat?: string }[]; // one per image; required on "date", refused on "band"
+  trend?: string; // what the frames show together; "date" only
+  scaleNote?: string; // the map scale in words, either axis
 }
 ```
 
@@ -362,6 +372,11 @@ tsx scripts/generate-tiles.ts <input> <imageId> [--no-pyramid]
 
 - `<input>` is the whole source file. When the image record has a `crop`, only that box is
   tiled, and the thumbnail and preview are cut from it too.
+- Then `rollX` (J-05): the cropped image is rolled right by that many columns, wrapping around
+  (`rollTo`), so a feature of a cylindrical map lands where the record wants it. The crop comes
+  first, so `rollX` counts columns of the crop. An input with alpha (OPAL 2020a is RGBA) is
+  flattened onto black before the roll (`withoutAlpha`), since JPEG tiles carry none.
+  `build-tiles` passes the manifest's `rollX` to the cutter the same way.
 - Output: `public/tiles/<imageId>/<level>/<x>/<y>.jpg`, plus `thumbnail.jpg` and
   `preview.jpg` in the same directory.
 - `poster.jpg` is one pyramid level joined from its tiles (`stitchPoster`): the coarsest level
@@ -454,7 +469,19 @@ pans and back (median of 3):
 | 1000 | 6.5 MB | 408 MB | 0 |
 
 1000 would hold up to 256 MB of tiles, which older phones with 2 to 3 GB of memory may not
-spare. The page records the drawer it got in `data-drawer` and the cache size in `data-tile-cache`
+spare.
+
+Known limit, kept on purpose (J-05): the ten-frame Jupiter Timeline fills the 500-tile cache in
+the risk test of Sprint 14 (ten 3600 px maps at a 2560 px wide window). Measured on ten 3600 x
+1800 mock maps, 60 rail steps in headless Chromium: the cache peaked at 430 tiles at 1280x800 and
+reached 500 at 2560x1440, where tile requests rose from 344 to 1,380; the JS heap after GC stayed
+at 11 to 15 MB, and no frame showed blank tiles once settled (a jump to a frame not yet preloaded
+took up to 2.1 s). Light and Timeline load
+only the frames within one stop of the rail position (`preloaded`), so a full cache evicts
+frames already visited. Scrubbing back to one reloads its tiles, from the browser's HTTP cache
+when they are still there. Holding every frame would take about 1,270 tiles (127 per
+3600 x 1490 map, computed from the pyramid), about 318 MB decoded, above what the table above
+allows on a phone. The cap is not scaled by frame count. The page records the drawer it got in `data-drawer` and the cache size in `data-tile-cache`
 on the viewer, for the tests.
 
 ## 9. Production gate (D-06)
@@ -577,9 +604,12 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   names of missing variables. A dry run without them makes no request and treats every
   file as new; `--apply` without them stops.
 - `.github/workflows/sync-tiles.yml` runs by hand only (`workflow_dispatch`), with an `images`
-  dropdown (`all` or one rebuildable id; a test keeps its options equal to `data/images` minus
-  `NOT_REBUILT`, so a new image must be added there) and an "apply" checkbox (unchecked is a dry
-  run). It first runs `npm run build-tiles -- "$IMAGES"`, then the sync. Credentials are the
+  dropdown (`all`, a group, or one rebuildable id; a test keeps its options equal to `all`, the
+  groups and `data/images` minus `NOT_REBUILT`, so a new image must be added there). A group is
+  every rebuildable id sharing a first word, named by their common prefix up to a dash
+  (`jupiter-opal-*`, from `groupPatterns` in `build-tiles.ts`); it needs at least two images.
+  Locally, quote it so the shell does not expand it: `npm run build-tiles -- 'jupiter-opal-*'`.
+  It also has an "apply" checkbox (unchecked is a dry run). It first runs `npm run build-tiles -- "$IMAGES"`, then the sync. Credentials are the
   `R2_*` repository secrets. One sync runs at a time. There is no push trigger: tiles no longer
   change in git, and a push to `data/` would otherwise download and cut every original again.
 - New tiles never enter git (R-03): `/public/tiles/*` is ignored except `mock-*`. The trees
@@ -663,6 +693,19 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
 - **URL.** `?mode=light&set=<setId>&band=<imageId>&x=&y=&z=`; `set` and `band` are left out
   at their defaults (the first set, the first band); an unknown value falls back to the
   default. `x`, `y` and `z` are in the first band's pixels, the same for every band.
+- **Timeline (J-05).** A set with `axis: "date"` opens in Timeline instead of Light, on the same
+  layer: `?mode=timeline&set=<setId>&frame=<imageId>&x=&y=&z=`, with the same defaults and
+  fallbacks, and `T` switches to it as `L` does to Light. Each mode offers only the sets of its
+  axis, so the Sun stays in Light. The validator requires, on a date axis, one `frames` entry
+  per image, `observedAt` on every image and strictly increasing (a month counts as its first
+  day), one pixel size for all, `differs.date` true and `registration.transform` "none"; the
+  band-axis checks (one band each, rising wavelength) do not apply. `src/viewer/timeline.ts`
+  computes the rail from the dates: positions in proportion to time, gaps (intervals over 1.5
+  times the median, labeled in days), year marks, and the playback crossfades (0.8 s per year
+  between frames, after a 2 s hold). Playback (`src/components/light/player.ts`) never starts by
+  itself, ends on the last frame, and pauses on a pointer press or a key; a phone opens Timeline
+  on the set's Journey subject (`setFocus`). Search links a date set's labels and place to
+  `?mode=timeline`.
 - **Drawer.** The canvas drawer, as on every viewer (section 8).
 
 ### The Sun from SDO (G-02 to G-04)
@@ -680,6 +723,13 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
 - `releasedAt` is null on a source and absent on an image when no source gives a release
   date; About then shows no release row, and the info panel no "Released" line.
 - Tiles, measured: 2,422 files, 22.9 MB of JPEG (27.2 MB on disk), 2.8 to 6.2 MB per channel.
+
+### New Journeys
+
+- `newUntil` (optional, `YYYY-MM-DD`, validated as a real date) marks a Journey as new.
+  `isNew(journey, buildDate)` in `src/content/journey.ts` is true while the build's UTC date is on
+  or before it. It is judged at build time, not in the browser, so the tag can linger up to one
+  weekly rebuild past the date.
 
 ### Journeys through a band set (G-04)
 
@@ -1034,6 +1084,10 @@ the ones in the repository today.
   bands and settles on the nearer one, the keyboard steps band by band, and the URL holds the
   band. The Sun from SDO in seven channels (2024-05-10) is the published band set, with a
   checked note per band.
+- Timeline mode on the page of a date set's first image (`?mode=timeline&frame=<imageId>`): the
+  same layer as Light, with the frames placed by date, gaps named in days, a Note per frame
+  that has a caveat, a Trend line, Play and Pause, and a zoom readout with its cap. Jupiter in
+  ten OPAL maps (2015 to 2025) is the published date set.
 - The Sun Journey at `/sun/`: seven stops through the SDO bands; each stop can switch the band,
   with a crossfade (a cut under reduced motion), and the rail stays in hand to switch freely.
 - The Mars Journey at `/nili-patera/`: six stops over the Nili Patera dune field from two
@@ -1054,6 +1108,13 @@ the ones in the repository today.
   side. Science record: `docs/science/moon-apollo-11.md`. Its image sets `maxPixelRatio: 2`, so
   the deep stops and the hand zoom go to 2 screen pixels per image pixel (design.md 15.5, D19);
   that magnifies, it adds no detail.
+- The Jupiter Journey at `/jupiter/`: seven stops through the Timeline set
+  `jupiter-opal-2015-2025`, ten Hubble OPAL color maps (F631N, F502N, F395N) from 2015 to 2025,
+  each cropped to 77 degrees north to 72 degrees south and rolled (`rollX`) so the Great Red
+  Spot sits on column 1800. The roll comes from `scripts/opal-centroid.ts`: a mean shift on the
+  F395N map after dividing each row by its median, cross-checked on the color TIF. The pair
+  `jupiter-opal-2015a-2025a` opens the first and last maps in Compare. Science record:
+  `docs/science/jupiter-grs.md`.
 - Image manifests may set `maxPixelRatio` (1 or more, validated): how far past native zoom
   Journey stops and the hand zoom may go on that image. Without it stops stop at native zoom
   and the hand at 1.1 (`zoomCaps` in `src/viewer/view.ts`).

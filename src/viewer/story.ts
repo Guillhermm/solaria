@@ -198,7 +198,7 @@ export const stopCompare = <P extends { pair: { id: string } }>(
   return { view, split: dragged?.stop === index ? dragged.split : compare.split };
 };
 
-// The modes a Journey's Home card lists (design.md 5.6, C5-3): Light with a band set, Compare
-// when a stop shows a pair.
-export const journeyModes = (journey: { bandSetId?: string; stops: readonly Stop[] }) =>
-  ["Story", "Explore", ...(journey.stops.some((s) => s.compare) ? ["Compare"] : []), ...(journey.bandSetId ? ["Light"] : [])].join(", ");
+// The modes a Journey's Home card lists (design.md 5.6, C5-3): Light with a band set (Timeline
+// when the set steps through dates, `timeline`), Compare when a stop shows a pair.
+export const journeyModes = (journey: { bandSetId?: string; stops: readonly Stop[] }, timeline = false) =>
+  ["Story", "Explore", ...(journey.stops.some((s) => s.compare) ? ["Compare"] : []), ...(journey.bandSetId ? [timeline ? "Timeline" : "Light"] : [])].join(", ");

@@ -77,7 +77,7 @@ const compareFromStops = () => {
       await steady(page);
       // The stop as Story shows it, past the hand zoom cap or not.
       const v = await readout(page);
-      await page.getByRole("link", { name: /^Compare June and October/ }).click();
+      await page.getByRole("link", { name: /^Compare June and October/ }).first().click();
       await expect(page).toHaveURL(new RegExp(`/${pair.reference}/\\?mode=compare`));
       await ready(page);
       await expect(page.getByRole("slider", { name: "Divider between the two images" })).toBeVisible();

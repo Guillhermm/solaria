@@ -25,6 +25,7 @@ export const decodeJp2 = async (input: string) => {
 };
 
 const ID = /^[a-z0-9-]+$/;
+const GROUP = /^[a-z0-9][a-z0-9-]*-\*$/;
 const WORK_DIR = join(".cache", "tiles-build");
 
 // What generate-tiles must produce for this image, worked out from the source record alone, so a
@@ -52,19 +53,50 @@ export const NOT_REBUILT: Record<string, string> = {
 
 export const skipMessage = (id: string, reasons = NOT_REBUILT) => `${id}: not rebuilt, ${reasons[id]}`;
 
-// "all" or ids separated by spaces or commas; anything else is an error, so a workflow input is never trusted.
+// Ids sharing a first word form a group, named by their longest common prefix up to a dash
+// ("jupiter-opal-*"). A group needs two rebuildable images; a lone image is picked by its id.
+export const groupPatterns = (known: string[], reasons = NOT_REBUILT) => {
+  const byWord = new Map<string, string[]>();
+  for (const id of known.filter((id) => !(id in reasons))) {
+    const word = id.split("-")[0];
+    byWord.set(word, [...(byWord.get(word) ?? []), id]);
+  }
+  return [...byWord.values()]
+    .filter((ids) => ids.length > 1)
+    .map((ids) => {
+      let prefix = ids[0];
+      for (const id of ids) while (!id.startsWith(prefix)) prefix = prefix.slice(0, -1);
+      return `${prefix.slice(0, prefix.lastIndexOf("-") + 1)}*`;
+    })
+    .sort();
+};
+
+// "all", ids or "prefix-*" groups separated by spaces or commas; anything else is an error, so a
+// workflow input is never trusted.
 export const parseTargets = (arg: string, known: string[], reasons = NOT_REBUILT) => {
   const tokens = arg.split(/[\s,]+/).filter(Boolean);
-  if (tokens.length === 0) throw new Error('name image ids or "all"');
+  if (tokens.length === 0) throw new Error('name image ids, a group such as "jupiter-opal-*", or "all"');
   if (tokens.includes("all") || tokens.includes("--all")) {
     return { ids: known.filter((id) => !(id in reasons)), skipped: known.filter((id) => id in reasons) };
   }
+  const ids: string[] = [];
+  const skipped: string[] = [];
   for (const t of tokens) {
+    if (GROUP.test(t)) {
+      const prefix = t.slice(0, -1);
+      const matched = known.filter((id) => id.startsWith(prefix));
+      if (matched.length === 0) throw new Error(`${t}: matches no data/images manifest`);
+      ids.push(...matched.filter((id) => !(id in reasons)));
+      skipped.push(...matched.filter((id) => id in reasons));
+      continue;
+    }
     if (!ID.test(t)) throw new Error(`not an image id: ${JSON.stringify(t)}`);
     if (!known.includes(t)) throw new Error(`${t}: no data/images/${t}.json (staged images are not built here)`);
     if (t in reasons) throw new Error(skipMessage(t, reasons));
+    ids.push(t);
   }
-  return { ids: [...new Set(tokens)], skipped: [] as string[] };
+  if (ids.length === 0) throw new Error(`nothing to rebuild: ${skipped.map((id) => skipMessage(id, reasons)).join("; ")}`);
+  return { ids: [...new Set(ids)], skipped: [...new Set(skipped)] };
 };
 
 const readRecords = (root: string, id: string) => {
@@ -80,7 +112,7 @@ export interface BuildDeps {
   root: string;
   fetchSource: (src: Source) => Promise<{ path: string; cached: boolean }>;
   decode: (jp2: string) => Promise<string>;
-  tile: (input: string, outDir: string, crop: ImageManifest["crop"]) => Promise<TilePyramid>;
+  tile: (input: string, outDir: string, crop: ImageManifest["crop"], rollX?: number) => Promise<TilePyramid>;
   log: (line: string) => void;
 }
 
@@ -94,7 +126,7 @@ export const buildImage = async (id: string, deps: BuildDeps) => {
   const work = join(deps.root, WORK_DIR, id);
   rmSync(work, { recursive: true, force: true });
   try {
-    const tiles = await deps.tile(path, work, manifest.crop);
+    const tiles = await deps.tile(path, work, manifest.crop, manifest.rollX);
     if (!isDeepStrictEqual(tiles, manifest.tiles)) {
       throw new Error(`${id}: the cut differs from the tiles block in data/images/${id}.json (cut ${JSON.stringify(tiles)})`);
     }
@@ -147,7 +179,7 @@ const main = async () => {
     ({ ids, skipped } = parseTargets(args.filter((a) => a !== "--write-manifest").join(" "), targetIds(root, writeManifest)));
     skipped.forEach((id) => console.log(skipMessage(id)));
   } catch (err) {
-    console.error(`${err instanceof Error ? err.message : err}\nUsage: tsx scripts/build-tiles.ts <id ...|all> [--write-manifest]`);
+    console.error(`${err instanceof Error ? err.message : err}\nUsage: tsx scripts/build-tiles.ts <id ...|prefix-* ...|all> [--write-manifest]`);
     process.exit(1);
   }
   if (writeManifest) {
@@ -165,7 +197,7 @@ const main = async () => {
     root,
     fetchSource: (src) => fetchSource(src, { cacheDir: join(root, ".cache", "sources") }),
     decode: decodeJp2,
-    tile: async (input, outDir, crop) => (await tileImage(vips, { input, outDir, crop })).tiles,
+    tile: async (input, outDir, crop, rollX) => (await tileImage(vips, { input, outDir, crop, rollX })).tiles,
     log: (l) => console.log(l),
   });
 };

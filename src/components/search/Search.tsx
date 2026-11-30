@@ -16,6 +16,8 @@ interface SearchProps {
   here?: Here; // the viewer's image, for its points and to rank it first
   // A row for the page already open moves the view in place; true when it was handled.
   onPick?: (href: string) => boolean;
+  // Lets another control (the phone's More menu) open the dialog; focus returns to the opener.
+  openRef?: { current: ((opener: Element | null) => void) | null };
 }
 
 const TAGS: Record<RowKind, string> = { label: "Feature", stop: "Stop", image: "Image", point: "Point" };
@@ -44,7 +46,7 @@ const editable = (el: EventTarget | null) =>
   el instanceof HTMLElement && !!el.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])");
 
 // design.md 15.2: one search dialog per page, opened from its button or with "/".
-const Search = ({ index, variant, buttonClassName, here, onPick }: SearchProps) => {
+const Search = ({ index, variant, buttonClassName, here, onPick, openRef }: SearchProps) => {
   const router = useRouter();
   const kiosk = useKiosk();
   const keysHint = useSyncExternalStore(subscribeKeys, () => window.matchMedia(KEYS).matches, () => false) && !kiosk;
@@ -109,6 +111,14 @@ const Search = ({ index, variant, buttonClassName, here, onPick }: SearchProps) 
     },
     [place],
   );
+
+  useEffect(() => {
+    if (!openRef) return;
+    openRef.current = open;
+    return () => {
+      openRef.current = null;
+    };
+  }, [openRef, open]);
 
   const close = useCallback((restore = true) => {
     const d = dialogRef.current;

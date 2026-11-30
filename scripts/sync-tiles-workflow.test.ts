@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { imageIds, NOT_REBUILT } from "./build-tiles";
+import { groupPatterns, imageIds, NOT_REBUILT } from "./build-tiles";
 
 const workflow = readFileSync(".github/workflows/sync-tiles.yml", "utf8");
 const options = () => {
@@ -9,11 +9,10 @@ const options = () => {
 };
 
 describe("sync-tiles workflow", () => {
-  it("offers all plus every image build-tiles can rebuild, and nothing else", () => {
-    const listed = options().filter((o) => o !== "all");
+  it("offers all, then every group, then every image build-tiles can rebuild, and nothing else", () => {
+    const groups = groupPatterns(imageIds(process.cwd()));
     const buildable = imageIds(process.cwd()).filter((id) => !(id in NOT_REBUILT)).sort();
-    expect(options()[0]).toBe("all");
-    expect(listed.sort()).toEqual(buildable);
+    expect(options()).toEqual(["all", ...groups, ...buildable]);
   });
 
   it("passes the choice through the environment", () => {

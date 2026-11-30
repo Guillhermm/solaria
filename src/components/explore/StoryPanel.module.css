@@ -429,9 +429,11 @@
   }
 }
 
+/* Phone: the stop text scrolls inside the card, over a fade in the sheet's surface stuck to
+   its bottom edge, so Next below it stays whole. */
 @media (max-width: 40rem) {
   .stops::after {
-    display: none;
+    background: linear-gradient(to bottom, transparent, var(--surface));
   }
 }
 

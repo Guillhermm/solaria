@@ -226,3 +226,13 @@
 .show:hover {
   border-color: var(--accent);
 }
+
+/* "Full credit" focuses the whole row; the ring sits inside it so the panel's edge never cuts it. */
+.creditField:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.creditField dd {
+  overflow-wrap: anywhere;
+}

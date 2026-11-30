@@ -6,4 +6,5 @@ import type { Info } from "@/viewer/info";
 export interface LightView {
   set: BandSet;
   bands: { image: ImageManifest; info: Info }[];
+  focus?: { x: number; y: number }; // where a phone opens Timeline: the set's Journey's subject, image pixels
 }

@@ -11,6 +11,8 @@ export interface JourneyEntry {
   journey: Journey;
   image: ImageManifest;
   source: Source;
+  timeline?: boolean; // the Journey's set steps through dates
+  isNew?: boolean; // tagged New on Home, decided at build time
 }
 
 // The thumbnail slot is 10.5 by 4rem (JourneyIndex.module.css).
@@ -38,7 +40,7 @@ const JourneyIndex = ({ entries, tileBaseUrl }: { entries: JourneyEntry[]; tileB
     </h2>
     {entries.length > 0 && (
       <ol className={styles.list}>
-        {entries.map(({ journey, image }, i) => (
+        {entries.map(({ journey, image, timeline, isNew }, i) => (
           <li key={journey.slug} className={styles.row}>
             <span className={styles.number}>{stopNumber(i)}</span>
             <span className={styles.frame} data-theme="dark">
@@ -53,10 +55,19 @@ const JourneyIndex = ({ entries, tileBaseUrl }: { entries: JourneyEntry[]; tileB
               />
             </span>
             <div className={styles.body}>
-              <h3 className={styles.title}>{journey.title}</h3>
+              {/* The name is set whole: Chrome's computed name would put a space before a hidden
+                  comma next to the inline-block tag ("Spot , New"). */}
+              <h3 className={styles.title} aria-label={isNew ? `${journey.title}, New` : undefined}>
+                {journey.title}
+                {isNew && (
+                  <span className={styles.new} data-testid="new-tag">
+                    New
+                  </span>
+                )}
+              </h3>
               <p className={styles.summary}>{journey.summary}</p>
               <p className={styles.meta}>
-                {journey.stops.length} stops · {journeyModes(journey)} · {image.observatory.value}
+                {journey.stops.length} stops · {journeyModes(journey, timeline)} · {image.observatory.value}
               </p>
             </div>
             <p className={styles.size}>
