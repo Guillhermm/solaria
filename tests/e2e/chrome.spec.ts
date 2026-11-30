@@ -52,7 +52,7 @@ test("the footer links About, credits and accessibility, and says which links le
   await expect(footer.getByRole("link", { name: "Sources and credits" })).toHaveAttribute("href", "/about/#credits");
   await expect(footer.getByRole("link", { name: "Accessibility" })).toHaveAttribute("href", "/about/#accessibility");
   const outside = footer.locator('a[target="_blank"]');
-  await expect(outside).toHaveCount(2);
+  await expect(outside).toHaveCount(1);
   for (const link of await outside.all()) {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
     await expect(link).toHaveAccessibleName(/\(opens in a new tab\)$/);

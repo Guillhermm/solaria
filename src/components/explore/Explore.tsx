@@ -46,6 +46,7 @@ import { type Fade, useLightLayer } from "@/components/light/useLightLayer";
 import { tileSource } from "@/content/tiles";
 import type { FeatureLabel, ImageManifest, Journey, Stop, Viewport } from "@/content/types";
 import type { Info } from "@/viewer/info";
+import { rememberedStop, rememberStop, tabsFor } from "@/viewer/tabs";
 import { overviewHeightRem, shapeOf } from "@/viewer/overview";
 import { keyAction, zoomAnnouncement } from "@/viewer/keys";
 import { type SheetState, stepSheet } from "@/viewer/sheet";
@@ -62,6 +63,7 @@ import { useAttract, useKiosk } from "@/kiosk/useKiosk";
 import { labelView, parseLabelsParam } from "@/viewer/labels";
 import { drawRuler } from "./drawRuler";
 import FeatureLabels, { type LabelPainter } from "./FeatureLabels";
+import ModeTabs, { type ModeLink } from "./ModeTabs";
 import MoreMenu from "./MoreMenu";
 import InfoPanel from "./InfoPanel";
 import RouteOverlay from "./RouteOverlay";
@@ -81,6 +83,7 @@ interface ExploreProps {
   nextJourney?: string; // kiosk attract loop: the Journey that follows this one (design.md 14.3, K5)
   search?: SearchIndex; // design.md 15.2, built with the page
   compareFrom?: { pair: string; headline: string }; // a Journey on a pair's reference: its Compare opens on the image's page
+  storySlug?: string; // the Journey told on this image: its page holds Story
   stopPairs?: CompareView[]; // the pairs a Journey's stops show in wipe (stop.compare)
 }
 
@@ -195,8 +198,6 @@ const routeKey = (search: string, journey: Journey | undefined, image: Size, com
   return state.mode;
 };
 
-const MODE_NAMES: Record<Mode, string> = { story: "Story", explore: "Explore", compare: "Compare", light: "Light", timeline: "Timeline" };
-
 const PHONE = "(max-width: 40rem)";
 const RETICLE_REM = 5.5;
 // What the wipe handle keeps clear of (design.md 15.5, D17).
@@ -221,7 +222,7 @@ const BLINK_MS = 800;
 
 const NO_INDEX: SearchIndex = { entries: [], places: [], example: "" };
 
-const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets = NO_SETS, labels = NO_LABELS, labelStops = NO_STOPS, nextJourney, search = NO_INDEX, compareFrom, stopPairs = NO_PAIRS }: ExploreProps) => {
+const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets = NO_SETS, labels = NO_LABELS, labelStops = NO_STOPS, nextJourney, search = NO_INDEX, compareFrom, storySlug, stopPairs = NO_PAIRS }: ExploreProps) => {
   const rootRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -1313,6 +1314,11 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     return () => window.removeEventListener("keydown", onKey);
   }, [offered, mode, switchMode]);
 
+  // A kiosk's next visitor starts the story from its first stop.
+  useEffect(() => {
+    if (story && journey && !kiosk) rememberStop(journey.slug, stop);
+  }, [story, journey, stop, kiosk]);
+
   const flyOnStory = useRef(false);
   const toStory = useCallback(() => {
     flyOnStory.current = true;
@@ -1546,7 +1552,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
   const pairDraft = !!shownPair && shownPair.pair.validation.status !== "approved";
   const leftLabel = pairSides?.left.full ?? "";
   const rightLabel = pairSides?.right.full ?? "";
-  const modeSwitch = offered.length > 1;
 
   // The link's href holds the stop's own view for a copied link; followed, it carries the view
   // on screen, so Compare opens at the zoom Story shows (a stop past the hand zoom cap is shown
@@ -1558,6 +1563,36 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     },
     [journey, compareFrom, imageWidth, imageHeight],
   );
+  // Light or Timeline is likewise on the image's page, on the band and the view on screen.
+  const railSet = journey && bandSets[0]?.set.imageIds[0] === journey.imageId ? bandSets[0].set : undefined;
+  const railMode: Mode = railSet?.axis === "date" ? "timeline" : "light";
+  const railHref = (view: Viewport | null, at: number) =>
+    railSet && lightOptions ? `/${railSet.imageIds[0]}/${serializeViewerParams({ mode: railMode, view, light: { set: railSet.id, band: at } }, undefined, lightOptions)}` : "";
+  const followRail = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    // A phone's Story frames the image in the strip above its card: Timeline opens on its own framing.
+    const own = story && railMode === "timeline" && window.matchMedia(PHONE).matches;
+    e.currentTarget.href = railHref(own ? null : settledView(viewer, { width: imageWidth, height: imageHeight }), band);
+  };
+  const links: Partial<Record<Mode, ModeLink>> = {
+    ...(journey && compareFrom && { compare: { href: compareHref(journey.imageId, compareFrom.pair, journey.stops[stop].viewport), label: `Compare ${compareFrom.headline}`, onFollow: followCompare } }),
+    ...(journey && railSet && { [railMode]: { href: railHref(journey.stops[stop].viewport, stopBands ? stopBand(stopBands, stop) : 0), onFollow: followRail } }),
+    ...(storySlug && {
+      story: {
+        href: `/${storySlug}/`,
+        onFollow: (e: React.MouseEvent<HTMLAnchorElement>) => {
+          e.currentTarget.href = `/${storySlug}/${storySearch(rememberedStop(storySlug))}`;
+        },
+      },
+    }),
+  };
+  const tabs = tabsFor(journey ? STORY_MODES : offered, [
+    ...(journey && compareFrom ? (["compare"] as const) : []),
+    ...(railSet ? [railMode] : []),
+    ...(storySlug ? (["story"] as const) : []),
+  ]);
+
   // Light shows the band nearest the rail's position: its image's About panel and credit. While
   // two bands blend, on the rail or in a stop's fade, both credits show.
   // What the bands put on screen waits for the viewer: the static HTML cannot know the band a
@@ -1609,7 +1644,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       data-journey={journey ? "" : undefined}
       data-paused={(story && paused) || undefined}
       data-layout={comparing ? layout : undefined}
-      data-modes={modeSwitch ? "" : undefined}
+      data-modes={tabs.length > 1 ? "" : undefined}
+      data-crowded={tabs.length > 3 ? "" : undefined}
       data-label-open={(labelsShown && openLabel) || undefined}
       onKeyDown={onKeyDown}
     >
@@ -1679,7 +1715,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
               {shortTitle(pageTitle)}
             </span>
           </h1>
-          {!journey && !pairs.length && !bandSets.length && <span className={styles.mode}>Explore</span>}
+          {!journey && !storySlug && !pairs.length && !bandSets.length && <span className={styles.mode}>Explore</span>}
         </div>
         {/* Desktop: the pill takes the place of the title bar, which Story leaves to the column. */}
         {story && journey && paused && (
@@ -1689,36 +1725,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           </button>
         )}
         <div className={`${styles.bar} ${styles.glass} ${styles.fade}`}>
-          {modeSwitch && (
-            <div className={styles.modes} role="group" aria-label="Mode">
-              {offered.map((m) => (
-                <button key={m} type="button" aria-pressed={m === mode} onClick={m === mode ? undefined : () => switchMode(m)}>
-                  {MODE_NAMES[m]}
-                </button>
-              ))}
-            </div>
-          )}
-          {journey && (
-            <div className={styles.modes} role="group" aria-label="Mode">
-              <button type="button" aria-pressed={story} onClick={story ? undefined : toStory}>
-                Story
-              </button>
-              <button type="button" aria-pressed={!story} onClick={story ? toExplore : undefined}>
-                Explore
-              </button>
-              {compareFrom && (
-                // The pair lives on the image's page: Compare opens there on the view on screen.
-                <a
-                  className={styles.compareLink}
-                  href={compareHref(journey.imageId, compareFrom.pair, journey.stops[stop].viewport)}
-                  aria-label={`Compare ${compareFrom.headline}`}
-                  onClick={followCompare}
-                >
-                  Compare
-                </a>
-              )}
-            </div>
-          )}
+          {tabs.length > 1 && <ModeTabs tabs={tabs} mode={mode} links={links} onSwitch={journey ? (to) => (to === "story" ? toStory() : toExplore()) : switchMode} />}
           <button
             ref={aboutRef}
             type="button"
@@ -1741,7 +1748,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             <ThemeSwitcher />
           </span>
           {/* Phones: Search, Share and Theme fold into one menu so Back and every mode fit. */}
-          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={story ? openInfo : undefined} />
+          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={story || tabs.length > 3 ? openInfo : undefined} />
         </div>
       </header>
 

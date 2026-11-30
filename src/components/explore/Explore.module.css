@@ -649,8 +649,7 @@
   text-decoration: none;
 }
 
-/* Phones: Back, every mode and one More menu (Search, Share, Theme); the tabs tighten to fit
-   three at 390 px. */
+/* Phones: Back, every mode and one More menu (Search, Share, Theme). */
 .more {
   display: none;
 }
@@ -672,39 +671,75 @@ span.wideOnly {
     position: relative;
     display: block;
   }
+}
 
+/* Between 40 and 64rem the top bar has too little room for every control in Story (the column)
+   and with four modes, so it takes the compact form, with About first in More. The bar never wraps. */
+@media (min-width: 40.0625rem) and (max-width: 63.99rem) {
+  .root:is([data-mode="story"], [data-crowded]) .bar .wideOnly,
+  .root:is([data-mode="story"], [data-crowded]) .about {
+    display: none;
+  }
+
+  .root:is([data-mode="story"], [data-crowded]) .more {
+    position: relative;
+    display: block;
+  }
+}
+
+.modes svg {
+  display: none;
+}
+
+/* Below 64rem four labels do not fit on a line: the icon goes over a small label, so no mode
+   loses its name. */
+@media (max-width: 63.99rem) {
   .modes {
-    gap: 0;
+    gap: var(--space-2);
+    padding-inline: 0;
+  }
+
+  /* The space goes between the tabs, not before the first. */
+  .bar:has(> .modes) {
+    padding-inline-start: 0;
+  }
+
+  .modes button,
+  .modes a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: var(--target);
+    min-height: var(--target);
+    padding-inline: var(--space-1);
+    font-family: inherit;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .modes svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* The narrowest phones: four tabs, Back and More still fit, with space between the tabs. */
+@media (max-width: 22.49rem) {
+  .topbar,
+  .modes {
+    gap: var(--space-1);
+  }
+
+  .root[data-crowded] .bar {
     padding-inline: 0;
   }
 
   .modes button,
   .modes a {
-    padding-inline: var(--space-2);
-  }
-}
-
-/* Story between 40 and 64rem: the story column leaves the top bar too little room for every
-   control, so it takes the compact form, with About first in More. The bar never wraps. */
-@media (min-width: 40.0625rem) and (max-width: 63.99rem) {
-  .root[data-mode="story"] .bar .wideOnly,
-  .root[data-mode="story"] .about {
-    display: none;
-  }
-
-  .root[data-mode="story"] .more {
-    position: relative;
-    display: block;
-  }
-
-  .root[data-mode="story"] .modes {
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  .root[data-mode="story"] .modes button,
-  .root[data-mode="story"] .modes a {
-    padding-inline: var(--space-2);
+    padding-inline: 0.125rem;
   }
 }
 
@@ -1376,6 +1411,18 @@ span.wideOnly {
 :global(:root[data-kiosk]) .sheetCredit {
   min-height: 3.5rem;
   margin-top: var(--space-2);
+}
+
+/* Four 3.5rem tabs on a phone: the bars give up their padding so the tabs keep a gap. */
+@media (max-width: 40rem) {
+  :global(:root[data-kiosk]) .root[data-crowded] .modes {
+    gap: var(--space-1);
+  }
+
+  :global(:root[data-kiosk]) .root[data-crowded] .topbar > .bar {
+    gap: 0;
+    padding-inline: 0;
+  }
 }
 
 /* K13 and S3 on a phone: the countdown docks above the sheet, where the zoom buttons float;

@@ -103,6 +103,7 @@ const ViewerPage = async ({ params }: Params) => {
       nextJourney={journey ? nextJourney(journeyOrder(content.journeys, content.images), journey.slug) : undefined}
       search={buildSearchIndex(content)}
       compareFrom={journeyPair ? { pair: journeyPair.id, headline: journeyPair.headline } : undefined}
+      storySlug={journey ? undefined : content.journeys.find((j) => j.imageId === image.id)?.slug}
       stopPairs={stopPairs}
     />
   );

@@ -3,7 +3,7 @@ import { homeJourneys } from "./content";
 
 // The top bar holds one row at every width and item count: a kiosk's larger targets stay in the
 // kiosk, and Story below 64rem takes the compact bar (tabs and More) rather than run off screen.
-const journeys = homeJourneys() as { slug: string; title: string }[];
+const journeys = homeJourneys() as { slug: string; title: string; imageId: string }[];
 
 test.beforeEach(async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
@@ -51,6 +51,42 @@ for (const width of [640, 768, 1024]) {
       }
   });
 }
+
+for (const width of [320, 360, 390, 640, 768, 1024, 1440]) {
+  test(`at ${width} a Journey and its image's page offer the same modes, named and on screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const j of journeys) {
+      const read = async (url: string) => {
+        await page.goto(url);
+        const group = page.locator("main > header").getByRole("group", { name: "Mode" });
+        await expect(page.locator("main[data-modes]")).toBeVisible();
+        await expect(page.getByTestId("viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
+        const items = group.locator("a, button");
+        for (const b of await page.locator("main > header").locator("a, button").all()) {
+          if (!(await b.isVisible())) continue;
+          const box = (await b.boundingBox())!;
+          expect(box.x, `${url} ${await b.textContent()}`).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, `${url} ${await b.textContent()}`).toBeLessThanOrEqual(width);
+        }
+        const boxes = await Promise.all((await items.all()).map(async (i) => (await i.boundingBox())!));
+        boxes.slice(1).forEach((b, i) => expect(b.x - boxes[i].x - boxes[i].width, `${url} gap ${i}`).toBeGreaterThanOrEqual(3.5));
+        return items.allTextContents();
+      };
+      const story = await read(`/${j.slug}/`);
+      expect(await read(`/${j.imageId}/`), j.slug).toEqual(story);
+    }
+  });
+}
+
+test("from Timeline, Story returns to the stop it was left at", async ({ page }) => {
+  const modes = page.locator("main > header").getByRole("group", { name: "Mode" });
+  await page.goto("/jupiter/?mode=story&stop=4");
+  await expect(page.locator(".openseadragon-canvas").first()).toBeVisible();
+  await modes.getByRole("link", { name: "Timeline" }).click();
+  await expect(page).toHaveURL(/jupiter-opal-2015a\/\?mode=timeline.*frame=jupiter-opal-2019a/);
+  await modes.getByRole("link", { name: "Story" }).click();
+  await expect(page).toHaveURL(/\/jupiter\/\?mode=story&stop=4/);
+});
 
 test("Story's compact bar puts About first in More", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });

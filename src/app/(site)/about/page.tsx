@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 
 const REPO = "https://github.com/Guillhermm/solaria";
 const ARCHIVED_REPO = "https://github.com/Guillhermm/nasa-2025-solaria";
-const TEAM = "https://www.spaceappschallenge.org/2025/find-a-team/solaria4/";
 
 const External = ({ href, children }: { href: string; children: ReactNode }) => (
   <OutLink href={href} hiddenClassName={styles.hidden}>
@@ -216,9 +215,6 @@ const About = () => {
         <p>
           The original Space Apps 2025 code is archived, read-only:{" "}
           <External href={ARCHIVED_REPO}>{ARCHIVED_REPO}</External>
-        </p>
-        <p>
-          The team page for the Space Apps entry: <External href={TEAM}>{TEAM}</External>
         </p>
       </section>
     </article>

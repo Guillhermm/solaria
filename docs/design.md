@@ -9,7 +9,7 @@ viewer (X-01 to X-05), Story mode with the Andromeda Journey (S-01, 5.3, 5.4, 7.
 Journey with seven stops, no filter chips or planned rows, and the lens aimed at stop 02 with
 the stop's own zoom. The Home drift on phones is not built: the phone hero is the poster strip.
 About (L-02) is built at `/about/`; the header links Journeys and About, and the footer links
-About, Sources and credits, Accessibility, the code and the Space Apps entry.
+About, Sources and credits, Accessibility and the code.
 Date: 2026-11-17. Target: solaria.zenus.systems.
 
 ## 1. Where we start (read from the repo)
@@ -1380,7 +1380,7 @@ descriptions, stop bodies and credits, all from validated data.
   image's Compare (wipe) on the stop's view: a "Compare" item after Story and Explore in the
   top bar, named "Compare" plus the pair's headline. Followed, it carries the view on screen,
   so Compare opens at the zoom Story shows (a stop past the hand zoom cap is shown at the
-  cap); copied, it holds the stop's own view. A phone's top bar has no room for it, so the stop card carries the link there,
+  cap); copied, it holds the stop's own view. On a phone the stop card carries the link too,
   with the same name as its text.
 - **D14, Compare shows each image only inside its footprint.** The reference is cut to its
   own footprint in every layout (left of the divider in Wipe), as the moving image already
@@ -1405,7 +1405,16 @@ descriptions, stop bodies and credits, all from validated data.
 - **D22, the top bar is one row (as built, Sprint 14).** Every mode item, button or link, has
   the same 2.75rem size; only the kiosk enlarges them. Below 40rem, and in Story below 64rem,
   the bar takes its compact form: the mode tabs and one More menu (Search, Share, Theme; in
-  Story "About this image" comes first). It never wraps or runs off screen.
+  Story and with four modes "About this image" comes first). A page with four modes takes it
+  below 64rem in every mode. It never wraps or runs off screen.
+- **D25, every mode on both pages (as built).** A Journey page and its image's page show the
+  same tabs in the same order: Story, Explore, Compare, then Light or Timeline, each where the
+  image has it. A mode the page does not hold is a link to the page that does. Light and
+  Timeline open on the stop's band and the view on screen (from Story on a phone, Timeline
+  keeps its own opening framing); Story returns to the last stop shown in this browser session
+  (a kiosk starts at the first). Below 64rem each tab is an icon over its name, 0.5rem apart
+  (0.25rem under 360px and in a phone kiosk) with no padding before the first, so four fit from
+  320px with no mode hidden and no icon without a name.
 - **D23, the bars clear an open About (as built, Sprint 14).** On a wide screen with About
   open, the compare, Light and Timeline bars start 1rem past the panel's right edge; if that
   leaves them under 30rem they keep their place by the overview card.

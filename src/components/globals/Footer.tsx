@@ -17,7 +17,6 @@ export const AUTHORS = [
 
 const external = [
   { href: "https://github.com/Guillhermm/solaria", label: "Source code" },
-  { href: "https://www.spaceappschallenge.org/2025/find-a-team/solaria4/", label: "Space Apps entry" },
 ];
 
 // Credit lines come unaltered from the validated source records (data/sources). Mock fixtures,
