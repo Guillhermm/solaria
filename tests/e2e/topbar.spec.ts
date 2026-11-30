@@ -52,7 +52,27 @@ for (const width of [640, 768, 1024]) {
   });
 }
 
-for (const width of [320, 360, 390, 640, 768, 1024, 1440]) {
+test("no card covers a control in Story or Explore, at any width with a floating overview", async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const width of [641, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [slug, mode] of [["andromeda", "story"], ["jupiter", "story"], ["jupiter", "explore"]]) {
+      await page.goto(`/${slug}/?mode=${mode}`);
+      await expect(page.getByTestId("viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
+      const overlaps = () =>
+        page.evaluate(() => {
+          const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+          const meet = (a?: DOMRect, b?: DOMRect) =>
+            !!a && !!b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+          const [overview, controls, cap, bar] = ["[data-testid=overview]", "[aria-label='View controls']", "[data-zoom-cap]", "[data-testid=light-bar]"].map(box);
+          return [meet(overview, controls), meet(overview, cap), meet(bar, cap), meet(bar, controls)];
+        });
+      await expect.poll(overlaps, { message: `${slug} ${mode} at ${width}` }).toEqual([false, false, false, false]);
+    }
+  }
+});
+
+for (const width of [320, 360, 390, 640, 641, 768, 1024, 1440]) {
   test(`at ${width} a Journey and its image's page offer the same modes, named and on screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     for (const j of journeys) {
@@ -96,4 +116,6 @@ test("Story's compact bar puts About first in More", async ({ page }) => {
   await expect(page.getByRole("menu", { name: "More" }).getByRole("menuitem").first()).toHaveText("About this image");
   await page.getByRole("menuitem", { name: "About this image" }).click();
   await expect(page.getByTestId("info")).toBeVisible();
+  await page.getByRole("button", { name: "Close details" }).click();
+  await expect(more).toBeFocused();
 });

@@ -1158,7 +1158,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     for (const el of [root, overview, controls, controls.querySelector("[data-zoom-cap]"), info]) if (el) observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, [timeRail, infoOpen]);
+    // Story has no zoom cap, so entering or leaving it changes what is measured.
+  }, [timeRail, infoOpen, story]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
@@ -1202,9 +1203,9 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
 
   const closeInfo = useCallback(() => {
     setSheet("peek");
-    // The About button is hidden on phones, where the sheet's handle takes its place.
-    const about = aboutRef.current;
-    (about?.offsetParent ? about : handleRef.current)?.focus();
+    // Whichever opened it: the About button, a phone's sheet handle, or the compact bar's More.
+    const more = rootRef.current?.querySelector<HTMLElement>("[data-testid=more-button]");
+    [aboutRef.current, handleRef.current, more].find((el) => el?.offsetParent)?.focus();
   }, []);
 
   const tapHandle = useCallback(() => {
@@ -1748,7 +1749,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             <ThemeSwitcher />
           </span>
           {/* Phones: Search, Share and Theme fold into one menu so Back and every mode fit. */}
-          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={story || tabs.length > 3 ? openInfo : undefined} />
+          <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={openInfo} />
         </div>
       </header>
 
@@ -1974,12 +1975,18 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             {story && journey && <RouteOverlay stops={journey.stops} image={size} current={stop} onGo={goTo} />}
           </div>
           <p className={styles.readout} data-testid="readout">
-          <span className={styles.key}>Center x</span>
-          <span ref={xRef} className={styles.value}>{formatInt(home.x)}</span>
-          <span className={styles.key}>y</span>
-          <span ref={yRef} className={styles.value}>{formatInt(home.y)}</span>
-          <span className={styles.key}>Zoom</span>
-          <span ref={zRef} className={styles.zoom}>{formatZoom(home.z)}</span>
+            <span className={styles.pair}>
+              <span className={styles.key}>Center x</span>
+              <span ref={xRef} className={styles.value}>{formatInt(home.x)}</span>
+            </span>
+            <span className={styles.pair}>
+              <span className={styles.key}>y</span>
+              <span ref={yRef} className={styles.value}>{formatInt(home.y)}</span>
+            </span>
+            <span className={styles.pair}>
+              <span className={styles.key}>Zoom</span>
+              <span ref={zRef} className={styles.zoom}>{formatZoom(home.z)}</span>
+            </span>
           </p>
         </div>
         {story && journey && (

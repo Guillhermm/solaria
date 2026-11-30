@@ -275,6 +275,22 @@
   padding: var(--space-3);
 }
 
+/* The card ends before the zoom controls, at every width. */
+@media (width > 40rem) {
+  .root:not([data-shape="tall"]) {
+    --ov-room: calc(100vw - var(--left) - max(var(--edge), var(--controls-room, 3.5rem)) - var(--space-3));
+  }
+
+  .root:not([data-shape="tall"]) .overview {
+    max-width: var(--ov-room);
+  }
+
+  .root:not([data-shape="tall"]) .nav {
+    /* The room less the card's padding and border, so a narrower card keeps the image's aspect. */
+    height: min(var(--ov-h), 60dvh, 100dvh - 22rem, (var(--ov-room) - 2 * var(--space-3) - 2px) / (var(--ov-ar)));
+  }
+}
+
 .root[data-shape="tall"] .overview {
   top: var(--below-bar);
   right: var(--edge);
@@ -284,8 +300,9 @@
 
 .overviewHead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-label-sm);
@@ -293,6 +310,18 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text);
+}
+
+.overviewHead,
+.pair {
+  white-space: nowrap;
+}
+
+/* A label never parts from its number when the readout wraps. */
+.pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
 }
 
 .size {
@@ -673,15 +702,15 @@ span.wideOnly {
   }
 }
 
-/* Between 40 and 64rem the top bar has too little room for every control in Story (the column)
-   and with four modes, so it takes the compact form, with About first in More. The bar never wraps. */
+/* Between 40 and 64rem every page and mode takes the compact bar, with About first in More. The
+   bar never wraps. */
 @media (min-width: 40.0625rem) and (max-width: 63.99rem) {
-  .root:is([data-mode="story"], [data-crowded]) .bar .wideOnly,
-  .root:is([data-mode="story"], [data-crowded]) .about {
+  .bar .wideOnly,
+  .bar .about {
     display: none;
   }
 
-  .root:is([data-mode="story"], [data-crowded]) .more {
+  .bar .more {
     position: relative;
     display: block;
   }
@@ -726,8 +755,9 @@ span.wideOnly {
   }
 }
 
-/* The narrowest phones: four tabs, Back and More still fit, with space between the tabs. */
-@media (max-width: 22.49rem) {
+/* Where four tabs are tightest, the smallest phones and Story's stage beside its column: they
+   still fit, with space between them. */
+@media (max-width: 22.49rem), (min-width: 40.0625rem) and (max-width: 43.99rem) {
   .topbar,
   .modes {
     gap: var(--space-1);

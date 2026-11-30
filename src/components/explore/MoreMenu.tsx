@@ -10,10 +10,10 @@ import { menuKey, openKey } from "./menu";
 interface MoreMenuProps {
   onSearch: (opener: Element | null) => void;
   onShare?: () => void; // absent in a kiosk
-  onAbout?: () => void; // Story's compact bar has no room for its About button
+  onAbout: () => void; // the compact bar has no room for its About button
 }
 
-// Phone top bar: Search, Share and Theme behind one button (WAI-ARIA menu button pattern).
+// Compact top bar: About, Search, Share and Theme behind one button (WAI-ARIA menu button pattern).
 const MoreMenu = ({ onSearch, onShare, onAbout }: MoreMenuProps) => {
   const [open, setOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
@@ -25,7 +25,7 @@ const MoreMenu = ({ onSearch, onShare, onAbout }: MoreMenuProps) => {
 
   type Action = "about" | "search" | "share" | "theme";
   const items: { action: Action; label: string; icon: ReactNode }[] = [
-    ...(onAbout ? [{ action: "about" as const, label: "About this image", icon: <LuInfo aria-hidden /> }] : []),
+    { action: "about", label: "About this image", icon: <LuInfo aria-hidden /> },
     { action: "search", label: "Search", icon: <LuSearch aria-hidden /> },
     ...(onShare ? [{ action: "share" as const, label: "Share this view", icon: <LuShare aria-hidden /> }] : []),
     ...(kiosk
@@ -44,7 +44,7 @@ const MoreMenu = ({ onSearch, onShare, onAbout }: MoreMenuProps) => {
     setOpen(false);
     if (action === "search") onSearch(buttonRef.current);
     // About takes focus to its panel's title.
-    else if (action === "about") onAbout?.();
+    else if (action === "about") onAbout();
     else {
       buttonRef.current?.focus();
       if (action === "share") onShare?.();
