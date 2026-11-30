@@ -604,9 +604,12 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   names of missing variables. A dry run without them makes no request and treats every
   file as new; `--apply` without them stops.
 - `.github/workflows/sync-tiles.yml` runs by hand only (`workflow_dispatch`), with an `images`
-  dropdown (`all` or one rebuildable id; a test keeps its options equal to `data/images` minus
-  `NOT_REBUILT`, so a new image must be added there) and an "apply" checkbox (unchecked is a dry
-  run). It first runs `npm run build-tiles -- "$IMAGES"`, then the sync. Credentials are the
+  dropdown (`all`, a group, or one rebuildable id; a test keeps its options equal to `all`, the
+  groups and `data/images` minus `NOT_REBUILT`, so a new image must be added there). A group is
+  every rebuildable id sharing a first word, named by their common prefix up to a dash
+  (`jupiter-opal-*`, from `groupPatterns` in `build-tiles.ts`); it needs at least two images.
+  Locally, quote it so the shell does not expand it: `npm run build-tiles -- 'jupiter-opal-*'`.
+  It also has an "apply" checkbox (unchecked is a dry run). It first runs `npm run build-tiles -- "$IMAGES"`, then the sync. Credentials are the
   `R2_*` repository secrets. One sync runs at a time. There is no push trigger: tiles no longer
   change in git, and a push to `data/` would otherwise download and cut every original again.
 - New tiles never enter git (R-03): `/public/tiles/*` is ignored except `mock-*`. The trees

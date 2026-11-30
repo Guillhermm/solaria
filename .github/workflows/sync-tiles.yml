@@ -3,11 +3,16 @@ on:
   workflow_dispatch:
     inputs:
       images:
-        description: Image to cut and upload (scripts/build-tiles.test.ts keeps this list in step with data/images)
+        description: Images to cut and upload, all, a group or one image (scripts/sync-tiles-workflow.test.ts keeps this list in step with data/images)
         type: choice
         default: all
         options:
           - all
+          - jupiter-opal-*
+          - moon-apollo-11-lroc-nac-*
+          - nili-patera-hirise-2007-*
+          - pillars-*
+          - sun-sdo-2024-05-10-*
           - jupiter-opal-2015a
           - jupiter-opal-2016a
           - jupiter-opal-2017a
