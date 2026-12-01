@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type KeyboardEvent, type MouseEvent, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LuSearch, LuX } from "react-icons/lu";
 import { useKiosk } from "@/kiosk/useKiosk";
+import { dialogOpen } from "@/navigation/dialog";
 import type { SearchIndex } from "@/search/build";
 import { type Here, type RowKind, search } from "@/search/match";
 import { bracketPath } from "@/viewer/route";
@@ -133,7 +134,7 @@ const Search = ({ index, variant, buttonClassName, here, onPick, openRef }: Sear
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-      if (editable(e.target) || document.querySelector("dialog[open], [role=dialog]:not(dialog)")) return;
+      if (editable(e.target) || dialogOpen()) return;
       e.preventDefault();
       open(document.activeElement);
     };

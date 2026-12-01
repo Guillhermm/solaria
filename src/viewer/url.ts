@@ -109,6 +109,6 @@ export const serializeViewerParams = ({ mode, view, compare, light, labels }: Vi
   return `?${params}`;
 };
 
-// E, C, L and T switch to the offered mode that starts with the key (design.md 7.1).
+// S, E, C, L and T switch to the offered mode that starts with the key (design.md 7.1).
 export const modeForKey = (key: string, offered: readonly Mode[]): Mode | undefined =>
   key.length === 1 ? offered.find((m) => m[0] === key.toLowerCase()) : undefined;

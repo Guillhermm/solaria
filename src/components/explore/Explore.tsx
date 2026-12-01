@@ -46,6 +46,7 @@ import { type Fade, useLightLayer } from "@/components/light/useLightLayer";
 import { tileSource } from "@/content/tiles";
 import type { FeatureLabel, ImageManifest, Journey, Stop, Viewport } from "@/content/types";
 import type { Info } from "@/viewer/info";
+import { dialogOpen } from "@/navigation/dialog";
 import { rememberedStop, rememberStop, tabsFor } from "@/viewer/tabs";
 import { overviewHeightRem, shapeOf } from "@/viewer/overview";
 import { keyAction, zoomAnnouncement } from "@/viewer/keys";
@@ -177,6 +178,10 @@ const subscribeMedia = (onChange: () => void) => {
 const STORY_MODES: readonly Mode[] = ["story", "explore"];
 // design.md 5.6: Side by side is desktop only.
 const DESKTOP = "(min-width: 64rem)";
+// The bar at the foot of the screen; below this it sits under the compact top bar.
+const WIDE = "(min-width: 80rem)";
+// Least height a rail above and the overview below must leave to frame the image between them.
+const BETWEEN_REM = 24;
 
 const modesFor = (journey: Journey | undefined, compare: CompareOptions | undefined, light: LightOptions | undefined): Mode[] =>
   journey
@@ -420,6 +425,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     // the column on desktop is a margin too, and on a phone, in every mode, so is the sheet:
     // the view ends where the sheet's measured top begins. Opened to About, the sheet covers
     // the image on purpose, and the view keeps the margin it had.
+    let cardHeight = 0; // the overview card, as last drawn
     let sheetBottom = 0;
     const measureMargins = () => {
       const top = rulerTopRef.current;
@@ -433,14 +439,26 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       // A Story stop's compare bar frames the stop the same way.
       const bar = root.querySelector<HTMLElement>("[data-testid='light-bar'], [data-stop-compare] [data-testid='compare-bar']")?.getBoundingClientRect();
       const hostBox = host.getBoundingClientRect();
-      const atFoot = !!bar && window.matchMedia(DESKTOP).matches;
+      const atFoot = !!bar && window.matchMedia(WIDE).matches;
       const barTop = bar && !atFoot ? Math.round(bar.bottom - hostBox.top) : 0;
       const barFoot = bar && atFoot ? Math.max(0, Math.round(hostBox.bottom - bar.top)) : 0;
+      // Under the top bar, a bar leaves the image the space down to the overview card. Where that
+      // space is too low, the card gives its place to the image.
+      const under = !!bar && !atFoot && !window.matchMedia(PHONE).matches;
+      const box = overviewRef.current?.getBoundingClientRect();
+      if (box?.height) cardHeight = box.height;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const cardTop = hostBox.bottom - 0.75 * rem - cardHeight;
+      const roomy = under && cardTop - bar.bottom >= BETWEEN_REM * rem;
+      root.toggleAttribute("data-overview-hidden", under && !roomy);
+      const cardFoot = roomy ? Math.round(hostBox.bottom - cardTop) : 0;
+      if (bar && !atFoot) root.style.setProperty("--bar-foot", `${Math.round(bar.bottom - hostBox.top)}px`);
+      else root.style.removeProperty("--bar-foot");
       return {
         top: Math.max(top?.offsetParent ? top.offsetTop + top.offsetHeight : 0, barTop),
         left: left?.offsetParent ? left.offsetLeft + left.offsetWidth : 0,
         right: 0,
-        bottom: Math.max(sheetBottom, barFoot),
+        bottom: Math.max(sheetBottom, barFoot, cardFoot),
       };
     };
     let margins = measureMargins();
@@ -477,8 +495,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         // current stop's reticle (stops that change band without moving). All rects are read
         // before any marker is written.
         const hostBox = host.getBoundingClientRect();
-        const panels = ["[data-testid='light-bar']", "[data-testid='readout']"]
-          .map((q) => root.querySelector<HTMLElement>(q)?.closest("section, div[class]")?.getBoundingClientRect())
+        const panels = ["[data-testid='light-bar']", "[data-testid='overview']"]
+          .map((q) => root.querySelector<HTMLElement>(q)?.getBoundingClientRect())
           .filter((r): r is DOMRect => !!r && r.width > 0);
         const here = stopTarget(j.stops[at]);
         const reticle = (RETICLE_REM * rem) / 2;
@@ -948,12 +966,13 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
 
   useLightLayer({ opened, view: lightActive, position, fade, tileBaseUrl });
 
-  // The phone sheet's height is a margin of the view; it changes with peek, min and the content.
+  // The phone sheet's height and the overview card's are margins of the view; the sheet's changes with peek, min and the content.
   useEffect(() => {
     const sheet = sheetRef.current;
     if (!sheet) return;
     const observer = new ResizeObserver(() => cameraRef.current?.syncMargins());
     observer.observe(sheet);
+    if (overviewRef.current) observer.observe(overviewRef.current);
     return () => observer.disconnect();
   }, []);
 
@@ -1148,7 +1167,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       // past the panel, unless that leaves it under 30rem, when it keeps its place by the overview.
       // Layout boxes, not the panel's entering translate.
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const panel = info && !info.hidden && window.matchMedia(DESKTOP).matches ? info.offsetLeft + info.offsetWidth + rem : null;
+      const panel = info && !info.hidden && window.matchMedia(WIDE).matches ? info.offsetLeft + info.offsetWidth + rem : null;
       const room = panel === null ? 0 : left - 0.75 * rem - panel;
       if (panel !== null && room >= 30 * rem) root.style.setProperty("--bar-left", `${panel}px`);
       else root.style.removeProperty("--bar-left");
@@ -1295,26 +1314,10 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     replaceUrl(viewUrl(viewer, { width: imageWidth, height: imageHeight }, undefined, labelsOn && labels.length > 0));
   }, [stop, imageWidth, imageHeight, labelsOn, labels]);
 
-  // design.md 7.1: E, C and L switch between Explore, Compare and Light where they are offered.
   const offered = useMemo(
     () => (opened && !journey ? modesFor(undefined, opened.rotates && pairs.length ? { pairs: [], side: false } : undefined, lightOptions) : ["explore" as Mode]),
     [opened, journey, pairs, lightOptions],
   );
-  useEffect(() => {
-    if (offered.length < 2) return;
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const target = e.target as HTMLElement;
-      if (target.closest?.("input, textarea, select, [contenteditable], [role='slider']")) return;
-      const to = modeForKey(e.key, offered);
-      if (!to || to === mode) return;
-      e.preventDefault();
-      switchMode(to);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [offered, mode, switchMode]);
-
   // A kiosk's next visitor starts the story from its first stop.
   useEffect(() => {
     if (story && journey && !kiosk) rememberStop(journey.slug, stop);
@@ -1594,6 +1597,26 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     ...(storySlug ? (["story"] as const) : []),
   ]);
 
+  // design.md 7.1: a mode's first letter opens it, whichever page holds it.
+  useEffect(() => {
+    if (tabs.length < 2) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement;
+      if (target.closest?.("input, textarea, select, [contenteditable], [role='slider']") || dialogOpen()) return;
+      const to = modeForKey(e.key, tabs);
+      if (!to || to === mode) return;
+      e.preventDefault();
+      const link = rootRef.current?.querySelector<HTMLAnchorElement>(`[data-mode-link="${to}"]`);
+      if (link) link.click();
+      else if (!journey) switchMode(to);
+      else if (to === "story") toStory();
+      else toExplore();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   // Light shows the band nearest the rail's position: its image's About panel and credit. While
   // two bands blend, on the rail or in a stop's fade, both credits show.
   // What the bands put on screen waits for the viewer: the static HTML cannot know the band a
@@ -1645,7 +1668,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       data-journey={journey ? "" : undefined}
       data-paused={(story && paused) || undefined}
       data-layout={comparing ? layout : undefined}
-      data-modes={tabs.length > 1 ? "" : undefined}
+      data-modes={tabs.length > 2 ? "" : undefined}
       data-crowded={tabs.length > 3 ? "" : undefined}
       data-label-open={(labelsShown && openLabel) || undefined}
       onKeyDown={onKeyDown}
@@ -1974,20 +1997,20 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             <div ref={navRef} className={styles.nav} style={overviewStyle} data-testid="overview-image" />
             {story && journey && <RouteOverlay stops={journey.stops} image={size} current={stop} onGo={goTo} />}
           </div>
-          <p className={styles.readout} data-testid="readout">
-            <span className={styles.pair}>
+          <div className={styles.readout} data-testid="readout">
+            <div className={styles.pair}>
               <span className={styles.key}>Center x</span>
               <span ref={xRef} className={styles.value}>{formatInt(home.x)}</span>
-            </span>
-            <span className={styles.pair}>
+            </div>
+            <div className={styles.pair}>
               <span className={styles.key}>y</span>
               <span ref={yRef} className={styles.value}>{formatInt(home.y)}</span>
-            </span>
-            <span className={styles.pair}>
+            </div>
+            <div className={styles.pair}>
               <span className={styles.key}>Zoom</span>
-              <span ref={zRef} className={styles.zoom}>{formatZoom(home.z)}</span>
-            </span>
-          </p>
+              <span ref={zRef} className={styles.zoom} data-testid="readout-zoom">{formatZoom(home.z)}</span>
+            </div>
+          </div>
         </div>
         {story && journey && (
           <div id={storyId} className={styles.story}>

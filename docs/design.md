@@ -291,7 +291,7 @@ aim); tapping a stop opens the Journey at that stop.
 - As built (C-05): compare inside a Journey had no spec here, so a stop that shows a pair
   keeps the compare bar's look as it is in Compare: the side labels at the divider, the bar
   with the headline, "What differs?" and both credits, in the bar's usual place (between the
-  overview and the zoom controls on desktop, under the top bar below 64rem; the chips on a
+  overview and the zoom controls on desktop, under the top bar below 80rem; the chips on a
   phone). Story shows Wipe only, so the bar has no layout switch. On desktop the divider spans
   the image right of the story column, and the stop's split is a share of that area; on a
   phone the handle keeps clear of the stop card. Divider and bar fade in over 700 ms with the
@@ -316,7 +316,7 @@ aim); tapping a stop opens the Journey at that stop.
     and the left side label covers marker 02's number at stop 04; a label or chip that would
     cover another marker's tag moves to the bracket's other top corner.
   - As built (2026-11-18): C5-1 to C5-3 and the polish item as written. Between 40rem and
-    64rem the chips still read "Left: 2014".
+    80rem the chips still read "Left: 2014".
 
 ### 5.7 Light mode (replaces Spectral Gallery)
 
@@ -603,7 +603,7 @@ r = width / height of the image file:
   them for pointer users; keyboard moves stop to stop. `aria-valuetext`: "171 Å, extreme
   ultraviolet". Wavelength units as the source states them.
 - As built (G-01, Sprint 8): the rail sits in a bar where the compare bar does (between the
-  overview and the zoom controls on desktop, under the top bar below 64rem). Stops are equal
+  overview and the zoom controls on desktop, under the top bar below 80rem). Stops are equal
   columns in `imageIds` order, each labeled with the wavelength as the manifest states it
   ("171 Å"); the current stop also names its region in small capitals (hidden on a phone).
   Under the title, "Shows" and the band's validated note. The spoken value spells the unit
@@ -1087,7 +1087,7 @@ S1 to S4 (14.1) hold for every element added here. Three more apply to every rul
   `aria-keyshortcuts="/"` at every width.
 - Q5. Viewer: an icon button named "Search" in the top bar's right group, directly before
   Share, 44x44 or larger, in every mode. At 390x844 no two top bar groups intersect and
-  none wraps to a second line (S3). As built in Sprint 14, below 64rem About, Search,
+  none wraps to a second line (S3). As built, below 80rem About, Search,
   Share and the theme switch sit in one "More" menu button (WAI-ARIA menu button: arrows,
   Home, End, Escape and Tab), so Back and every mode tab fit. Search opened from the menu
   returns focus to "More". A kiosk shows no Share and no theme item.
@@ -1403,20 +1403,25 @@ descriptions, stop bodies and credits, all from validated data.
   it, and focus returns to the button), since About shows one image. About's whole Credit row
   takes focus; on a phone it is scrolled to 1rem below the sheet's header.
 - **D22, the top bar is one row (as built, Sprint 14).** Every mode item, button or link, has
-  the same 2.75rem size; only the kiosk enlarges them. Below 64rem, in every mode, the bar takes
+  the same 2.75rem size; only the kiosk enlarges them. Below 80rem, in every mode, the bar takes
   its compact form: the mode tabs and one More menu ("About this image", Search, Share, Theme).
-  It never wraps or runs off screen.
+  It never wraps or runs off screen. A kiosk's top bar takes the 2.75rem targets where 3.5rem
+  ones cannot fit: under 388px and from 641 to 767px.
 - **D25, every mode on both pages (as built).** A Journey page and its image's page show the
   same tabs in the same order: Story, Explore, Compare, then Light or Timeline, each where the
   image has it. A mode the page does not hold is a link to the page that does. Light and
   Timeline open on the stop's band and the view on screen (from Story on a phone, Timeline
   keeps its own opening framing); Story returns to the last stop shown in this browser session
-  (a kiosk starts at the first). Below 64rem each tab is an icon over its name, 0.5rem apart
-  (0.25rem under 360px, between 641 and 703px, and in a phone kiosk) with no padding before the first, so four fit from
+  (a kiosk starts at the first). Below 80rem each tab is an icon over its name, 0.5rem apart
+  (0.25rem under 360px and between 641 and 703px) with no padding before the first, so four fit from
   320px with no mode hidden and no icon without a name.
-- **D26, the overview card ends before the zoom controls (as built).** Past 40rem, a wide or
-  near square overview narrows, keeping the image's aspect, so it never covers the zoom
-  controls or the zoom cap. The cap's width is measured again when Story opens or closes, so
+- **D26, the overview card ends before the zoom controls (as built).** Past 40rem the
+  overview narrows, keeping the image's aspect, so it never covers the zoom controls or the
+  zoom cap. Below 80rem it sits at the bottom left for every shape, the bars sit under the top
+  bar, and with a rail the image is framed between the two. Where the rail leaves the image
+  under 24rem above the card, the card is hidden and the image takes its place; so it is in
+  Story between 40 and 64rem on a screen of 50rem or less in height, where the rail scrolls.
+  Notes open under the rail. The cap's width is measured again when Story opens or closes, so
   the rail ends before it.
 - **D23, the bars clear an open About (as built, Sprint 14).** On a wide screen with About
   open, the compare, Light and Timeline bars start 1rem past the panel's right edge; if that

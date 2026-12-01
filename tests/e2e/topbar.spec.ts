@@ -54,9 +54,9 @@ for (const width of [640, 768, 1024]) {
 
 test("no card covers a control in Story or Explore, at any width with a floating overview", async ({ page }) => {
   test.setTimeout(120_000);
-  for (const width of [641, 768, 1024, 1440]) {
+  for (const width of [641, 768, 1024, 1279, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [slug, mode] of [["andromeda", "story"], ["jupiter", "story"], ["jupiter", "explore"]]) {
+    for (const [slug, mode] of [["andromeda", "story"], ["nili-patera", "story"], ["jupiter", "story"], ["jupiter", "explore"]]) {
       await page.goto(`/${slug}/?mode=${mode}`);
       await expect(page.getByTestId("viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
       const overlaps = () =>
@@ -64,22 +64,22 @@ test("no card covers a control in Story or Explore, at any width with a floating
           const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
           const meet = (a?: DOMRect, b?: DOMRect) =>
             !!a && !!b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
-          const [overview, controls, cap, bar] = ["[data-testid=overview]", "[aria-label='View controls']", "[data-zoom-cap]", "[data-testid=light-bar]"].map(box);
-          return [meet(overview, controls), meet(overview, cap), meet(bar, cap), meet(bar, controls)];
+          const [overview, controls, cap, bar, credit] = ["[data-testid=overview]", "[aria-label='View controls']", "[data-zoom-cap]", "[data-testid=light-bar]", "[data-testid=credit]"].map(box);
+          return [meet(overview, controls), meet(overview, cap), meet(bar, cap), meet(bar, controls), meet(overview, credit), meet(overview, bar)];
         });
-      await expect.poll(overlaps, { message: `${slug} ${mode} at ${width}` }).toEqual([false, false, false, false]);
+      await expect.poll(overlaps, { message: `${slug} ${mode} at ${width}` }).toEqual([false, false, false, false, false, false]);
     }
   }
 });
 
-for (const width of [320, 360, 390, 640, 641, 768, 1024, 1440]) {
+for (const width of [320, 360, 390, 640, 641, 768, 1024, 1279, 1280, 1440]) {
   test(`at ${width} a Journey and its image's page offer the same modes, named and on screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     for (const j of journeys) {
       const read = async (url: string) => {
         await page.goto(url);
         const group = page.locator("main > header").getByRole("group", { name: "Mode" });
-        await expect(page.locator("main[data-modes]")).toBeVisible();
+        await expect(group).toBeVisible();
         await expect(page.getByTestId("viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
         const items = group.locator("a, button");
         for (const b of await page.locator("main > header").locator("a, button").all()) {
@@ -118,4 +118,24 @@ test("Story's compact bar puts About first in More", async ({ page }) => {
   await expect(page.getByTestId("info")).toBeVisible();
   await page.getByRole("button", { name: "Close details" }).click();
   await expect(more).toBeFocused();
+});
+
+test("a mode's first letter opens it from a Journey, and / opens search there without switching", async ({ page }) => {
+  const viewer = page.getByTestId("viewer");
+  for (const [url, key, to] of [
+    ["/jupiter/", "c", /jupiter-opal-2015a\/\?mode=compare/],
+    ["/jupiter/", "t", /jupiter-opal-2015a\/\?mode=timeline/],
+    ["/jupiter-opal-2015a/", "s", /\/jupiter\/\?mode=story/],
+  ] as const) {
+    await page.goto(url);
+    await expect(viewer).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
+    await page.keyboard.press(key);
+    await expect(page).toHaveURL(to);
+  }
+  await page.goto("/jupiter/");
+  await expect(viewer).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
+  await page.keyboard.type("compact");
+  await expect(page).toHaveURL(/\/jupiter\/$/);
 });

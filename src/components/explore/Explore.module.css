@@ -275,27 +275,37 @@
   padding: var(--space-3);
 }
 
-/* The card ends before the zoom controls, at every width. */
-@media (width > 40rem) {
-  .root:not([data-shape="tall"]) {
-    --ov-room: calc(100vw - var(--left) - max(var(--edge), var(--controls-room, 3.5rem)) - var(--space-3));
-  }
-
-  .root:not([data-shape="tall"]) .overview {
-    max-width: var(--ov-room);
-  }
-
-  .root:not([data-shape="tall"]) .nav {
-    /* The room less the card's padding and border, so a narrower card keeps the image's aspect. */
-    height: min(var(--ov-h), 60dvh, 100dvh - 22rem, (var(--ov-room) - 2 * var(--space-3) - 2px) / (var(--ov-ar)));
-  }
-}
-
 .root[data-shape="tall"] .overview {
   top: var(--below-bar);
   right: var(--edge);
   bottom: auto;
   left: auto;
+}
+
+/* The card ends before the zoom controls. Below 80rem a tall image's card joins the others at the
+   bottom left, clear of the bar and the credit under the top bar. */
+@media (width > 40rem) {
+  .root {
+    --ov-room: calc(100vw - var(--left) - max(var(--edge), var(--controls-room, 3.5rem)) - var(--space-3));
+  }
+
+  .root .overview {
+    max-width: var(--ov-room);
+  }
+
+  .root .nav {
+    /* The room less the card's padding and border, so a narrower card keeps the image's aspect. */
+    height: min(var(--ov-h), 60dvh, 100dvh - 22rem, (var(--ov-room) - 2 * var(--space-3) - 2px) / (var(--ov-ar)));
+  }
+}
+
+@media (min-width: 40.0625rem) and (max-width: 79.99rem) {
+  .root[data-shape="tall"] .overview {
+    top: auto;
+    right: auto;
+    bottom: var(--bottom);
+    left: var(--left);
+  }
 }
 
 .overviewHead {
@@ -702,9 +712,9 @@ span.wideOnly {
   }
 }
 
-/* Between 40 and 64rem every page and mode takes the compact bar, with About first in More. The
+/* Between 40 and 80rem every page and mode takes the compact bar, with About first in More. The
    bar never wraps. */
-@media (min-width: 40.0625rem) and (max-width: 63.99rem) {
+@media (min-width: 40.0625rem) and (max-width: 79.99rem) {
   .bar .wideOnly,
   .bar .about {
     display: none;
@@ -720,9 +730,9 @@ span.wideOnly {
   display: none;
 }
 
-/* Below 64rem four labels do not fit on a line: the icon goes over a small label, so no mode
+/* Below 80rem four labels do not fit on a line: the icon goes over a small label, so no mode
    loses its name. */
-@media (max-width: 63.99rem) {
+@media (max-width: 79.99rem) {
   .modes {
     gap: var(--space-2);
     padding-inline: 0;
@@ -1390,13 +1400,38 @@ span.wideOnly {
 }
 
 /* Narrower screens: the bar moves under the top bar, across the width. */
-@media (max-width: 63.99rem) {
+@media (max-width: 79.99rem) {
   .compareBar {
     top: var(--below-bar);
     bottom: auto;
     left: var(--left);
     right: var(--edge);
     justify-content: flex-start;
+  }
+}
+
+/* A rail above leaves too little room for the image and the card (Explore measures it). */
+.root[data-overview-hidden] .overview {
+  display: none;
+}
+
+/* Notes open under the rail, never over its handle. */
+@media (max-width: 79.99rem) {
+  .topLeft {
+    top: max(var(--below-bar), calc(var(--bar-foot, 0rem) + var(--space-2)));
+  }
+}
+
+/* Beside the story column on a short screen the rail scrolls rather than reach the zoom controls,
+   and the overview gives its place to the image; the story's list still names every stop. */
+@media (min-width: 40.0625rem) and (max-width: 63.99rem) and (max-height: 50rem) {
+  .root[data-mode="story"] .overview {
+    display: none;
+  }
+
+  .root[data-mode="story"] .compareBar > section {
+    max-height: max(8rem, 100dvh - var(--below-bar) - var(--bottom) - 12.5rem);
+    overflow-y: auto;
   }
 }
 
@@ -1417,6 +1452,10 @@ span.wideOnly {
 }
 
 /* Kiosk (design.md 14.3, K9): 3.5rem targets with 0.5rem between them. */
+:global(:root[data-kiosk]) .root {
+  --below-bar: calc(var(--top) + var(--target) + var(--space-3));
+}
+
 :global(:root[data-kiosk]) .modes {
   gap: var(--space-2);
 }
@@ -1443,15 +1482,45 @@ span.wideOnly {
   margin-top: var(--space-2);
 }
 
-/* Four 3.5rem tabs on a phone: the bars give up their padding so the tabs keep a gap. */
-@media (max-width: 40rem) {
-  :global(:root[data-kiosk]) .root[data-crowded] .modes {
-    gap: var(--space-1);
+/* Four 3.5rem tabs, Back and More at 0.5rem apart take a 390px phone edge to edge. */
+@media (min-width: 24.25rem) and (max-width: 40rem) {
+  :global(:root[data-kiosk]) .root[data-crowded] .topbar {
+    left: var(--space-1);
+    right: var(--space-1);
   }
 
   :global(:root[data-kiosk]) .root[data-crowded] .topbar > .bar {
+    padding-inline: 0;
+  }
+}
+
+/* Where 3.5rem targets cannot fit in the top bar (a small phone, the narrow stage beside the
+   story), it takes the app's 2.75rem ones rather than run off screen. */
+@media (max-width: 24.24rem), (min-width: 40.0625rem) and (max-width: 47.99rem) {
+  :global(:root[data-kiosk]) .topbar {
+    --target: 2.75rem;
+  }
+
+  :global(:root[data-kiosk]) .topbar .modes {
+    gap: var(--space-1);
+  }
+
+  :global(:root[data-kiosk]) .topbar > .bar {
     gap: 0;
     padding-inline: 0;
+  }
+
+  :global(:root[data-kiosk]) .topbar .modes button,
+  :global(:root[data-kiosk]) .topbar .modes a {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 24.24rem) {
+  :global(:root[data-kiosk]) .controls {
+    --target: 2.75rem;
+    gap: 0;
   }
 }
 

@@ -297,8 +297,8 @@
   color: var(--text-muted);
 }
 
-/* Below the desktop width the labels give way to chips in the bar (design.md 5.6). */
-@media (max-width: 63.99rem) {
+/* Below 80rem, where the bar sits under the top bar, the labels give way to chips in the bar (design.md 5.6). */
+@media (max-width: 79.99rem) {
   .label {
     display: none;
   }
@@ -481,7 +481,7 @@
 
 /* Narrower screens: the bar sits under the top bar, so the note opens below it
    (CompareBar sets --bar-below) and may cover the sheet while open. */
-@media (max-width: 63.99rem) {
+@media (max-width: 79.99rem) {
   .note {
     inset: calc(var(--bar-below, 9rem) + var(--space-2)) auto auto 50%;
     max-height: calc(100dvh - var(--bar-below, 9rem) - var(--space-2) - var(--edge, 0.75rem) - env(safe-area-inset-bottom, 0rem));

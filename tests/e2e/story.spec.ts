@@ -172,7 +172,7 @@ test.describe("reduced motion", () => {
     await page.evaluate(() => {
       const seen = new Set<string>();
       (window as unknown as { zooms: Set<string> }).zooms = seen;
-      const el = document.querySelector('[data-testid="readout"] span:last-child')!;
+      const el = document.querySelector('[data-testid="readout-zoom"]')!;
       new MutationObserver(() => seen.add(el.textContent ?? "")).observe(el, { childList: true, characterData: true, subtree: true });
     });
     await page.getByRole("button", { name: "Next: stop 02" }).click();

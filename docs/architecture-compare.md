@@ -283,7 +283,7 @@ Where the build differs from sections 1 to 4, and why. Each was the simpler work
   one zoom and center put a shared feature at the same place in both.
 - **Labels live in the pair manifest.** `labels: [{ full, short }, { full, short }]` in
   `imageIds` order, validated with the pair; the UI composes no claim from image fields.
-- **Labels below 64rem.** Under the desktop width the side labels give way to the "Left: ..."
+- **Labels below 80rem.** Under that width the side labels give way to the "Left: ..."
   chips in the compare bar (design 5.6 asks for that on a phone; tablets follow it).
 - **Both credits sit in the compare bar** on desktop and tablet, and in the sheet on a phone;
   the single credit at the top left is hidden in Compare.
@@ -341,6 +341,6 @@ Where the build differs from sections 1 to 4, and why. Each was the simpler work
   flight retargeted mid-air no longer reports landing before the camera arrives.
 - **The note's place.** The compare bar measures its own edges with a `ResizeObserver` and
   hands them to the note as `--bar-above` and `--bar-below`: on desktop the note opens a
-  `--space-2` gap above the bar, below 64rem the same gap below it, its height capped to the
+  `--space-2` gap above the bar, below 80rem the same gap below it, its height capped to the
   room left. The note is an opaque surface; while it has more to scroll, a 1.5rem fade in that
   surface color sits at its bottom edge.

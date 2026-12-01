@@ -38,7 +38,7 @@ const ModeTabs = ({ tabs, mode, links, onSwitch }: ModeTabsProps) => (
         </>
       );
       return link ? (
-        <a key={m} href={link.href} aria-label={link.label} onClick={link.onFollow}>
+        <a key={m} data-mode-link={m} href={link.href} aria-label={link.label} onClick={link.onFollow}>
           {face}
         </a>
       ) : (
