@@ -1125,6 +1125,8 @@ span.wideOnly {
   }
 
   .grip {
+    /* The grip bar centers on the whole header, whatever buttons share its row. */
+    position: relative;
     display: flex;
     flex: none;
     align-items: center;
@@ -1135,7 +1137,6 @@ span.wideOnly {
   }
 
   .handle {
-    position: relative;
     flex: 1;
     align-self: stretch;
     min-height: var(--target);

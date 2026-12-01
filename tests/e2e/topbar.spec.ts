@@ -139,3 +139,24 @@ test("a mode's first letter opens it from a Journey, and / opens search there wi
   await page.keyboard.type("compact");
   await expect(page).toHaveURL(/\/jupiter\/$/);
 });
+
+for (const width of [320, 390]) {
+  test(`at ${width} the sheet's grip bar stays centered with and without buttons beside the handle`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const center = () =>
+      page.getByTestId("sheet-grip").locator("span[aria-hidden]").first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+    for (const url of ["/andromeda/", "/jupiter/?mode=explore", "/jupiter-opal-2015a/?mode=timeline"]) {
+      await page.goto(url);
+      await expect(page.getByTestId("viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
+      await expect.poll(async () => Math.abs((await center()) - width / 2), { message: url }).toBeLessThanOrEqual(0.5);
+      const minimize = page.getByRole("button", { name: "Minimize the panel" });
+      if (!(await minimize.isVisible())) continue;
+      await minimize.click();
+      await expect(minimize).toBeHidden();
+      await expect.poll(async () => Math.abs((await center()) - width / 2), { message: `${url} minimized` }).toBeLessThanOrEqual(0.5);
+    }
+  });
+}
