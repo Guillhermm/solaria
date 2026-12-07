@@ -135,10 +135,16 @@ export const railPriority = (i: number, band: number, count: number, gapEdges: R
 // The date the headline adds after the title, unless the title already says it.
 export const headlineDate = (title: string, date?: string) => (date && !title.includes(date) ? date : null);
 
+// The date a frame stands at on the rail: a single day or month of observation. A period (an
+// annual composite, for instance) has no one date, so the frame keeps its validated label and the
+// rail its even columns.
+export const frameObserved = (observedAt?: { start: IsoDate | IsoMonth; end: IsoDate | IsoMonth }) =>
+  observedAt && observedAt.start === observedAt.end ? observedAt.start : undefined;
+
 export interface TimelineFrame {
   label: string;
   caveat?: string;
-  observed?: IsoDate | IsoMonth; // the start of the frame's observation, when the manifest gives it
+  observed?: IsoDate | IsoMonth; // when the frame was observed, if on one day or month (frameObserved)
 }
 
 // Everything the Timeline rail draws from its frames. Without a date on every frame the rail

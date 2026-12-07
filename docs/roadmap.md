@@ -27,12 +27,13 @@ Sprints run back to back. Each one ends with a short report, and the next starts
 | 12 | Tiles out of git, weekly rebuild, Pillars Journey with Webb, analytics | R-03, W-01, C-05, L-08 (H-01 blocked) | done |
 | 13 | Moon Journey, large originals cut through their crop | J-01 | done |
 | 14 | Jupiter Journey and Timeline mode | J-05 | done |
+| 15 | Rondônia Journey, forest and fire, linked to Prime Radiant | J-02, F-10 | done |
 
 Deferred on 2026-11-17, not needed for now: sky coordinates in search (F-09)
 and offline support (F-08).
 
 Planned, in this order: Moon south pole (J-03), Webb and Hubble deep field (J-04), Mars dust storm (J-06).
-Deferred: Earth deforestation Journey (J-02), to be revisited as a Journey linked to the wildfire app.
+Planned next for fire: fire detections drawn over the Rondônia maps (F-11).
 Blocked: half-resolution Andromeda (H-01), by the science review of the half file.
 
 ## M0. Plan
@@ -159,7 +160,7 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | ID | Item | Status |
 |---|---|---|
 | J-01 | Moon Journey: the Apollo 11 landing site from LRO's Narrow Angle Camera, from Mare Tranquillitatis down to the lander and the astronauts' tracks; a Compare of the same site under different sunlight if the science review finds a matching pair. Built with the 22 Jan 2011 orthophoto as the pair, sun from opposite sides (`docs/science/moon-apollo-11.md`) | done |
-| J-02 | Earth Journey: deforestation in Rondônia, Brazil, seen by Landsat across decades (Compare across dates); needs careful science on dates, bands and atmospheric correction | deferred |
+| J-02 | Earth Journey: deforestation and fire in central Rondônia, Brazil. Built as a Timeline of four maps on one grid from NASA GIBS (Landsat Global WELD annual composites for 1986 and 2000, HLS Sentinel-2 days on 28 Jul and 6 Sep 2024), a 1986 and 2024 Compare, and a smoke stop linked to the same box in Prime Radiant (`docs/science/rondonia.md`); its tiles reach R2 when the sync workflow is run | done |
 | J-03 | Moon south pole Journey: a permanently shadowed crater seen by LROC NAC (dark) and by ShadowCam (inside the shadow), as a Compare; sources and terms not yet checked | planned |
 | J-04 | Deep field Journey: one field seen by Hubble and by Webb (for example SMACS 0723), a band comparison in the Pillars pattern, with lensed galaxies; sources and terms not yet checked | planned |
 | J-05 | Jupiter Journey: the Great Red Spot shrinking across years in Hubble's OPAL (Outer Planets Atmospheres Legacy) maps, as a Compare across dates. Built as ten maps from 2015 to 2025 rolled to put the spot at the center, in a new Timeline mode, with a 2015 and 2025 Compare (`docs/science/jupiter-grs.md`); its tiles reach R2 when the sync workflow is run | done |
@@ -173,6 +174,8 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | F-08 | Offline support with a service worker that never serves stale tiles or pages | deferred |
 | W-01 | Weekly scheduled rebuild so the detail of the week changes (needs the `VERCEL_DEPLOY_HOOK` secret) | done |
 | F-09 | Sky coordinates (RA and Dec) in search | deferred |
+| F-10 | A Journey stop can link to a companion app (`related` on a stop), shown as a card under its sources; first used for Prime Radiant | done |
+| F-11 | Fire detections (NASA FIRMS) drawn over the Rondônia maps, with their dates, as a layer users can switch on; needs a science check of detection footprints against a 30 m grid | planned |
 | T-01 | Fix the two intermittent e2e failures (tile-outage retry toast, story cut) | done |
 | T-02 | Keep desktop Light views clear of the Light bar (design.md §15.5 D11) | done |
 | T-03 | Smooth deep zoom: the canvas drawer on every viewer and a 500-tile cache (architecture.md §8) | done |

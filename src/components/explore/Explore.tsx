@@ -54,7 +54,7 @@ import { type SheetState, stepSheet } from "@/viewer/sheet";
 import { type CompareOptions, type CompareState, DEFAULT_SPLIT, type Layout, type Mode, LAYOUTS, maxZoom, modeForKey, parseCompareParams, parseViewerParams, serializeViewerParams } from "@/viewer/url";
 import { bandValueText, type LightOptions, type LightState, nearestStop, setsOf, shownBands, stopBand, wavelengthLabel } from "@/viewer/light";
 import { pairCaveats, sides } from "@/viewer/compare";
-import { fillHeightZoom, timelineRail } from "@/viewer/timeline";
+import { fillHeightZoom, frameObserved, timelineRail } from "@/viewer/timeline";
 import { dividerValueText } from "@/viewer/divider";
 import { chipText, flipTags, mergeMarks, reticleSide, type Tag } from "@/viewer/route";
 import { type Bounds, clearStop, type DraggedSplit, flightPlan, parseStop, stepStop, stopCompare, stopNumber, stopOf, stopTarget, storySearch, viewBounds, zoomSpan } from "@/viewer/story";
@@ -306,7 +306,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     const set = lightActive?.set;
     if (!lightActive || set?.axis !== "date" || !set.frames) return null;
     const frames = set.frames;
-    return timelineRail(lightActive.bands.map(({ image: b }, i) => ({ ...frames[i], observed: b.observedAt?.value.start })));
+    return timelineRail(lightActive.bands.map(({ image: b }, i) => ({ ...frames[i], observed: frameObserved(b.observedAt?.value) })));
   }, [lightActive]);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [blinkPlaying, setBlinkPlaying] = useState(true);

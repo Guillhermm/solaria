@@ -639,6 +639,13 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   a staged id stays refused, and `sync-r2` skips staged trees.
   With more than one id, each image is built in its own child process: wasm-vips does not
   return its heap between images, and the first CI run of `all` ran out of memory on the ninth.
+- `fetchSource` tries a download three times, three seconds apart, before it reports the
+  failure. NASA GIBS WMS answers a transient server error with HTTP 200 and an XML error
+  document, which only the size and sha256 check catch. An HTTP 4xx fails at once.
+- GIBS WMS originals (J-02, Rondônia): the source's `fileUrl` is a `GetMap` request with a fixed
+  layer, time, box and size, so the same request returns the same bytes. Checked on 2026-12-07:
+  two downloads of each of the four Rondônia maps had equal sha256. If GIBS ever re-renders a
+  layer, the hash check fails and the source record needs a new hash after science review.
 - Adding an image needs no local download: write the manifest without a `tiles` block, run
   `npm run build-tiles -- <id> --write-manifest`, which fills the block from the source record's
   `file.width` and `file.height` (or the `crop`), and commit the manifest. Then run the workflow
@@ -702,7 +709,9 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
   band-axis checks (one band each, rising wavelength) do not apply. `src/viewer/timeline.ts`
   computes the rail from the dates: positions in proportion to time, gaps (intervals over 1.5
   times the median, labeled in days), year marks, and the playback crossfades (0.8 s per year
-  between frames, after a 2 s hold). Playback (`src/components/light/player.ts`) never starts by
+  between frames, after a 2 s hold). A frame observed over a period rather than on one day or
+  month (an annual composite, J-02) has no single date (`frameObserved`): it shows its `frames`
+  label, and a set with such a frame keeps even columns, no gaps and one year's crossfade. Playback (`src/components/light/player.ts`) never starts by
   itself, ends on the last frame, and pauses on a pointer press or a key; a phone opens Timeline
   on the set's Journey subject (`setFocus`). Search links a date set's labels and place to
   `?mode=timeline`.
@@ -730,6 +739,12 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
   `isNew(journey, buildDate)` in `src/content/journey.ts` is true while the build's UTC date is on
   or before it. It is judged at build time, not in the browser, so the tag can linger up to one
   weekly rebuild past the date.
+
+- A stop may carry `related: { label, url, note }`: a link to a companion app, drawn by
+  `StoryPanel` as a card under the stop's sources (an `OutLink`, so it opens in a new tab and is
+  plain text in kiosk mode). The validator wants a non-empty label and note and an https URL.
+  First use: the Rondônia smoke stop links to the same box in Prime Radiant, as a
+  `#aoi=bbox:west,south,east,north` link.
 
 ### Journeys through a band set (G-04)
 

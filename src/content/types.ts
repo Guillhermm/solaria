@@ -133,6 +133,8 @@ export interface Stop {
   // divider at `split` percent of the width (an integer, 0 to 100).
   compare?: { pairId: string; split: number };
   sources: { label: string; url: string }[]; // at least one
+  // A companion app with more on this place, shown as a card under the sources; it opens in a new tab.
+  related?: { label: string; url: string; note: string };
   validation: Validation;
 }
 

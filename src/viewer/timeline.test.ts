@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  frameObserved,
   dayNumber,
   railPriority,
   setFocus,
@@ -21,6 +22,17 @@ import {
 // Synthetic dates, not a real set: near-yearly steps and one interval of about two years.
 const DATES = ["2015-01-19", "2016-02-09", "2017-04-03", "2018-04-17", "2019-06-26", "2020-08-25", "2021-09-04", "2022-11-01", "2024-11-09", "2025-12-11"];
 const DAYS = DATES.map(dayNumber);
+
+describe("frameObserved", () => {
+  it("gives the date of a one-day or one-month observation", () => {
+    expect(frameObserved({ start: "2024-07-28", end: "2024-07-28" })).toBe("2024-07-28");
+    expect(frameObserved({ start: "2015-01", end: "2015-01" })).toBe("2015-01");
+  });
+  it("gives none for a period or a missing date, so the label stands", () => {
+    expect(frameObserved({ start: "1985-12", end: "1986-11" })).toBeUndefined();
+    expect(frameObserved(undefined)).toBeUndefined();
+  });
+});
 
 describe("dayNumber", () => {
   it("counts whole UTC days, a month as its first day", () => {

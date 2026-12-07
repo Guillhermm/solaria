@@ -208,6 +208,11 @@ aim); tapping a stop opens the Journey at that stop.
   already holds the title), so it covers neither the overview nor the controls. Not built:
   the scroll wheel over the stop list advancing stops (the list itself scrolls when the
   window is short).
+- As built (F-10): a stop with a `related` link shows it as a card under the stop's sources:
+  a hairline border with the panel radius, the label in the accent color with an arrow, the
+  note below in the muted body style; the whole card is one link that opens a new tab, and its
+  border turns to the accent color on hover. On a phone it sits in the stop card of the sheet.
+  In kiosk mode it is plain text. First use: the Rondônia smoke stop, linking to Prime Radiant.
 
 ### 5.4 Journey, Story mode, phone
 

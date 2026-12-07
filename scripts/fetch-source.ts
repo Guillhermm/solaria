@@ -41,21 +41,18 @@ const matches = (d: Digest, src: Source) => d.bytes === src.file.bytes && d.sha2
 
 const exists = (path: string) => stat(path).then(() => true, () => false);
 
-export const fetchSource = async (
-  src: Source,
-  opts: { cacheDir: string; fetch?: typeof fetch },
-): Promise<{ path: string; cached: boolean }> => {
-  const doFetch = opts.fetch ?? fetch;
-  const path = join(opts.cacheDir, `${src.id}.${src.file.format}`);
-  await mkdir(opts.cacheDir, { recursive: true });
+// Some services (NASA GIBS WMS) answer a transient failure with HTTP 200 and an error document,
+// which only the size and hash catch, so a failed attempt is retried a few times. A 4xx answer
+// will not change on a retry, so it fails at once.
+const ATTEMPTS = 3;
 
-  if (await exists(path)) {
-    if (matches(await digestOfFile(path), src)) return { path, cached: true };
-    await rm(path);
-  }
-
+const download = async (src: Source, path: string, doFetch: typeof fetch) => {
   const res = await doFetch(src.fileUrl);
-  if (!res.ok || !res.body) throw new Error(`${src.fileUrl}: HTTP ${res.status}`);
+  if (!res.ok || !res.body) {
+    const err = new Error(`${src.fileUrl}: HTTP ${res.status}`);
+    if (res.status >= 400 && res.status < 500) Object.assign(err, { permanent: true });
+    throw err;
+  }
 
   const partial = `${path}.part`;
   const { stream, digest } = digester();
@@ -74,7 +71,33 @@ export const fetchSource = async (
     throw new Error(`${src.id}: sha256 mismatch, expected ${src.file.sha256}, got ${digest.sha256}`);
   }
   await rename(partial, path);
-  return { path, cached: false };
+};
+
+export const fetchSource = async (
+  src: Source,
+  opts: { cacheDir: string; fetch?: typeof fetch; attempts?: number; retryDelayMs?: number },
+): Promise<{ path: string; cached: boolean }> => {
+  const doFetch = opts.fetch ?? fetch;
+  const attempts = opts.attempts ?? ATTEMPTS;
+  const delay = opts.retryDelayMs ?? 3000;
+  const path = join(opts.cacheDir, `${src.id}.${src.file.format}`);
+  await mkdir(opts.cacheDir, { recursive: true });
+
+  if (await exists(path)) {
+    if (matches(await digestOfFile(path), src)) return { path, cached: true };
+    await rm(path);
+  }
+
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await download(src, path, doFetch);
+      return { path, cached: false };
+    } catch (err) {
+      if (attempt >= attempts || (err as { permanent?: boolean }).permanent) throw err;
+      console.warn(`${src.id}: attempt ${attempt} failed (${err instanceof Error ? err.message : err}), retrying`);
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
 };
 
 const main = async () => {

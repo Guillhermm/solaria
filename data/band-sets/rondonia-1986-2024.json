@@ -1,0 +1,51 @@
+{
+  "id": "rondonia-1986-2024",
+  "title": "Central Rondônia from Landsat and Sentinel-2, 1986 to 2024",
+  "imageIds": [
+    "rondonia-weld-1986",
+    "rondonia-weld-2000",
+    "rondonia-hls-2024-07-28",
+    "rondonia-hls-2024-09-06"
+  ],
+  "differs": {
+    "instrument": true,
+    "band": true,
+    "date": true,
+    "illumination": true,
+    "geometry": false,
+    "processing": true
+  },
+  "registration": {
+    "method": "none: all four maps were requested from NASA GIBS on one latitude and longitude grid, the same box at the same size, checked by phase correlation",
+    "transform": "none",
+    "residualPx": 1.3,
+    "notes": "Phase correlation of band-passed images on a 6 x 6 grid of 768 px windows: every pair agrees within 1.3 px (about 40 m), median 0.3 to 0.6 px; no transform applied."
+  },
+  "whatDiffers": "One box of land on one grid at four dates; the satellites, the processing and the season differ, so compare where the forest is, not its color.",
+  "axis": "date",
+  "frames": [
+    {
+      "label": "1986",
+      "caveat": "Annual composite, December 1985 to November 1986, greenest date per pixel."
+    },
+    {
+      "label": "2000",
+      "caveat": "Annual composite, December 1999 to November 2000, greenest date per pixel."
+    },
+    {
+      "label": "28 Jul 2024"
+    },
+    {
+      "label": "6 Sep 2024",
+      "caveat": "Smoke haze; the teal and dark brown patches over the forest come from the color correction, not from the forest."
+    }
+  ],
+  "trend": "Forest along the settlement roads gives way to pasture: thin strips in 1986, a patchwork in 2000 and, by 2024, forest left mostly in scattered blocks and in the protected land.",
+  "scaleNote": "About 30 m per pixel; the view is about 165 km on a side",
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-07",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+  },
+  "mock": false
+}

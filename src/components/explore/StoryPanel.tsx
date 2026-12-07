@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type MouseEvent, type PointerEvent, useRef } from "react";
-import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
+import { LuArrowLeft, LuArrowRight, LuArrowUpRight } from "react-icons/lu";
 import OutLink from "@/components/OutLink";
 import type { Journey } from "@/content/types";
 import { paragraphs, stopNumber } from "@/viewer/story";
@@ -109,6 +109,15 @@ const StoryPanel = ({ journey, index, seen, mission, onGo, onExplore, collapsed,
                       </li>
                     ))}
                   </ul>
+                  {stop.related && (
+                    <OutLink className={styles.related} href={stop.related.url} hiddenClassName={styles.hidden}>
+                      <span className={styles.relatedLabel}>
+                        {stop.related.label}
+                        <LuArrowUpRight aria-hidden />
+                      </span>
+                      <span className={styles.relatedNote}>{stop.related.note}</span>
+                    </OutLink>
+                  )}
                   {compare && (
                     <a className={styles.compare} href={compare.href} onClick={compare.onFollow}>
                       {compare.label}

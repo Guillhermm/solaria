@@ -416,7 +416,7 @@ test.describe("behavior at 1440x900", () => {
     await expect(status).toHaveText("2 results");
     await input(page).fill("the");
     await expect(options(page)).toHaveCount(8);
-    await expect(dialog(page).getByTestId("search-line")).toHaveText(["Showing 8 of 21. Type more to narrow."]);
+    await expect(dialog(page).getByTestId("search-line")).toHaveText(["Showing 8 of 22. Type more to narrow."]);
     await input(page).fill("your turn");
     await expect(options(page)).toHaveCount(0);
     await expect(dialog(page).getByTestId("search-line")).toHaveText([

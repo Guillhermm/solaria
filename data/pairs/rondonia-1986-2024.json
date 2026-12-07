@@ -1,0 +1,46 @@
+{
+  "id": "rondonia-1986-2024",
+  "title": "Central Rondônia, 1986 and July 2024",
+  "imageIds": [
+    "rondonia-weld-1986",
+    "rondonia-hls-2024-07-28"
+  ],
+  "reference": "rondonia-weld-1986",
+  "headline": "Same land, 38 years apart",
+  "labels": [
+    {
+      "full": "1986, Landsat annual composite",
+      "short": "1986"
+    },
+    {
+      "full": "28 Jul 2024, Sentinel-2",
+      "short": "2024"
+    }
+  ],
+  "caveats": [
+    "The 1986 side is a composite of a year of Landsat passes, each pixel its greenest date; the 2024 side is one day in the dry season, when pasture is brown. Read the edges of the forest, not the color.",
+    "The two maps agree within about 1.3 pixels (40 m) across the view."
+  ],
+  "alignment": "Within about 40 m across the view.",
+  "differs": {
+    "instrument": true,
+    "band": true,
+    "date": true,
+    "illumination": true,
+    "geometry": false,
+    "processing": true
+  },
+  "registration": {
+    "method": "none: all four maps were requested from NASA GIBS on one latitude and longitude grid, the same box at the same size, checked by phase correlation",
+    "transform": "none",
+    "residualPx": 1.3,
+    "notes": "Phase correlation of band-passed images on a 6 x 6 grid of 768 px windows: every pair agrees within 1.3 px (about 40 m), median 0.3 to 0.6 px; no transform applied."
+  },
+  "whatDiffers": "The same box of land 38 years apart; satellite, processing and season differ, so compare where the forest is, not its color.",
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-07",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+  },
+  "mock": false
+}

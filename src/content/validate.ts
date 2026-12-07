@@ -358,9 +358,20 @@ const stopCompare = (c: Ctx, v: unknown, path: string) => {
   return finish<NonNullable<Stop["compare"]>>(c, n, { pairId: str(c, o.pairId, `${path}.pairId`), split });
 };
 
+const stopRelated = (c: Ctx, v: unknown, path: string) => {
+  const n = c.errors.length;
+  const o = object(c, v, path, ["label", "url", "note"]);
+  if (!o) return undefined;
+  return finish<NonNullable<Stop["related"]>>(c, n, {
+    label: str(c, o.label, `${path}.label`),
+    url: httpsUrl(c, o.url, `${path}.url`),
+    note: str(c, o.note, `${path}.note`),
+  });
+};
+
 const stop = (c: Ctx, v: unknown, path: string) => {
   const n = c.errors.length;
-  const o = object(c, v, path, ["id", "title", "body", "viewport", "sources", "validation"], ["marker", "band", "compare"]);
+  const o = object(c, v, path, ["id", "title", "body", "viewport", "sources", "validation"], ["marker", "band", "compare", "related"]);
   if (!o) return undefined;
   const vn = c.errors.length;
   const vo = object(c, o.viewport, `${path}.viewport`, ["x", "y", "z"]);
@@ -398,11 +409,13 @@ const stop = (c: Ctx, v: unknown, path: string) => {
       },
       true,
     ),
+    related: "related" in o ? stopRelated(c, o.related, `${path}.related`) : undefined,
     validation: validation(c, o.validation, `${path}.validation`),
   });
   if (value && value.marker === undefined) delete value.marker;
   if (value && value.band === undefined) delete value.band;
   if (value && value.compare === undefined) delete value.compare;
+  if (value && value.related === undefined) delete value.related;
   return value;
 };
 

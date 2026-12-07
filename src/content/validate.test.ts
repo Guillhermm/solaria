@@ -182,6 +182,19 @@ describe("journey rules", () => {
   it("rejects a malformed marker", () => {
     expect(run((s) => (s.stops[0].marker = { x: 1, y: 2 }))).toEqual(["data/journeys/demo-tour.json: stops[0].marker.r: missing"]);
   });
+  it("keeps a stop's related link and checks its fields", () => {
+    const related = { label: "Fire history in Prime Radiant", url: "https://primeradiant.zenus.systems", note: "A separate app." };
+    const s = clone(fx.journey());
+    (s.stops[1] as unknown as Record<string, unknown>).related = related;
+    const r = validateJourney(s, "data/journeys/demo-tour.json");
+    expect(r.ok && r.value.stops[1].related).toEqual(related);
+    expect(r.ok && "related" in r.value.stops[0]).toBe(false);
+    expect(run((j) => (j.stops[1].related = { ...related, url: "http://primeradiant.zenus.systems" }))[0]).toContain("stops[1].related.url");
+    expect(run((j) => (j.stops[1].related = { ...related, label: "" }))[0]).toContain("stops[1].related.label: expected a non-empty string");
+    expect(run((j) => (j.stops[1].related = { ...related, note: "" }))[0]).toContain("stops[1].related.note: expected a non-empty string");
+    expect(run((j) => (j.stops[1].related = { label: related.label, url: related.url }))).toEqual(["data/journeys/demo-tour.json: stops[1].related.note: missing"]);
+    expect(run((j) => (j.stops[1].related = { ...related, icon: "x" }))[0]).toContain("stops[1].related.icon: unknown key");
+  });
   it("keeps a stop's compare and checks its split is an integer from 0 to 100", () => {
     const s = clone(fx.journey());
     (s.stops[1] as unknown as Record<string, unknown>).compare = { pairId: "demo-pair", split: 0 };
