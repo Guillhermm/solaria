@@ -1,0 +1,124 @@
+{
+  "id": "rondonia-hls-2024-07-28",
+  "sourceId": "rondonia-hls-2024-07-28",
+  "title": "Central Rondônia, HLS Sentinel-2 (S30) true color, 2024-07-28",
+  "target": {
+    "value": {
+      "name": "Earth",
+      "type": "planet"
+    },
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-hlss30-2.0",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Sentinel-2",
+    "source": "https://doi.org/10.5067/HLS/HLSS30.002",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "MSI"
+    ],
+    "source": "https://doi.org/10.5067/HLS/HLSS30.002",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "MSI B04",
+        "kind": "broadband",
+        "region": "red, 0.64 to 0.67 µm"
+      },
+      {
+        "id": "MSI B03",
+        "kind": "broadband",
+        "region": "green, 0.53 to 0.59 µm"
+      },
+      {
+        "id": "MSI B02",
+        "kind": "broadband",
+        "region": "blue, 0.45 to 0.51 µm"
+      }
+    ],
+    "source": "https://lpdaac.usgs.gov/documents/1698/HLS_User_Guide_V2.pdf",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "MSI B04",
+          "color": "red"
+        },
+        {
+          "bandId": "MSI B03",
+          "color": "green"
+        },
+        {
+          "bandId": "MSI B02",
+          "color": "blue"
+        }
+      ]
+    },
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-hlss30-2.0",
+    "status": "supported"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-hlss30-2.0",
+    "status": "supported"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2024-07-28",
+      "end": "2024-07-28"
+    },
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-hlss30-2.0",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Sentinel-2 surface reflectance harmonized to Landsat and adjusted to a nadir view, at 30 m; one day's passes served by NASA GIBS in true color on a latitude and longitude grid.",
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-hlss30-2.0",
+    "status": "supported"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 30,
+      "unit": "m/px"
+    },
+    "source": "docs/science/rondonia.md#grid",
+    "status": "verified"
+  },
+  "orientation": {
+    "value": "North up",
+    "source": "docs/science/rondonia.md#grid",
+    "status": "verified"
+  },
+  "caveats": [
+    "One day in the dry season: dried pasture is brown, unlike the greenest-date composites of 1986 and 2000."
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-07",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 5400,
+    "height": 5400,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 512,
+      "height": 512
+    },
+    "preview": {
+      "width": 2048,
+      "height": 2048
+    }
+  }
+}

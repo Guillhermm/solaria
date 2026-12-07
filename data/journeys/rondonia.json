@@ -1,0 +1,232 @@
+{
+  "slug": "rondonia",
+  "imageId": "rondonia-weld-1986",
+  "bandSetId": "rondonia-1986-2024",
+  "newUntil": "2027-01-31",
+  "title": "Rondônia, forest and fire",
+  "summary": "Four maps of one corner of the Amazon from 1986 to 2024: the fishbone of clearings along the BR-364, the forest left by 2024, and the smoke of the fire season.",
+  "stops": [
+    {
+      "id": "where",
+      "title": "Central Rondônia, Brazil",
+      "body": "This is a box of land in the state of Rondônia, in the southwest of the Brazilian Amazon, about 165 kilometers on a side, north up. The highway BR-364 crosses it from the northwest to the southeast, through the towns of Ariquemes, Jaru and Ouro Preto do Oeste.\n\nThis first map covers December 1985 to November 1986. It is a Landsat composite: for each spot, the greenest view picked from a year of passes, so there are few clouds. Each pixel is about 30 meters.",
+      "viewport": {
+        "x": 2700,
+        "y": 2700,
+        "z": 1
+      },
+      "band": "rondonia-weld-1986",
+      "sources": [
+        {
+          "label": "Global WELD annual product, GWELDYR v3.1 (Roy and Zhang), NASA LP DAAC",
+          "url": "https://doi.org/10.5067/MEaSUREs/GWELD/GWELDYR.031"
+        },
+        {
+          "label": "Global WELD v3.1 user guide",
+          "url": "https://lpdaac.usgs.gov/documents/2014/GWELD_User_Guide_V31.pdf"
+        },
+        {
+          "label": "NASA Global Imagery Browse Services (GIBS)",
+          "url": "https://nasa-gibs.github.io/gibs-api-docs/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    },
+    {
+      "id": "fishbone",
+      "title": "The fishbone",
+      "body": "Side roads run off the highway at right angles, about 4 kilometers apart, laid out for settlement along the BR-364. The forest was cleared along each road, so the clearings line up like the bones of a fish. Around Jaru, marked here, the pattern was already well advanced in 1986.",
+      "viewport": {
+        "x": 3722,
+        "y": 3380,
+        "z": 2.2
+      },
+      "marker": {
+        "x": 3722,
+        "y": 3380,
+        "r": 260
+      },
+      "band": "rondonia-weld-1986",
+      "sources": [
+        {
+          "label": "NASA SVS 3967, Deforestation in Rondonia, Brazil",
+          "url": "https://svs.gsfc.nasa.gov/3967"
+        },
+        {
+          "label": "Pedlowski and Dale 1992, land use in Rondônia (ORNL/TM-12062)",
+          "url": "https://www.osti.gov/servlets/purl/10177997"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    },
+    {
+      "id": "2000",
+      "title": "Fourteen years later",
+      "body": "The same box, December 1999 to November 2000. The strips have widened and joined, and new ones have opened in the north. What was a row of clearings is now a patchwork of pasture with blocks of forest left between the farms.",
+      "viewport": {
+        "x": 2700,
+        "y": 2700,
+        "z": 1
+      },
+      "band": "rondonia-weld-2000",
+      "sources": [
+        {
+          "label": "Global WELD annual product, GWELDYR v3.1 (Roy and Zhang), NASA LP DAAC",
+          "url": "https://doi.org/10.5067/MEaSUREs/GWELD/GWELDYR.031"
+        },
+        {
+          "label": "NASA Global Imagery Browse Services (GIBS)",
+          "url": "https://nasa-gibs.github.io/gibs-api-docs/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    },
+    {
+      "id": "2024",
+      "title": "July 2024",
+      "body": "28 July 2024, from the Sentinel-2 satellites, in the dry season. Brown is mostly pasture, dried out. Most of the forest in this box is gone, apart from scattered blocks and the land in the southwest: the Uru-Eu-Wau-Wau Indigenous Territory, which overlaps Pacaás Novos National Park. The edge of its forest largely follows the territory's boundary.",
+      "viewport": {
+        "x": 2700,
+        "y": 2700,
+        "z": 1
+      },
+      "band": "rondonia-hls-2024-07-28",
+      "sources": [
+        {
+          "label": "Harmonized Landsat Sentinel-2, HLS S30 v2.0, NASA LP DAAC",
+          "url": "https://doi.org/10.5067/HLS/HLSS30.002"
+        },
+        {
+          "label": "Uru-Eu-Wau-Wau Indigenous Territory, boundary in OpenStreetMap",
+          "url": "https://www.openstreetmap.org/relation/3614774"
+        },
+        {
+          "label": "NASA Global Imagery Browse Services (GIBS)",
+          "url": "https://nasa-gibs.github.io/gibs-api-docs/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    },
+    {
+      "id": "then-now",
+      "title": "1986 and 2024 side by side",
+      "body": "Drag the divider to move between 1986 and 2024. Part of the change in color is real clearing; the rest comes from a composite picked for greenness against one dry day, and from two different satellites. The edges of the forest are what to compare.",
+      "viewport": {
+        "x": 2700,
+        "y": 2700,
+        "z": 1
+      },
+      "band": "rondonia-weld-1986",
+      "compare": {
+        "pairId": "rondonia-1986-2024",
+        "split": 50
+      },
+      "sources": [
+        {
+          "label": "Global WELD annual product, GWELDYR v3.1 (Roy and Zhang), NASA LP DAAC",
+          "url": "https://doi.org/10.5067/MEaSUREs/GWELD/GWELDYR.031"
+        },
+        {
+          "label": "Harmonized Landsat Sentinel-2, HLS S30 v2.0, NASA LP DAAC",
+          "url": "https://doi.org/10.5067/HLS/HLSS30.002"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    },
+    {
+      "id": "smoke",
+      "title": "Fire season",
+      "body": "Forty days later, on 6 September 2024, a haze lies over the view, most likely smoke: it is strongest in blue light, as smoke is, and casts no cloud shadows. Here clearing is followed by fire: felled forest is left to dry and burned, and pasture is burned again year after year. Most fires in Rondônia are detected from July to October.\n\nIn true color this image shows the smoke, not the flames. Fires are counted from MODIS and VIIRS, whose infrared channels detect their heat. 2024 was a heavy fire year across the Brazilian Amazon, in a drought; in this box, 2015 and 2022 had more fires.",
+      "viewport": {
+        "x": 2700,
+        "y": 2700,
+        "z": 1
+      },
+      "band": "rondonia-hls-2024-09-06",
+      "sources": [
+        {
+          "label": "Pedlowski and Dale 1992, land use in Rondônia (ORNL/TM-12062)",
+          "url": "https://www.osti.gov/servlets/purl/10177997"
+        },
+        {
+          "label": "INPE Queimadas, yearly fire detections by the reference satellite",
+          "url": "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/anual/Brasil_sat_ref/"
+        },
+        {
+          "label": "NASA Earth Observatory, fires along Brazil's deforestation frontier (2024)",
+          "url": "https://science.nasa.gov/earth/earth-observatory/fires-rage-along-brazils-deforestation-frontier-153175"
+        },
+        {
+          "label": "NASA FIRMS, active fire detections from MODIS and VIIRS",
+          "url": "https://firms.modaps.eosdis.nasa.gov/"
+        }
+      ],
+      "related": {
+        "label": "Fire history of this box in Prime Radiant",
+        "url": "https://primeradiant.zenus.systems/#aoi=bbox:-63.5,-11,-62,-9.5&name=Central%20Rond%C3%B4nia&view=calendar",
+        "note": "A separate app that counts MODIS and VIIRS fire detections from NASA FIRMS for this same box, month by month since 2000."
+      },
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    },
+    {
+      "id": "reading",
+      "title": "How to read these maps",
+      "body": "The four maps share one grid, and they line up within about 40 meters, so the same pixel is the same place in each. They do not share a camera or a season: the first two are Landsat composites of a whole year, the last two are single days from Sentinel-2, processed to match Landsat. Compare where the forest is, not its color or brightness.",
+      "viewport": {
+        "x": 2700,
+        "y": 2700,
+        "z": 1
+      },
+      "band": "rondonia-hls-2024-07-28",
+      "sources": [
+        {
+          "label": "Global WELD v3.1 user guide",
+          "url": "https://lpdaac.usgs.gov/documents/2014/GWELD_User_Guide_V31.pdf"
+        },
+        {
+          "label": "Harmonized Landsat Sentinel-2, HLS S30 v2.0, NASA LP DAAC",
+          "url": "https://doi.org/10.5067/HLS/HLSS30.002"
+        },
+        {
+          "label": "NASA Global Imagery Browse Services (GIBS)",
+          "url": "https://nasa-gibs.github.io/gibs-api-docs/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-07",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-07",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+  },
+  "mock": false
+}

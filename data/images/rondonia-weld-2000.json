@@ -1,0 +1,126 @@
+{
+  "id": "rondonia-weld-2000",
+  "sourceId": "rondonia-weld-2000",
+  "title": "Central Rondônia, Landsat Global WELD annual true-color composite, December 1999 to November 2000",
+  "target": {
+    "value": {
+      "name": "Earth",
+      "type": "planet"
+    },
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-gweldyr-031",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Landsat 5 and Landsat 7",
+    "source": "https://doi.org/10.5067/MEaSUREs/GWELD/GWELDYR.031",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "TM",
+      "ETM+"
+    ],
+    "source": "https://doi.org/10.5067/MEaSUREs/GWELD/GWELDYR.031",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "TM/ETM+ band 3",
+        "kind": "broadband",
+        "region": "red, 0.63 to 0.69 µm"
+      },
+      {
+        "id": "TM/ETM+ band 2",
+        "kind": "broadband",
+        "region": "green, 0.53 to 0.61 µm"
+      },
+      {
+        "id": "TM/ETM+ band 1",
+        "kind": "broadband",
+        "region": "blue, 0.45 to 0.52 µm"
+      }
+    ],
+    "source": "https://lpdaac.usgs.gov/documents/2014/GWELD_User_Guide_V31.pdf",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "TM/ETM+ band 3",
+          "color": "red"
+        },
+        {
+          "bandId": "TM/ETM+ band 2",
+          "color": "green"
+        },
+        {
+          "bandId": "TM/ETM+ band 1",
+          "color": "blue"
+        }
+      ]
+    },
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-gweldyr-031",
+    "status": "supported"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-gweldyr-031",
+    "status": "supported"
+  },
+  "observedAt": {
+    "value": {
+      "start": "1999-12",
+      "end": "2000-11"
+    },
+    "source": "https://doi.org/10.5067/MEaSUREs/GWELD/GWELDYR.031",
+    "status": "supported"
+  },
+  "processing": {
+    "value": "Annual composite of Landsat surface reflectance adjusted to a nadir view: for each 30 m pixel, the observation with the highest weighted vegetation index is chosen from a year of passes (December to November), so the greenest date wins; served by NASA GIBS in true color on a latitude and longitude grid.",
+    "source": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-gweldyr-031",
+    "status": "supported"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 30,
+      "unit": "m/px"
+    },
+    "source": "docs/science/rondonia.md#grid",
+    "status": "verified"
+  },
+  "orientation": {
+    "value": "North up",
+    "source": "docs/science/rondonia.md#grid",
+    "status": "verified"
+  },
+  "caveats": [
+    "A composite of a year of Landsat passes, December 1999 to November 2000: each pixel is its greenest date, so pasture looks greener than on any one day.",
+    "Straight seams and a hazy patch near the bottom come from the composite, not from the ground."
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-07",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/rondonia.md, Validation of J-02."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 5400,
+    "height": 5400,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 512,
+      "height": 512
+    },
+    "preview": {
+      "width": 2048,
+      "height": 2048
+    }
+  }
+}

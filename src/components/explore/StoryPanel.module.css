@@ -261,6 +261,44 @@
   height: 0.75rem;
 }
 
+.related {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--target);
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.related:hover {
+  border-color: var(--accent);
+}
+
+a.related:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.relatedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.relatedLabel svg {
+  flex: none;
+}
+
+.relatedNote {
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
 .hidden {
   position: absolute;
   width: 1px;

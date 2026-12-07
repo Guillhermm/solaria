@@ -12,6 +12,7 @@ on:
           - moon-apollo-11-lroc-nac-*
           - nili-patera-hirise-2007-*
           - pillars-*
+          - rondonia-*
           - sun-sdo-2024-05-10-*
           - jupiter-opal-2015a
           - jupiter-opal-2016a
@@ -30,6 +31,10 @@ on:
           - pillars-hubble-1995
           - pillars-hubble-2014
           - pillars-webb-2022-nircam
+          - rondonia-hls-2024-07-28
+          - rondonia-hls-2024-09-06
+          - rondonia-weld-1986
+          - rondonia-weld-2000
           - sun-sdo-2024-05-10-aia-1700
           - sun-sdo-2024-05-10-aia-171
           - sun-sdo-2024-05-10-aia-193

@@ -33,15 +33,31 @@ describe("fetchSource", () => {
     expect(readdirSync(dir)).toEqual(["demo.tif"]);
   });
 
+  it("retries a failed attempt and keeps the good download", async () => {
+    let n = 0;
+    const f = vi.fn(async () => (n++ === 0 ? new Response("<ServiceExceptionReport/>") : new Response(body))) as unknown as typeof fetch;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = await fetchSource(source(), { cacheDir: dir, fetch: f, retryDelayMs: 0 });
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(readFileSync(r.path)).toEqual(body);
+  });
+
+  it("gives up after the last attempt", async () => {
+    const f = vi.fn(async () => new Response("err", { status: 500 })) as unknown as typeof fetch;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(fetchSource(source(), { cacheDir: dir, fetch: f, attempts: 2, retryDelayMs: 0 })).rejects.toThrow(/HTTP 500/);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
   it("removes the file and throws on a hash mismatch", async () => {
-    await expect(fetchSource(source({ sha256: "b".repeat(64) }), { cacheDir: dir, fetch: okFetch() })).rejects.toThrow(
+    await expect(fetchSource(source({ sha256: "b".repeat(64) }), { cacheDir: dir, fetch: okFetch(), attempts: 1 })).rejects.toThrow(
       /sha256 mismatch/,
     );
     expect(readdirSync(dir)).toEqual([]);
   });
 
   it("removes the file and throws on a size mismatch", async () => {
-    await expect(fetchSource(source({ bytes: 5 }), { cacheDir: dir, fetch: okFetch() })).rejects.toThrow(
+    await expect(fetchSource(source({ bytes: 5 }), { cacheDir: dir, fetch: okFetch(), attempts: 1 })).rejects.toThrow(
       /size mismatch, expected 5 bytes/,
     );
     expect(readdirSync(dir)).toEqual([]);
@@ -66,6 +82,7 @@ describe("fetchSource", () => {
   it("throws on an HTTP error and leaves nothing behind", async () => {
     const f = vi.fn(async () => new Response("no", { status: 404 })) as unknown as typeof fetch;
     await expect(fetchSource(source(), { cacheDir: dir, fetch: f })).rejects.toThrow(/HTTP 404/);
+    expect(f).toHaveBeenCalledTimes(1);
     expect(readdirSync(dir)).toEqual([]);
   });
 });
