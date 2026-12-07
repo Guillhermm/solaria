@@ -113,13 +113,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       for (const path of ["/", "/about/", `/${andromeda.slug}/`, `/${sun.slug}/`, "/andromeda-phat-phast-2025/"]) {
         await page.goto(path);
         if (path !== "/" && path !== "/about/") await ready(page);
-        const out = await page.evaluate(() =>
-          [...document.querySelectorAll("a[href]")]
-            .map((a) => a as HTMLAnchorElement)
-            .filter((a) => new URL(a.href, location.href).origin !== location.origin || a.target === "_blank" || /^(mailto|tel):/.test(a.getAttribute("href")!))
-            .map((a) => a.href),
-        );
-        expect(out, path).toEqual([]);
+        // The static HTML holds the out links; the kiosk turns them into text once it hydrates.
+        const out = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll("a[href]")]
+              .map((a) => a as HTMLAnchorElement)
+              .filter((a) => new URL(a.href, location.href).origin !== location.origin || a.target === "_blank" || /^(mailto|tel):/.test(a.getAttribute("href")!))
+              .map((a) => a.href),
+          );
+        await expect.poll(out, { message: path }).toEqual([]);
       }
       await expect(page.getByRole("button", { name: "Share this view" })).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Fullscreen/ })).toHaveCount(0);
