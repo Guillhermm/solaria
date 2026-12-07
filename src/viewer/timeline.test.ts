@@ -24,11 +24,12 @@ const DATES = ["2015-01-19", "2016-02-09", "2017-04-03", "2018-04-17", "2019-06-
 const DAYS = DATES.map(dayNumber);
 
 describe("frameObserved", () => {
-  it("gives the date of a one-day or one-month observation", () => {
+  it("gives the first day of an observation in days, and a one-month observation", () => {
     expect(frameObserved({ start: "2024-07-28", end: "2024-07-28" })).toBe("2024-07-28");
+    expect(frameObserved({ start: "2020-08-24", end: "2020-08-25" })).toBe("2020-08-24");
     expect(frameObserved({ start: "2015-01", end: "2015-01" })).toBe("2015-01");
   });
-  it("gives none for a period or a missing date, so the label stands", () => {
+  it("gives none for a period of months or a missing date, so the label stands", () => {
     expect(frameObserved({ start: "1985-12", end: "1986-11" })).toBeUndefined();
     expect(frameObserved(undefined)).toBeUndefined();
   });
