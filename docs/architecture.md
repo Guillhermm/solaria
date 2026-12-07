@@ -709,8 +709,8 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
   band-axis checks (one band each, rising wavelength) do not apply. `src/viewer/timeline.ts`
   computes the rail from the dates: positions in proportion to time, gaps (intervals over 1.5
   times the median, labeled in days), year marks, and the playback crossfades (0.8 s per year
-  between frames, after a 2 s hold). A frame observed over a period rather than on one day or
-  month (an annual composite, J-02) has no single date (`frameObserved`): it shows its `frames`
+  between frames, after a 2 s hold). A frame observed over several months (an annual
+  composite, J-02) has no single date (`frameObserved`): it shows its `frames`
   label, and a set with such a frame keeps even columns, no gaps and one year's crossfade. Playback (`src/components/light/player.ts`) never starts by
   itself, ends on the last frame, and pauses on a pointer press or a key; a phone opens Timeline
   on the set's Journey subject (`setFocus`). Search links a date set's labels and place to
