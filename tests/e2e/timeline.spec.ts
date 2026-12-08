@@ -374,15 +374,22 @@ test.describe("Timeline behavior, 1440x900", () => {
     await expect(play(page)).toHaveAttribute("aria-label", "Replay timeline");
   });
 
-  test("under reduced motion Play cuts from frame to frame, finishing sooner than the crossfading run", async ({ page }) => {
+  test("under reduced motion Play cuts from frame to frame, finishing sooner than the crossfading run", async ({ page, baseURL }) => {
+    // A fresh page per run: installing the clock twice on one page and navigating again aborted
+    // the second load now and then.
     const runTo = async (reduce: boolean) => {
-      await page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
-      await page.clock.install();
-      await page.goto(`/${first}/?mode=timeline`);
-      await play(page).click();
+      const tab = await page.context().newPage();
+      const origin = new URL(baseURL!).origin;
+      await tab.route((url) => url.origin !== origin, (route) => route.abort());
+      await tab.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
+      await tab.clock.install();
+      await tab.goto(`/${first}/?mode=timeline`);
+      await play(tab).click();
       // Holds are 2 s each; the crossfades add 0.8 s per year of real time on top.
-      await page.clock.runFor(2000 * (set.imageIds.length - 1) + 1500);
-      return play(page).getAttribute("aria-label");
+      await tab.clock.runFor(2000 * (set.imageIds.length - 1) + 1500);
+      const label = await play(tab).getAttribute("aria-label");
+      await tab.close();
+      return label;
     };
     expect(await runTo(true)).toBe("Replay timeline");
     expect(await runTo(false)).toBe("Pause timeline");
