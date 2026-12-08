@@ -225,28 +225,31 @@ test.describe("phone", () => {
   });
 });
 
-// A stop opens at its title: after reading to the end of a long stop, Previous and Next both
-// land with the new stop's top inside the stop list.
-test("a new stop opens at its title, even after scrolling down the last one", async ({ page }) => {
+// A stop opens at the top of the stop list, read from its title, whether or not the reader had
+// scrolled the list: only a list already scrolled to its end may leave it lower.
+test("a new stop opens at the top of the stop list, wherever the list was scrolled", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
-  await page.goto(`${PATH}?stop=3`);
+  await page.goto(`${PATH}?stop=2`);
   await ready(page);
-  const topInList = () =>
+  const aligned = () =>
     page.evaluate(() => {
       const item = document.querySelector('[data-testid="story"] li:has([aria-current=step])')!;
       const list = item.closest("ol")!;
-      return item.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      const top = item.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      const atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+      return Math.abs(top) <= 1 || (top > 0 && atEnd);
     });
   const scrollToEnd = () =>
     page.evaluate(() => {
       const list = document.querySelector('[data-testid="story"] li:has([aria-current=step])')!.closest("ol")!;
       list.scrollTop = list.scrollHeight;
     });
-  for (const go of [() => page.getByRole("button", { name: "Previous stop" }).click(), () => page.getByRole("button", { name: /^Next: stop/ }).click()]) {
-    await scrollToEnd();
+  const next = () => page.getByRole("button", { name: /^Next: stop/ }).click();
+  const previous = () => page.getByRole("button", { name: "Previous stop" }).click();
+  for (const [go, scrolled] of [[next, false], [next, false], [previous, true], [previous, false], [next, true]] as const) {
+    if (scrolled) await scrollToEnd();
     await go();
-    await expect.poll(topInList).toBeGreaterThanOrEqual(-1);
-    expect(await topInList()).toBeLessThan(160);
+    await expect.poll(aligned).toBe(true);
   }
 });
 

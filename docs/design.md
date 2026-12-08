@@ -206,8 +206,8 @@ aim); tapping a stop opens the Journey at that stop.
   around it instead of magnified pixels. While the story is
   paused on desktop, the "back to the story" pill takes the title bar's place (the column
   already holds the title), so it covers neither the overview nor the controls. Changing stop
-  scrolls the stop list so the new stop reads from its title when its top was above the list
-  or in its lower half (2026-12-07). Not built:
+  scrolls the stop list so the new stop sits at its top, read from its title, wherever the
+  list was scrolled (2026-12-07). Not built:
   the scroll wheel over the stop list advancing stops (the list itself scrolls when the
   window is short).
 - As built (F-10): a stop with a `related` link shows it as a card under the stop's sources:

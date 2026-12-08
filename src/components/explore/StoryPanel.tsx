@@ -28,14 +28,12 @@ const StoryPanel = ({ journey, index, seen, mission, onGo, onExplore, collapsed,
   const start = useRef<{ x: number; y: number } | null>(null);
   const list = useRef<HTMLOListElement>(null);
 
-  // A new stop opens where it can be read from its title: the list scrolls when the stop's top
-  // is above the list (the reader had scrolled down the last one) or in its lower half.
+  // A new stop opens at the top of the list, read from its title, wherever the list was scrolled.
   useEffect(() => {
     const ol = list.current;
     const item = ol?.children[index] as HTMLElement | undefined;
     if (!ol || !item) return;
-    const top = item.getBoundingClientRect().top - ol.getBoundingClientRect().top;
-    if (top < 0 || top > ol.clientHeight / 2) ol.scrollTop += top;
+    ol.scrollTop += item.getBoundingClientRect().top - ol.getBoundingClientRect().top;
   }, [index]);
 
   // design.md 5.4: swipe the card sideways to change stop; the buttons do the same (WCAG 2.5.7).
