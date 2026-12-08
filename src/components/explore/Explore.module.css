@@ -1286,17 +1286,10 @@ span.wideOnly {
     min-height: 0;
   }
 
+  /* The stop text needs the room: within half the screen the overview left it a line or none
+     (0 to 30px at 390x664). The image above already frames the stop; Explore has the overview. */
   .root[data-mode="story"] .overview {
-    padding-top: var(--space-1);
-  }
-
-  .root[data-mode="story"] .well {
-    justify-self: center;
-  }
-
-  /* A tall rail would leave the stop text one line; a wide strip is shorter than this anyway. */
-  .root[data-mode="story"] .nav {
-    height: min(var(--ov-h), 7rem);
+    display: none;
   }
 
   .root[data-mode="story"] .readout,
@@ -1304,13 +1297,18 @@ span.wideOnly {
     display: none;
   }
 
-  /* The image keeps half the screen; the stop text scrolls inside the card when long. */
+  /* The image keeps half the screen; the stop text scrolls inside the card when long. The open
+     sheet is always half the screen, so a stop's length or the font swap never moves the image. */
   .root[data-mode="story"] .sheet {
     max-height: 50dvh;
   }
 
+  .root[data-mode="story"]:not([data-sheet="min"], [data-paused]) .sheet {
+    height: 50dvh;
+  }
+
   .root[data-mode="story"] .story {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
   }
 
   .root[data-mode="story"][data-sheet="min"] .overview,

@@ -205,7 +205,9 @@ aim); tapping a stop opens the Journey at that stop.
   zoom (one screen pixel per image pixel), so on a large screen a deep stop shows more
   around it instead of magnified pixels. While the story is
   paused on desktop, the "back to the story" pill takes the title bar's place (the column
-  already holds the title), so it covers neither the overview nor the controls. Not built:
+  already holds the title), so it covers neither the overview nor the controls. Changing stop
+  scrolls the stop list so the new stop reads from its title when its top was above the list
+  or in its lower half (2026-12-07). Not built:
   the scroll wheel over the stop list advancing stops (the list itself scrolls when the
   window is short).
 - As built (F-10): a stop with a `related` link shows it as a card under the stop's sources:
@@ -236,10 +238,12 @@ aim); tapping a stop opens the Journey at that stop.
   see the whole image; Next and Previous buttons do the same without a gesture
   (WCAG 2.5.7, dragging movements).
 - Camera target uses the top 60 % of the screen as its frame.
-- As built (S-01): the sheet holds the strip with the route, the progress, the stop's
-  title, body (scrolling inside the card when long), sources, Previous and Next, and the
-  full credit under them, within 50 % of the screen height; a long stop text scrolls
-  inside the card, and a tall image's rail is capped at 7rem. The zoom buttons are hidden
+- As built (S-01): the sheet holds the route, the progress, the stop's title, body
+  (scrolling inside the card when long), sources, Previous and Next, and the full credit
+  under them, in a sheet that is always 50 % of the screen height while open (so a stop's
+  length or the font swap never moves the image); a long stop text scrolls inside the card.
+  The overview strip is not in the Story sheet (Explore has it): it left the stop text one
+  line or none on a 390 x 664 screen (2026-12-07). The zoom buttons are hidden
   in Story on a phone (pinch and double-tap still zoom; Explore shows them). The handle
   folds it to the title. A gesture on the image folds
   it to the "back to the story" pill, with the credit still under it. Story and Explore

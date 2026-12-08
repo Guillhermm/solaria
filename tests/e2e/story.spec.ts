@@ -224,3 +224,45 @@ test.describe("phone", () => {
     await expect(page.getByTestId("story")).toBeVisible();
   });
 });
+
+// A stop opens at its title: after reading to the end of a long stop, Previous and Next both
+// land with the new stop's top inside the stop list.
+test("a new stop opens at its title, even after scrolling down the last one", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.goto(`${PATH}?stop=3`);
+  await ready(page);
+  const topInList = () =>
+    page.evaluate(() => {
+      const item = document.querySelector('[data-testid="story"] li:has([aria-current=step])')!;
+      const list = item.closest("ol")!;
+      return item.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    });
+  const scrollToEnd = () =>
+    page.evaluate(() => {
+      const list = document.querySelector('[data-testid="story"] li:has([aria-current=step])')!.closest("ol")!;
+      list.scrollTop = list.scrollHeight;
+    });
+  for (const go of [() => page.getByRole("button", { name: "Previous stop" }).click(), () => page.getByRole("button", { name: /^Next: stop/ }).click()]) {
+    await scrollToEnd();
+    await go();
+    await expect.poll(topInList).toBeGreaterThanOrEqual(-1);
+    expect(await topInList()).toBeLessThan(160);
+  }
+});
+
+test.describe("short phone", () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
+
+  // Half of a 664px screen once left the stop text no room at all (2026-12-07).
+  test("the stop text keeps at least four lines in the sheet", async ({ page }) => {
+    await page.goto(PATH);
+    await ready(page);
+    await expect(page.getByTestId("overview")).toBeHidden();
+    const room = await page.evaluate(() => {
+      const list = document.querySelector('[data-testid="story"] li:has([aria-current=step])')!.closest("ol")!;
+      const line = parseFloat(getComputedStyle(list.querySelector("p")!).lineHeight);
+      return list.clientHeight / line;
+    });
+    expect(room).toBeGreaterThanOrEqual(4);
+  });
+});

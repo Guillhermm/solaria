@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type MouseEvent, type PointerEvent, useRef } from "react";
+import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
 import { LuArrowLeft, LuArrowRight, LuArrowUpRight } from "react-icons/lu";
 import OutLink from "@/components/OutLink";
 import type { Journey } from "@/content/types";
@@ -26,6 +26,17 @@ const StoryPanel = ({ journey, index, seen, mission, onGo, onExplore, collapsed,
   const count = stops.length;
   const last = index === count - 1;
   const start = useRef<{ x: number; y: number } | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+
+  // A new stop opens where it can be read from its title: the list scrolls when the stop's top
+  // is above the list (the reader had scrolled down the last one) or in its lower half.
+  useEffect(() => {
+    const ol = list.current;
+    const item = ol?.children[index] as HTMLElement | undefined;
+    if (!ol || !item) return;
+    const top = item.getBoundingClientRect().top - ol.getBoundingClientRect().top;
+    if (top < 0 || top > ol.clientHeight / 2) ol.scrollTop += top;
+  }, [index]);
 
   // design.md 5.4: swipe the card sideways to change stop; the buttons do the same (WCAG 2.5.7).
   const onPointerDown = (e: PointerEvent) => {
@@ -84,7 +95,7 @@ const StoryPanel = ({ journey, index, seen, mission, onGo, onExplore, collapsed,
         </ol>
       </div>
 
-      <ol className={styles.stops}>
+      <ol className={styles.stops} ref={list}>
         {stops.map((stop, i) => {
           const current = i === index;
           return (
