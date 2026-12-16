@@ -42,6 +42,13 @@ for (const scheme of ["dark", "light"] as const) {
   }
 }
 
+test("About names the collection and links /roman", async ({ page }) => {
+  await page.goto("/about/");
+  const link = page.getByRole("article").getByRole("link", { name: "Nancy Grace Roman’s Collection" });
+  await expect(link).toHaveAttribute("href", "/roman/");
+  await expect(page.getByText("Nancy Grace Roman Space Telescope", { exact: false })).toBeVisible();
+});
+
 test("/roman is in the sitemap", async ({ request }) => {
   expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>https://solaria.zenus.systems/roman/</loc>");
 });
