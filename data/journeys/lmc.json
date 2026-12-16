@@ -31,7 +31,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     },
     {
@@ -56,7 +56,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     },
     {
@@ -64,9 +64,9 @@
       "title": "A question mark",
       "body": "In the lower left, the emission nebula LHA 120-N 120C curls like a question mark.",
       "viewport": {
-        "x": 22042,
-        "y": 21845,
-        "z": 8.7
+        "x": 22260,
+        "y": 22990,
+        "z": 7.2
       },
       "sources": [
         {
@@ -81,7 +81,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     },
     {
@@ -106,7 +106,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     },
     {
@@ -131,7 +131,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     },
     {
@@ -160,7 +160,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     },
     {
@@ -181,14 +181,14 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
       }
     }
   ],
   "validation": {
     "status": "approved",
     "date": "2026-12-16",
-    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
   },
   "mock": false
 }

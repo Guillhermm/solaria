@@ -35,7 +35,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     },
     {
@@ -60,7 +60,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     },
     {
@@ -85,7 +85,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     },
     {
@@ -110,15 +110,15 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     },
     {
       "id": "dwarf",
-      "title": "A dwarf galaxy torn apart",
-      "body": "On the right, a faint loop is what remains of a dwarf galaxy ripped apart by the merger. Its core trails as a faint blue patch along the loop's lower right.",
+      "title": "A loop of debris",
+      "body": "On the right is a very faint loop. NASA's team reads it as the remains of a dwarf galaxy ripped apart by the merger, with the dwarf's core as the faint blue patch along the loop's lower right.",
       "viewport": {
-        "x": 25200,
+        "x": 24800,
         "y": 10600,
         "z": 3.0
       },
@@ -131,7 +131,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     },
     {
@@ -152,7 +152,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     },
     {
@@ -173,14 +173,14 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
       }
     }
   ],
   "validation": {
     "status": "approved",
     "date": "2026-12-16",
-    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
   },
   "mock": false
 }

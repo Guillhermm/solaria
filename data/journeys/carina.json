@@ -31,7 +31,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     },
     {
@@ -56,7 +56,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     },
     {
@@ -81,7 +81,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     },
     {
@@ -106,13 +106,13 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     },
     {
       "id": "embedded-stars",
       "title": "Stars still in their dust",
-      "body": "This place is matched by eye to NASA's 'Embedded Stars' close-up. It is the massive protocluster G286.21+0.17, still wrapped in its birth cloud (Cheng et al. 2020). New stars are bursting to life and sculpting a cavity in the surrounding gas and dust. Many of the reddest stars here are seen through that dust or still glow in their own warm dust.",
+      "body": "This is the place NASA shows in its 'Embedded Stars' close-up. It is the massive protocluster G286.21+0.17, still wrapped in its birth cloud (Cheng et al. 2020). New stars are bursting to life and sculpting a cavity in the surrounding gas and dust. Many of the reddest stars here are seen through that dust or still glow in their own warm dust.",
       "viewport": {
         "x": 30785,
         "y": 11338,
@@ -131,7 +131,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     },
     {
@@ -156,7 +156,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     },
     {
@@ -177,14 +177,14 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
       }
     }
   ],
   "validation": {
     "status": "approved",
     "date": "2026-12-16",
-    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/carina.md, Validation."
   },
   "mock": false
 }

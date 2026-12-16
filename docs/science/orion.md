@@ -1,6 +1,6 @@
 # Orion Nebula (Roman WFI): Journey stops
 
-Status: **in review**, 2026-12-16. Staged in `data/staging/journeys/orion.json`; not yet validated by the Second Foundation. See Validation at the end.
+Status: **accepted**, 2026-12-16 (second gate). See Validation at the end.
 
 Statuses: verified (read at the primary source, quoted or recomputed), supported
 (consistent with sources, not checked end to end), assumption (team choice), unverified.
@@ -23,11 +23,15 @@ Statuses: verified (read at the primary source, quoted or recomputed), supported
 ## Traps resolved
 
 - **Distance 1,400 vs 1,500 ly.** Asset page 1,400; release and AVM `Distance` 1,500. Literature:
-  Menten et al. 2007 (A&A, doi 10.1051/0004-6361:20078247), VLBA parallax "414 +/- 7 pc" =
-  1,350 ly (abstract fetched 2026-12-16, verified); SIMBAD mesDistance for M 42 lists 433 pc
-  (2020A&A...633A..51Z) = 1,410 ly. 1,500 ly = 460 pc, above the parallax values. **Use "about
-  1,400 light-years"** (page; matches parallax). Note this departs from the Carina rule
-  (release + AVM): here the physics decides. assumption, backed by verified parallax.
+  Kounkel et al. 2017, "The Gould's Belt Distances Survey (GOBELINS). II. Distances and Structure
+  toward the Orion Molecular Clouds", ApJ 834, 142
+  ([doi:10.3847/1538-4357/834/2/142](https://doi.org/10.3847/1538-4357/834/2/142)); the abstract
+  (arXiv 1609.04041) gives 388 +/- 5 pc toward the Orion Nebula Cluster from VLBA parallaxes
+  = 1,266 ly. The DYNAMO-VLBA 2026 value (A&A 708, A299), 388.5 +/- 1.7 pc, agrees (reviewer).
+  Menten et al. 2007 (414 +/- 7 pc = 1,350 ly) is the older value and is no longer cited. NASA's
+  1,500 ly = 460 pc is above both. **Copy: "about 1,300 light-years away, as radio parallax
+  measures it; NASA's pages give 1,400 and 1,500."** The sentence discloses NASA's figures.
+  verified (Crossref record, abstract read; 1,266 ly rounds to 1,300).
 - **Hours 11 vs 10.** Page and image caption "11 hours"; release body "In just 10 hours of
   observation time". Avoid the number; the release also says "less than half a day of Roman
   observations" (Hurt). verified (both read).
@@ -44,20 +48,20 @@ check only, the mathematician owns the conversion.
 | # | Stop | RA, Dec (deg) | Source of position | Frame | Check pixel |
 |---|---|---|---|---|---|
 | 1 | Whole image | 83.85475 -5.41654 | computed center | 101' x 106' | 27660, 28922 |
-| 2 | The main bowl | 83.77790 -5.44681 | NCC of "Main Chasm of Orion" close-up (0.88, best scale at search limit: center +/-2') | 45' | 29337, 31029 |
-| 3 | The Trapezium, the core | 83.81861 -5.38970 | SIMBAD `* tet01 Ori C` (member of `NAME Ori Trapezium`) | 4' | 29119, 28747 |
-| 4 | Stars still in the dust (OMC-2/3) | 83.83579 -5.05399 | NCC of "Embedded Stars" close-up (0.99; crop is 28' wide) | 15' | 34109, 18941 |
+| 2 | The main bowl | 83.77790 -5.44681 | NCC of "Main Chasm of Orion" close-up, 0.994 at the stored center (second gate; the first-gate 0.88 position was 842 px off) | 45' | 29312, 31872 |
+| 3 | The Trapezium, the core | 83.81861 -5.38970 | SIMBAD `* tet01 Ori C` (member of `NAME Ori Trapezium`) | 4' | 29119, 28748 |
+| 4 | Stars still in the dust (OMC-2/3) | 83.83579 -5.05399 | NCC of "Embedded Stars" close-up (0.991; crop is 28' wide) | 15' | 34109, 18942 |
 | 5 | Protostar HOPS 99 | 83.62292 -4.92521 | SIMBAD `HOPS 99` (Y*O); NCC of "Protostar" close-up centers 20" away (0.97) | 4' | 42228, 18748 |
-| 6 | A smaller bowl (NGC 1977) | 83.83336 -4.78260 | NCC of "Smaller Orion Chasm" close-up (0.98; crop 32' wide); SIMBAD `NGC 1977` 83.81500 -4.81889 lies 2.4' away inside it | 20' | 38605, 11278 |
+| 6 | A smaller bowl (NGC 1977) | 83.83336 -4.78260 | NCC of "Smaller Orion Chasm" close-up (0.974; crop 32' wide); SIMBAD `NGC 1977` 83.81500 -4.81889 lies 2.4' away inside it | 20' | 38605, 11278 |
 | 7 | Back out | as stop 1 | | 101' x 106' | as stop 1 |
 
 All six positions fall on data in the preview. verified (physicist, preview + WCS).
 
 ### Claims per stop
 
-**Stop 2, main bowl.** Caption: "This view highlights the bowl of the Orion Nebula... It was carved
+**Stop 2, main bowl.** caption: "This view highlights the bowl of the Orion Nebula... It was carved
 by stellar winds unleashed by stars in the core." verified; the copy says "radiation and winds" (physics, supported) (close-up page). Location matched by NCC
-and by eye on the preview (same structures). supported.
+0.994 at the stored center (mathematician, second gate). verified.
 
 **Stop 3, Trapezium.** SIMBAD `NAME Ori Trapezium` (OpC) at 83.81875 -5.38722 and theta1 Ori C
 0.15' away. verified. "Stars in the core" carved the bowl: caption, verified. Masses or spectral
@@ -74,7 +78,7 @@ small red disks." verified; upper-right matches (0.76, 0.32). verified.
 
 **Stop 6, smaller bowl.** Caption: "a smaller 'bowl' ... filled with ionizing radiation from the
 bright stars within it." verified. NASA does not name it; NGC 1977 is the catalog object inside the
-matched crop. supported.
+matched crop (NCC 0.974; the name is our catalog's, not NASA's, and SIMBAD is the on-screen source). supported.
 
 ## Not proposed
 
@@ -94,7 +98,7 @@ nothing is lost from view. They reproduce the physicist's check pixels to
 | # | Stop id | x | y | z |
 |---|---|---|---|---|
 | 1 | whole | 27660 | 28922 | 1.0 |
-| 2 | bowl | 29338 | 31030 | 2.25 |
+| 2 | bowl | 29312 | 31872 | 2.25 |
 | 3 | trapezium | 29119 | 28748 | 25.35 |
 | 4 | omc-2-3 | 34109 | 18942 | 6.76 |
 | 5 | hops-99 | 42228 | 18748 | 25.35 |
@@ -102,23 +106,38 @@ nothing is lost from view. They reproduce the physicist's check pixels to
 | 7 | back-out | 27660 | 28922 | 1.0 |
 
 Decisions carried into the copy:
-- Distance: the page says 1,400 ly and the release 1,500; the Journey uses about 1,400 (VLBA parallax 414 pc = 1,350 ly), departing from Carina's release-first rule because the physics decides.
+- Distance: the page says 1,400 ly and the release 1,500; the Journey says about 1,300 (Kounkel et al. 2017, VLBA parallax 388 pc = 1,266 ly) and names NASA's two figures, departing from Carina's release-first rule because the physics decides.
 
 ## Validation
 
-Verdict: **accepted with caveats**, 2026-12-16 (reviewer, mathematician, physicist).
+Verdict: **accepted**, 2026-12-16, second gate (reviewer, mathematician, physicist). First gate:
+accepted with caveats, same date; each caveat is now closed or a disclosure shown to users.
 
 Fixes applied:
 - Source record: credit string in the order of NASA's asset page.
+- Stop 1: distance now "about 1,300 light-years away, as radio parallax measures it; NASA's
+  pages give 1,400 and 1,500", sourced to Kounkel et al. 2017 (ApJ 834, 142) in place of Menten
+  et al. 2007.
+- Stop 2: recentered from (29338, 31030) to (29312, 31872); the old center was 842 px off the
+  close-up's position.
 - Stops 2 and 3: "carved by the radiation and winds of the stars in its core".
 - Stop 5: "Many of the small red disks" are galaxies (red compact sources can also be embedded young stars).
 - Stop 6: "lit by ionizing radiation".
 - Stop 7: "Roman takes in the whole nebula and its surroundings in one picture" (no claim that Roman matches Hubble's sharpness).
-- Stop 1 sources: Menten et al. 2007, A&A 474, 515, so the 1,400 light-years (414 pc = 1,350 ly) is traceable; the release says 1,500.
+- Hubble-frame count: data-only, 880.65 frames, shown as 881.
 - Doc: z wording for tall images; 0.87' and 0.15' offsets.
 
-Caveats:
-- The colors are assigned, not what the eye would see.
-- The distance (about 1,400 light-years; release 1,500, Menten 2007 1,350) is pending the humans' confirmation.
-- Stops 2, 4 and 6 are located by eye and by the close-up match, not by cross-correlation of a catalog position alone; NGC 1977 and the Trapezium are catalog identifications, not NASA's names.
-- Orion tiles are not cut yet; no pixels were inspected.
+Caveats, second gate:
+
+| Caveat | Status | Evidence |
+|---|---|---|
+| Colors are assigned, not what the eye would see | INHERENT DISCLOSURE | Said on screen in stop 1, with the H-alpha-in-blue sentence |
+| Distance pending the humans' confirmation | CLOSED | 388 +/- 5 pc (Kounkel 2017) = 1,266 ly, "about 1,300" correct; DYNAMO-VLBA 2026 agrees (reviewer, Crossref and arXiv abstract read) |
+| NASA's pages give 1,400 and 1,500 | INHERENT DISCLOSURE | Both figures are stated in the stop-1 copy |
+| Stops 2, 4 and 6 located by eye | CLOSED | Close-up correlations NCC 0.994, 0.991, 0.974 plus catalog positions (mathematician) |
+| Catalog names (Trapezium, NGC 1977) are ours, not NASA's | INHERENT DISCLOSURE | SIMBAD identifications; NASA does not name them; sources are on screen |
+| Tiles not cut, no pixels inspected | CLOSED | Tiles exist in `public/tiles`; edge and no-data mask checked on them |
+| Whole-image count included the black edges | CLOSED | Data-only count reproduced from a coverage mask, 0 differing cells; 4 interior zero holes (0.023%) count as data (+0.25 frames) |
+
+The image stays the 100% JPEG. Not used on screen, so not checked: the background-galaxy
+close-up and the Orion Bar are not used on screen.

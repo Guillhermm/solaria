@@ -8,7 +8,7 @@
     {
       "id": "whole",
       "title": "The Orion Nebula",
-      "body": "NASA's Roman Space Telescope took this picture with its Wide Field Instrument on 8 October 2026, stitching eight fields together. The nebula is about 1,400 light-years away. \n\nBlue comes from F062, the one visible-light filter; green from F106 and red from F213, both infrared; a wide infrared filter, F146, sets the brightness. The glowing hydrogen your eye would see as red falls in F062 and shows blue here. Red marks the longest infrared light. The colors are assigned, not what your eye would see.",
+      "body": "NASA's Roman Space Telescope took this picture with its Wide Field Instrument on 8 October 2026, stitching eight fields together. The nebula is about 1,300 light-years away, as radio parallax measures it; NASA's pages give 1,400 and 1,500. \n\nBlue comes from F062, the one visible-light filter; green from F106 and red from F213, both infrared; a wide infrared filter, F146, sets the brightness. The glowing hydrogen your eye would see as red falls in F062 and shows blue here. Red marks the longest infrared light. The colors are assigned, not what your eye would see.",
       "viewport": {
         "x": 27660,
         "y": 28922,
@@ -28,14 +28,14 @@
           "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
         },
         {
-          "label": "Menten et al. 2007, The distance to the Orion Nebula (A&A 474, 515)",
-          "url": "https://doi.org/10.1051/0004-6361:20078247"
+          "label": "Kounkel et al. 2017, The Gould's Belt Distances Survey (GOBELINS) II (ApJ 834, 142)",
+          "url": "https://doi.org/10.3847/1538-4357/834/2/142"
         }
       ],
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     },
     {
@@ -43,8 +43,8 @@
       "title": "The bowl",
       "body": "The bright heart of the nebula sits in a bowl carved by the radiation and winds of the stars in its core. Much of the blue glow is gas lit up by those stars.",
       "viewport": {
-        "x": 29338,
-        "y": 31030,
+        "x": 29312,
+        "y": 31872,
         "z": 2.25
       },
       "sources": [
@@ -56,7 +56,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     },
     {
@@ -81,7 +81,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     },
     {
@@ -106,7 +106,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     },
     {
@@ -131,7 +131,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     },
     {
@@ -156,7 +156,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     },
     {
@@ -177,14 +177,14 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
       }
     }
   ],
   "validation": {
     "status": "approved",
     "date": "2026-12-16",
-    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
   },
   "mock": false
 }

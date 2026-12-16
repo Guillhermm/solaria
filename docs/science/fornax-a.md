@@ -1,6 +1,6 @@
 # Fornax A (Roman WFI): Journey stops
 
-Status: **in review**, 2026-12-16. Staged in `data/staging/journeys/fornax-a.json`; not yet validated by the Second Foundation. See Validation at the end.
+Status: **accepted**, 2026-12-16 (second gate). See Validation at the end.
 
 Statuses: verified (read at the primary source, quoted or recomputed), supported
 (consistent with sources, not checked end to end), assumption (team choice), unverified.
@@ -44,8 +44,8 @@ the 30237 x 19976 TIFF.
 | 2 | Fornax A, shells and streams | 50.67412 -37.20820 | SIMBAD `NGC 1316` (= `NAME Fornax A`) | 25' | 14155, 9127 |
 | 3 | The dusty core | 50.67412 -37.20820 | SIMBAD `NGC 1316`; NCC of "Fornax A Close-Up" 1.00 | 3.6' | 14155, 9127 |
 | 4 | NGC 1317, an undisturbed spiral | 50.68451 -37.10366 | SIMBAD `NGC 1317`; NCC 0.97 | 3' | 11137, 7492 |
-| 5 | A dwarf galaxy torn apart | 50.44031 -37.48615 (loop); blue remains 50.50539 -37.59587 | **by eye** on a stretched 50% rendition: faint loop at right, blue patch on its lower right as the release describes | 15' | 25097, 8989 (patch 27183, 12365) |
-| 6 | A lens in the field | 51.12800 -37.14735 | NCC of "Gravitationally Lensed Galaxy" close-up (0.93), confirmed by eye on 50% rendition | 1.5' | 6063, 17991 |
+| 5 | A loop of debris | blue patch = SIMBAD `LEDA 12625` (26768, 12517 px); loop 50.44031 -37.48615 (first-gate estimate) | Loop measured on the residual after subtracting an azimuthal-median model of Fornax A: x about 20000-29600, y about 7500-13300; its lower-right 8-MAD peak (x 26160-28064, y 11816-13072) contains LEDA 12625 (mathematician, 2026-12-16) | 15' | stored viewport 24800, 10600 |
+| 6 | A lens in the field | 51.12800 -37.14735 | NCC of "Gravitationally Lensed Galaxy" close-up: 0.963 at scale 1.000, rotation 0, 1-3 px off NASA's own full-resolution crop (mathematician, second gate) | 1.5' | 6063, 17991 |
 | 7 | Back out | as stop 1 | | 55' x 37' | as stop 1 |
 
 Alternates (located, confirmed by eye): interacting pair 51.12790 -37.01113 (NCC 0.88, pixel 2313,
@@ -66,14 +66,24 @@ because it blocks light behind it; it is less opaque at longer wavelengths. supp
 of young stars surrounding its core"; release: "a bright region across the core that astronomers call a
 bar". verified.
 
-**Stop 5.** Release: "On the right side of the image, Roman picks up faint evidence of a dwarf galaxy ...
+**Stop 5.** Copy (second gate): "On the right is a very faint loop. NASA's team reads it as the
+remains of a dwarf galaxy ripped apart by the merger, with the dwarf's core as the faint blue
+patch along the loop's lower right." The reading is attributed to NASA, not asserted. Release: "On the right side of the image, Roman picks up faint evidence of a dwarf galaxy ...
 ripped apart by the gravitational forces of the merger, and it forms a wide loop out from Fornax A ... The
 remains of its core can be detected as a faint blue region trailing along the loop's lower right."
-verified (quote). Location: by eye only, low surface brightness; needs a second look by the
-mathematician. supported.
+verified (quote). Location: the loop is measured, not by eye. The residual image shows it at x
+about 20000-29600, y about 7500-13300, and the blue patch is LEDA 12625 (SIMBAD; B-R excess, 55 px).
+verified (mathematician). In the literature this is the giant south-west loop L5 of Schweizer 1980
+that Iodice et al. 2017 (ApJ 839, 21, arXiv 1703.07989; read by the physicist) confirm: it "extends
+out to about 0.44 degree from the galaxy centre". LEDA 12625 lies 0.40-0.43 deg from NGC 1316 at
+position angle about 198 deg, which fits L5's outer end. supported (direction and extent, not a
+coordinate list). Iodice finds L5 red and reads it as merger debris or returning material, not
+specifically as a dwarf: NASA's dwarf reading is therefore shown as NASA's. It is faint: in the
+unstretched tiles the blue patch is visible and the loop is barely visible (Iodice: L5's brightest
+knots are r = 29-30 mag/arcsec2), hence "very faint". verified (pixels), supported (reading).
 
 **Stop 6.** Caption: "The foreground galaxy in this field glows orange, and the blue arcs at the left of
-that are warped views of a distant background galaxy." verified. NASA gives no distance for either galaxy, so the copy does not place the lens relative to Fornax A: "the gravity of an orange galaxy bends the light of a galaxy far behind it" (lensing needs the source behind the lens, physics). supported.
+that are warped views of a distant background galaxy." verified. In the tiles (L6) an orange galaxy has blue arc knots on its left at about 1" radius, a galaxy-scale Einstein radius (physicist); a second orange galaxy sits about 2" above it, and "an orange galaxy" stays acceptable because the release names one. NASA gives no distance for either galaxy, so the copy does not place the lens relative to Fornax A: "the gravity of an orange galaxy bends the light of a galaxy far behind it" (lensing needs the source behind the lens, physics). supported.
 
 ## Final viewports
 
@@ -88,7 +98,7 @@ Frame column above at the image's pixel scale. They reproduce the physicist's ch
 | 2 | shells | 14155 | 9128 | 2.22 |
 | 3 | core | 14155 | 9128 | 15.4 |
 | 4 | ngc-1317 | 11138 | 7493 | 18.48 |
-| 5 | dwarf | 25200 | 10600 | 3.0 |
+| 5 | dwarf | 24800 | 10600 | 3.0 |
 | 6 | lens | 6063 | 17991 | 30 |
 | 7 | back-out | 15118 | 9988 | 1.0 |
 
@@ -97,17 +107,27 @@ Decisions carried into the copy:
 
 ## Validation
 
-Verdict: **accepted with caveats**, 2026-12-16 (reviewer, mathematician, physicist).
+Verdict: **accepted**, 2026-12-16, second gate (reviewer, mathematician, physicist). First gate:
+accepted with caveats, same date; each caveat is now closed or a disclosure shown to users.
 
 Fixes applied:
 - Source record: credit string in the order of NASA's asset page. Fadda stays (page and release; the TIFF XMP omits him).
 - Stop 1: "One 9-hour Roman visit", "about 60 to 65 million light-years"; productType stays mosaic with the note above; no "single pointing" or "single snapshot".
-- Stop 5 (dwarf): center (25200, 10600), z 3.0: the viewer clamps x to 25200 at that zoom, and the loop and the blue patch near (27300, 12500) stay inside on every viewer tested.
+- Stop 5 (loop): title "A loop of debris"; "very faint"; NASA's dwarf reading attributed to NASA. Center (24800, 10600), z 3.0 (was 25200). Fit, recomputed from the mathematician's view model: the view is x 19760-29840 (390x844, 996x878, 390x422; y 5147-16053 at 390x422, the full height at 390x844) and x 18251-30237, y 7271-13929 at 1440x800. The loop (x 20000-29600, y 7500-13300) and LEDA 12625 (26768, 12517) lie inside on all of them; the tightest margin is 240 px at the left and right of the loop on the narrow viewers. At the old center the view started at x about 20160 and cut the loop's base.
 - Stop 6 (lens): z 30 (36.96 exceeded the 1:1 cap); title and body no longer say "far beyond Fornax A".
 - Stop 7: "to the streams around it"; "the colors stand for filters, mostly infrared".
+- Hubble-frame count: data-only, 153.43 frames, shown as 153 (three figures, so Fornax and Abell, 155, are not made to look 7% apart).
 
-Caveats:
-- The colors are assigned, not what the eye would see.
-- The whole-image Hubble-frame count includes the black no-data edges (about 15 to 20% of pixels in the LMC, Fornax and Abell images).
-- The dwarf's core patch is low surface brightness and located by eye.
-- Stop 6 is matched to NASA's close-up by cross-correlation and by eye.
+Caveats, second gate:
+
+| Caveat | Status | Evidence |
+|---|---|---|
+| Colors are assigned, not what the eye would see | INHERENT DISCLOSURE | Said on screen |
+| The dwarf reading of the loop is NASA's, not independently established | INHERENT DISCLOSURE | Stop 5 says "NASA's team reads it as the remains of a dwarf galaxy"; the loop is L5 (Schweizer 1980; Iodice 2017), whose origin Iodice reads as merger debris or returning material |
+| The loop was not placeable (no catalog, no close-up) | CLOSED | Measured on the residual image, x about 20000-29600; fits at every tested viewer |
+| Dwarf core patch located by eye | CLOSED | SIMBAD LEDA 12625 at (26768, 12517), B-R excess, 55 px, inside the 8-MAD residual peak |
+| Stop 6 located by cross-correlation and by eye | CLOSED | NCC 0.963, scale 1.000, rotation 0 against NASA's own labeled crop; 1-3 px off |
+| Whole-image count included the black edges (15 to 20% of pixels) | CLOSED | Data-only 153.43 frames reproduced from a coverage mask, 0 differing cells |
+
+Not claimed on screen: NASA's dwarf reading itself is attributed to NASA, not stated as fact (no paper tests it); the velocity of NGC 1316 against
+LEDA 12625 was not fetched, so no membership claim is made.

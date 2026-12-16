@@ -31,7 +31,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     },
     {
@@ -56,7 +56,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     },
     {
@@ -77,7 +77,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     },
     {
@@ -98,7 +98,7 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     },
     {
@@ -119,16 +119,16 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     },
     {
       "id": "lens",
       "title": "A lens behind the cluster",
-      "body": "This amber elliptical lies far behind Abell 3128. The blue arc beside it is light from an even more distant galaxy, bent by the elliptical's gravity.",
+      "body": "This amber elliptical lies far behind Abell 3128. The blue arc beside it is light from an even more distant galaxy, bent by the gravity of the elliptical and the distant cluster around it.",
       "viewport": {
-        "x": 11191,
-        "y": 11201,
+        "x": 11172,
+        "y": 11204,
         "z": 28.09
       },
       "sources": [
@@ -137,18 +137,14 @@
           "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
         },
         {
-          "label": "Werner et al. 2007, Complex X-ray morphology of Abell 3128 (A&A 474, 707)",
+          "label": "Werner et al. 2007, Complex X-ray morphology of Abell 3128: a distant cluster behind a disturbed cluster (A&A 474, 707)",
           "url": "https://arxiv.org/abs/0708.3253"
-        },
-        {
-          "label": "Furtak et al. 2026, Roman view of the lens behind Abell 3128 (arXiv preprint, not peer reviewed)",
-          "url": "https://arxiv.org/abs/2612.25143"
         }
       ],
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     },
     {
@@ -169,14 +165,14 @@
       "validation": {
         "status": "approved",
         "date": "2026-12-16",
-        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
       }
     }
   ],
   "validation": {
     "status": "approved",
     "date": "2026-12-16",
-    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
   },
   "mock": false
 }

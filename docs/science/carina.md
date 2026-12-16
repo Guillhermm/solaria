@@ -1,6 +1,6 @@
 # Carina Nebula Complex (Roman WFI): Journey stops
 
-Status: **accepted with caveats**, 2026-12-16. See Validation at the end.
+Status: **accepted**, 2026-12-16 (second gate). See Validation at the end.
 
 Statuses: verified (read at the primary source, quoted or recomputed), supported
 (consistent with sources, not checked end to end), assumption (team choice), unverified.
@@ -44,17 +44,17 @@ Traps:
 ## 3. Proposed stops
 
 Positions: RA/Dec J2000 (ICRS) from SIMBAD (CfA mirror, simbad.harvard.edu, queried
-2026-12-16; the Strasbourg site returned 404). Pixel positions are the physicist's
-check only; the mathematician owns the conversion.
+2026-12-16; the Strasbourg site returned 404). Pixel positions are the stored
+viewports (see Final viewports).
 
 | # | Stop | RA, Dec (deg) | Frame | Check pixel (x, y from top-left) |
 |---|---|---|---|---|
 | 1 | Whole image | 159.5551 -58.5764 (computed center) | 84' x 52' | 22840, 14203 |
-| 2 | Gum 31 bubble | 159.42500 -58.65000 ([IC 2599 = GUM 31](https://simbad.harvard.edu/simbad/sim-id?Ident=Gum+31)) | 30' | 20863, 16813 |
-| 3 | NGC 3324, the cluster inside | 159.34083 -58.61500 ([NGC 3324](https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+3324)) | 6' | 22243, 18023 |
-| 4 | Cosmic Cliffs | 159.24583 -58.61667 (Webb image center, [NASA Webb asset](https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/)); no SIMBAD entry | 7.3' (Webb's whole field) | 22472, 19627 |
-| 5 | G286.21+0.17, stars still in their dust | 159.63666 -58.32191 ([GAL 286.21+00.17](https://simbad.harvard.edu/simbad/sim-id?Ident=GAL+286.21%2B00.17), main id [DBS2003] 127) | 4' | 30784, 11337 |
-| 6 | NGC 3293, the Little Jewel Box | 158.97000 -58.23111 ([NGC 3293](https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+3293)) | 8' | 35716, 22113 |
+| 2 | Gum 31 bubble | 159.42500 -58.65000 ([IC 2599 = GUM 31](https://simbad.harvard.edu/simbad/sim-id?Ident=Gum+31)) | 30' | 20864, 16813 |
+| 3 | NGC 3324, the cluster inside | 159.34083 -58.61500 ([NGC 3324](https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+3324)) | 6' | 22244, 18023 |
+| 4 | Cosmic Cliffs | 159.24583 -58.61667 (Webb image center, [NASA Webb asset](https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/)); no SIMBAD entry | 7.3' (Webb's whole field) | 22473, 19627 |
+| 5 | G286.21+0.17, stars still in their dust | 159.63666 -58.32191 ([GAL 286.21+00.17](https://simbad.harvard.edu/simbad/sim-id?Ident=GAL+286.21%2B00.17), main id [DBS2003] 127) | 4' | 30785, 11338 |
+| 6 | NGC 3293, the Little Jewel Box | 158.97000 -58.23111 ([NGC 3293](https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+3293)) | 8' | 35716, 22114 |
 | 7 | Whole image, back out | as stop 1 | 84' x 52' | as stop 1 |
 
 All five interior positions fall inside the data (not in the black blocks) and on a
@@ -89,12 +89,12 @@ massive stars of NGC 3324.
   4.7 um) and resolution; a side-by-side would be a cross-instrument comparison. verified (pages); no Compare proposed.
 
 **Stop 5, G286.21+0.17.** A massive protocluster still wrapped in its birth cloud; the
-match to NASA's close-up is by eye; many of the reddest stars here are seen through dust or still glow in their own warm dust.
+place is NASA's "Embedded Stars" close-up, located by catalog and by cross-correlation; many of the reddest stars here are seen through dust or still glow in their own warm dust.
 - Release close-up "Embedded Stars": "New stars are bursting to life and sculpting a cavity
   in the surrounding gas and dust". verified (release)
-- That close-up is this place: matched by eye at level 3 (nebula left of three bright
-  spiked stars, about pixel 31400, 11650); SIMBAD there: WISE HII region G286.191+00.173
-  (2.55') and the core list [CTL2020] of Cheng et al. supported (visual match, not NCC)
+- That close-up is this place. The stored center (30785, 11338) is within 1 px of the SIMBAD
+  position of [DBS2003] 127 (G286.21+0.17), and the close-up, rotated -27.3 deg against the image,
+  correlates with the full image at NCC 0.954 (mathematician, 2026-12-16). verified
 - "the massive protocluster G286.21+0.17", "associated with the η Car giant molecular cloud
   at a distance of 2.5 ±0.3 kpc" (Cheng et al. 2020, ApJ 894, 87,
   [doi:10.3847/1538-4357/ab879f](https://doi.org/10.3847/1538-4357/ab879f), ar5iv read). verified
@@ -104,11 +104,29 @@ match to NASA's close-up is by eye; many of the reddest stars here are seen thro
 **Stop 6, NGC 3293.** An older open cluster; its brightest members are blue supergiants.
 - Release: "found in the lower-right portion", "The most radiant members of the young open
   cluster are blue supergiant stars", "12 spiny diffraction spikes". verified
-- Location lower right: computed pixel (35716, 22113) of 45680 x 28406; NASA close-up
+- Location lower right: computed pixel (35716, 22114) of 45680 x 28406; NASA close-up
   matched at (35864, 22424), NCC 0.96. verified
 - Relative ages, the thread for the tour: "compare older stars in the Little Jewel Box
   Cluster with younger ones in NGC 3324, and even younger ones embedded in dust elsewhere in
   Carina" (Schlieder, release). verified. Absolute ages not sourced: no numbers. unverified
+
+## Final viewports
+
+The stored viewports in `data/journeys/carina.json` (x, y in image pixels from the top-left;
+z = image width / visible width). The first and last stops sit at the image center with z = 1.
+
+| # | Stop id | x | y | z |
+|---|---|---|---|---|
+| 1 | whole | 22840 | 14203 | 1 |
+| 2 | gum-31 | 20864 | 16813 | 2.79 |
+| 3 | ngc-3324 | 22244 | 18023 | 13.96 |
+| 4 | cosmic-cliffs | 22473 | 19627 | 11.47 |
+| 5 | embedded-stars | 30785 | 11338 | 20.94 |
+| 6 | ngc-3293 | 35716 | 22114 | 10.47 |
+| 7 | back-out | 22840 | 14203 | 1 |
+
+Stop 5 stays inside the view on every viewer tested (1440x800, 390x844, 996x878, 390x422;
+minimum margin at least 398 image pixels).
 
 ## 4. Not proposed, and why
 
@@ -122,7 +140,8 @@ match to NASA's close-up is by eye; many of the reddest stars here are seen thro
 
 ## Validation
 
-Verdict: **accepted with caveats**, 2026-12-16 (reviewer, mathematician, physicist).
+Verdict: **accepted**, 2026-12-16, second gate (reviewer, mathematician, physicist). First gate:
+accepted with caveats, same date; each caveat is now closed or a disclosure shown to users.
 
 Fixes applied:
 - Stop 1: "Red means longer wavelength, not red gas: the glowing hydrogen your eye would see
@@ -130,18 +149,25 @@ Fixes applied:
 - Stop 2: Gum 31 is 6.0' from the image center (not 5.5').
 - Stop 4: the Roman Cosmic Cliffs close-up is 1.29' from the Webb center (0.6' was only the
   Dec offset).
-- Stop 5: identification made explicit ("This place is matched by eye to NASA's 'Embedded
-  Stars' close-up. It is the massive protocluster G286.21+0.17, still wrapped in its birth
-  cloud (Cheng et al. 2020)."); last sentence now "Many of the reddest stars here are seen
-  through that dust or still glow in their own warm dust."
+- Stop 5: "This is the place NASA shows in its 'Embedded Stars' close-up. It is the massive
+  protocluster G286.21+0.17, still wrapped in its birth cloud (Cheng et al. 2020)." The old
+  "matched by eye" wording is gone because the match is now measured.
 - Stop 7: "Remember that red here means longer wavelength, not red gas."
 - Source record: terms "NASA Images and Media Usage Guidelines"; credit with affiliations.
-- /roman: "Milky Way Core", "Large Magellanic Cloud Core"; "one Journey planned for each"; frame
-  "nominally covers (202″ × 202″)"; yardstick names the Advanced Camera for Surveys, wide-field
-  channel; whole-image counts qualified ("full rectangle, including black edges" on the hero, "incl. black edges" in the rows).
+- Hubble-frame counts count only pixels that hold sky (the black no-data edges are left out):
+  Carina 357.1 frames, shown as 357.
 
-Caveats:
-- The colors are assigned, not what the eye would see.
-- Stop 5 is identified by eye, not by cross-correlation.
-- The zoom cap binds above about 2181 CSS px wide for stop 5.
-- The whole-image Hubble count includes the black no-data edges (about 7.6% of pixels).
+Caveats, second gate:
+
+| Caveat | Status | Evidence |
+|---|---|---|
+| Colors are assigned, not what the eye would see | INHERENT DISCLOSURE | Said on screen in stops 1 and 7; NASA's release says hues are assigned to monochrome images; H-alpha falls in F062 |
+| Stop 5 located by eye | CLOSED | SIMBAD [DBS2003] 127 within 1 px; close-up correlation NCC 0.954 at rotation -27.3 deg (mathematician); copy no longer says "by eye" |
+| Whole-image Hubble count included the black edges | CLOSED | Data-only count 357.1 reproduced independently from a coverage mask, 0 differing cells (mathematician) |
+
+Dropped: the note on the zoom cap above about 2181 CSS px is a display limit, not a claim;
+the stop-5 subject stays in view on every viewer tested.
+
+Not used on screen, so not checked: Andersen et al. 2017 (sub-clusters), absolute cluster ages and the spectral type of
+HD 92206 are not used on screen; the star with an active jet and the background galaxy close-ups
+were not located.
