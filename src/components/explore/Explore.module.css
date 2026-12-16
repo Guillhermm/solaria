@@ -898,7 +898,7 @@ span.wideOnly {
 }
 
 /* The Hubble frames toggle after the modes (grid spec addendum): a mode tab's height, radius and
-   type, its icon at every width, "Frames" on a phone, the state word in mono, muted. */
+   type, its icon at every width, "Frames" on a phone; pressed, the amber fill. */
 .frames button {
   gap: var(--space-2);
 }
@@ -910,18 +910,12 @@ span.wideOnly {
   height: 1rem;
 }
 
-.frames button[data-on] {
-  color: var(--on-accent);
-  background: var(--accent);
+.frames button[aria-pressed="true"] {
+  cursor: pointer;
 }
 
 .framesShort {
   display: none;
-}
-
-.framesState {
-  font-family: var(--font-mono);
-  opacity: 0.72;
 }
 
 /* Below 80rem the tabs set icon over label; this one keeps one line, its label smaller. */
@@ -933,8 +927,8 @@ span.wideOnly {
   }
 }
 
-/* Up to 44rem the canvas beside the Story rail is about 270 px wide: "Hubble frames · Square"
-   pushed the bar past the screen edge at 641 px, so the label shortens there as on a phone. */
+/* Up to 44rem the canvas beside the Story rail is about 270 px wide, so the label shortens there
+   as on a phone. */
 @media (max-width: 44rem) {
   .framesLong {
     display: none;
@@ -945,20 +939,8 @@ span.wideOnly {
   }
 }
 
-/* Beside the Story rail at 641-704 px even "Frames · Square" overflows by 18 px: when on, the
-   state word carries the state, so the icon goes and the padding tightens. */
-@media (min-width: 40.0625rem) and (max-width: 44rem) {
-  .frames button[data-on] {
-    padding-inline: var(--space-1);
-  }
-
-  .frames button[data-on] svg {
-    display: none;
-  }
-}
-
 @media (forced-colors: active) {
-  .frames button[data-on] {
+  .frames button[aria-pressed="true"] {
     forced-color-adjust: none;
     color: HighlightText;
     background: Highlight;

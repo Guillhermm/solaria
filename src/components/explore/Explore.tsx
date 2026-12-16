@@ -27,7 +27,6 @@ import {
   LuRotateCcw,
   LuShare,
   LuGrid3X3,
-  LuSquareDashed,
   LuTag,
   LuX,
 } from "react-icons/lu";
@@ -64,11 +63,11 @@ import { fitScale, formatInt, zoomCaps, formatZoom, homeView, osdFromView, type 
 import { DWELL_MS, storySearch1 } from "@/kiosk/kiosk";
 import { useAttract, useKiosk } from "@/kiosk/useKiosk";
 import { labelView, parseLabelsParam } from "@/viewer/labels";
-import { type FrameState, frameSidePx, hasHubbleFrame, nextFrameState } from "@/viewer/hubble-frame";
+import { frameSidePx, hasHubbleFrame } from "@/viewer/hubble-frame";
 import { isRomanJourney, ROMAN_IMAGE_IDS } from "@/roman/roman";
 import { drawRuler } from "./drawRuler";
 import FeatureLabels, { type LabelPainter } from "./FeatureLabels";
-import { type FramePainter, HubbleBox, HubbleGrip, HubbleReadout, useHubbleFrame } from "./HubbleFrame";
+import { type FramePainter, HubbleGrid, HubbleReadout, useHubbleFrame } from "./HubbleFrame";
 import ModeTabs, { type ModeLink } from "./ModeTabs";
 import MoreMenu from "./MoreMenu";
 import InfoPanel from "./InfoPanel";
@@ -373,22 +372,18 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
   const landedRef = useRef<() => void>(() => {});
   const labelsMode = labels.length > 0 && (mode === "explore" || lighting);
   const labelsShown = labelsMode && labelsOn && viewerReady;
-  // The Hubble frame (Roman images with an angular scale): fixed at the view center in Story,
-  // movable in Explore, absent from the other modes. Off until asked for.
+  // The Hubble frame grid (Roman images with an angular scale), in Story and Explore, absent
+  // from the other modes. Off until asked for; the toggle and H turn it on and off.
   const hasFrame = hasHubbleFrame(image, ROMAN_IMAGE_IDS);
   const frameMode = hasFrame && (story || mode === "explore");
-  // off -> square -> grid -> off, on the one toggle and H (grid spec, 2026-12-16).
-  const [frameState, setFrameState] = useState<FrameState>("off");
-  const frameOn = frameState !== "off";
-  const frameGrid = frameState === "grid";
+  const [frameOn, setFrameOn] = useState(false);
   const frameShown = frameMode && frameOn && viewerReady;
   const framePainterRef = useRef<FramePainter | null>(null);
   const frame = useHubbleFrame({
     width: image.tiles.width,
     height: image.tiles.height,
     sidePx: hasFrame ? frameSidePx(image.pixelScale!.value.value) : 1,
-    movable: !story,
-    grid: frameGrid,
+    shown: frameShown,
     hover: !kiosk,
   });
   const toggleFrameRef = useRef<() => void>(() => {});
@@ -593,7 +588,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         toScreen: (x: number, y: number) => ({ x: hostBox.left + margins.left + (x - bounds.x * width) * scale, y: hostBox.top + margins.top + (y - bounds.y * width) * scale }),
         scale,
         view: { x: bounds.x * width, y: bounds.y * width, width: bounds.width * width, height: bounds.height * width },
-        anchor: (j && inStory && stopTarget(j.stops[at])) || undefined,
       };
       painterRef.current?.(projection);
       framePainterRef.current?.(projection);
@@ -1417,29 +1411,28 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     announce(on ? "Feature labels shown" : "Feature labels hidden");
   }, [labelsOn, writeLabelsUrl, announce]);
 
-  const { paint: paintFrame, reset: resetFrame, boxRef: frameBoxRef, gridRef: frameGridRef, dimRef: frameDimRef, cellRef: frameCellRef, gripRef: frameGripRef, readoutRef: frameReadoutRef, gripHandlers: frameGripHandlers } = frame;
+  const { paint: paintFrame, reset: resetFrame, gridRef: frameGridRef, dimRef: frameDimRef, cellRef: frameCellRef, readoutRef: frameReadoutRef } = frame;
   const toggleFrame = useCallback(() => {
     if (!frameMode) return;
-    const next = nextFrameState(frameState);
-    setFrameState(next);
-    announce(next === "square" ? "Hubble frame shown" : next === "grid" ? "Hubble frame grid shown" : "Hubble frame hidden");
-  }, [frameMode, frameState, announce]);
+    setFrameOn(!frameOn);
+    announce(frameOn ? "Hubble frame grid hidden" : "Hubble frame grid shown");
+  }, [frameMode, frameOn, announce]);
   // A kiosk's attract loop starts every visitor with the frame off (set while rendering, the
   // React pattern for state that follows a changed value).
   const [attractSeen, setAttractSeen] = useState(attract);
   if (attract !== attractSeen) {
     setAttractSeen(attract);
-    if (attract) setFrameState("off");
+    if (attract) setFrameOn(false);
   }
   useLayoutEffect(() => {
     toggleFrameRef.current = toggleFrame;
   });
-  // Shown, it paints from the next frame on (the square or the grid, whichever just mounted).
+  // Shown, it paints from the next frame on.
   useEffect(() => {
     framePainterRef.current = frameShown ? paintFrame : null;
     if (frameShown) cameraRef.current?.schedule();
     else resetFrame();
-  }, [frameShown, frameGrid, paintFrame, resetFrame]);
+  }, [frameShown, paintFrame, resetFrame]);
 
   // The readout card stacked under the credit is a margin of Story's view: its size, its move to
   // the top right and its leaving all frame the stop again.
@@ -1780,8 +1773,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         </div>
       )}
 
-      {/* The Hubble frame sits under the stop markers, so a stop's chip stays readable over its edge. */}
-      {frameShown && <HubbleBox boxRef={frameBoxRef} gridRef={frameGridRef} dimRef={frameDimRef} cellRef={frameCellRef} grid={frameGrid} />}
+      {/* The Hubble frame grid sits under the stop markers, so a stop's chip stays readable over it. */}
+      {frameShown && <HubbleGrid gridRef={frameGridRef} dimRef={frameDimRef} cellRef={frameCellRef} />}
 
       {/* Placed every frame by paint(); they never take a gesture from the image. */}
       {story && journey && (
@@ -1796,8 +1789,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
                 className={styles.marker}
                 data-current={i === stop || undefined}
               >
-                {i === stop && <span className={styles.ticks} data-frame-avoid data-frame-ticks />}
-                <span className={styles.tag} data-frame-avoid>{i === stop ? `Stop ${stopNumber(i)}` : stopNumber(i)}</span>
+                {i === stop && <span className={styles.ticks} />}
+                <span className={styles.tag}>{i === stop ? `Stop ${stopNumber(i)}` : stopNumber(i)}</span>
               </div>
             ) : null,
           )}
@@ -1844,16 +1837,15 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
                 <button
                   type="button"
                   onClick={toggleFrame}
-                  aria-label={`Hubble frames: ${frameState}`}
-                  data-on={frameOn || undefined}
+                  aria-label="Hubble frames"
+                  aria-pressed={frameOn}
                   aria-keyshortcuts="H"
-                  title={`Hubble frames: ${frameState} (H)`}
+                  title="Hubble frames (H)"
                   data-testid="frame-toggle"
                 >
-                  {frameGrid ? <LuGrid3X3 aria-hidden /> : <LuSquareDashed aria-hidden />}
+                  <LuGrid3X3 aria-hidden />
                   <span className={styles.framesLong}>Hubble frames</span>
                   <span className={styles.framesShort}>Frames</span>
-                  {frameOn && <span className={styles.framesState}>· {frameGrid ? "Grid" : "Square"}</span>}
                 </button>
               </div>
             </>
@@ -1967,7 +1959,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             {info.credit}
           </p>
         )}
-        {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="card" className={styles.glass} grid={frameGrid} />}
+        {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="card" className={styles.glass} />}
         <div className={styles.toasts} role="status" data-testid="toasts">
           {toast && (
             <div className={`${styles.toast} ${styles.glass}`}>
@@ -2014,7 +2006,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             </button>
           )}
           {/* Phones: the Hubble frame readout rides in the header row. */}
-          {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="grip" grid={frameGrid} />}
+          {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="grip" />}
           {/* Timeline on a phone: "What differs?" rides in the header row, in every sheet state. */}
           {timeRail && !story && lightShown && lightShown.set.whatDiffers.trim() !== "" && (
             <span className={styles.gripDiffers}>
@@ -2190,8 +2182,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           onPan={panLabel}
         />
       )}
-
-      {frameShown && !story && !frameGrid && <HubbleGrip gripRef={frameGripRef} handlers={frameGripHandlers} />}
 
       <div className={styles.progress} aria-hidden />
 

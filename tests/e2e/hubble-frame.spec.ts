@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-// The Hubble frame (Roman mockup, section 01): one ACS/WFC field (202 arcsec) to scale on a
-// Roman image, toggled with its button or H, movable in Explore, its readout counting the view
-// in frames.
+// The Hubble frame grid (Roman mockup, section 01): ACS/WFC fields (202 arcsec) to scale on a
+// Roman image, toggled with its button or H, its readout counting the view in frames.
 const ID = "carina-roman-2026";
 const record = JSON.parse(readFileSync(`data/images/${ID}.json`, "utf8"));
 const SIDE = 202 / record.pixelScale.value.value; // image pixels
@@ -32,10 +31,9 @@ const scale = async (page: Page) => {
   return last;
 };
 
-// One toggle whose name carries its state (no aria-pressed): off, square, grid, off.
-const toggle = (page: Page) => page.getByRole("button", { name: /^Hubble frames: (off|square|grid)$/ });
-const box = (page: Page) => page.getByTestId("hubble-frame");
-const center = (page: Page) => box(page).evaluate((el) => ({ x: Number((el as HTMLElement).dataset.cx), y: Number((el as HTMLElement).dataset.cy) }));
+// One on/off toggle (aria-pressed).
+const toggle = (page: Page) => page.getByRole("button", { name: "Hubble frames", exact: true });
+const grid = (page: Page) => page.getByTestId("hubble-grid");
 const pressOnCanvas = async (page: Page, key: string) => {
   await page.locator(".openseadragon-canvas").first().focus();
   await page.keyboard.press(key);
@@ -44,25 +42,23 @@ const pressOnCanvas = async (page: Page, key: string) => {
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("H and the button toggle a frame drawn to scale at the view center", async ({ page }) => {
+  test("H and the button toggle the grid drawn to scale", async ({ page }) => {
     await page.goto(PAGE);
     await ready(page);
-    await expect(toggle(page)).toHaveAccessibleName("Hubble frames: off");
-    await expect(toggle(page)).not.toHaveAttribute("aria-pressed");
-    await expect(box(page)).toHaveCount(0);
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle(page)).toHaveAttribute("title", "Hubble frames (H)");
+    await expect(grid(page)).toHaveCount(0);
+    await expect(page.getByTestId("hubble-frame")).toHaveCount(0);
+    await expect(page.getByTestId("hubble-grip")).toHaveCount(0);
 
     await pressOnCanvas(page, "h");
-    await expect(toggle(page)).toHaveAccessibleName("Hubble frames: square");
-    await expect(toggle(page)).toHaveAttribute("title", "Hubble frames: square (H)");
-    await expect(box(page)).toBeVisible();
-    const s = await scale(page);
-    const b = (await box(page).boundingBox())!;
-    expect(Math.abs(b.width - SIDE * s)).toBeLessThan(1.5);
-    expect(Math.abs(b.height - b.width)).toBeLessThan(0.5);
-    // Opened at the view's center, which at the fit is the image's center.
-    const c = await center(page);
-    expect(Math.abs(c.x - record.tiles.width / 2)).toBeLessThan(2 / s);
-    expect(Math.abs(c.y - record.tiles.height / 2)).toBeLessThan(2 / s);
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(grid(page)).toBeVisible();
+    await expect(page.locator("main > p[aria-live]")).toHaveText("Hubble frame grid shown");
+    // At the fit a Carina cell is about 1 836 x s px on screen; the path carries its 24 + 15 lines.
+    const d = (await page.getByTestId("hubble-grid-lines").getAttribute("d"))!;
+    expect(d.match(/V/g)).toHaveLength(24);
+    expect(d.match(/H/g)).toHaveLength(15);
 
     // The whole image in view: 45 680 x 28 406 px over 1 836² px a frame, 385 to two figures,
     // black no-data edges included, and the readout says so.
@@ -70,24 +66,24 @@ test.describe("desktop", () => {
     await expect(readout).toHaveAttribute("data-value", "380");
     await expect(readout).toHaveAttribute("data-edges", "");
     await expect(readout.locator("[aria-live=polite]")).toHaveText("This view covers the sky area of about 380 Hubble (ACS) frames (incl. black edges).");
-
-    // Then the grid: the square, its tag and grip leave; the legend joins the card.
-    await toggle(page).click();
-    await expect(toggle(page)).toHaveAccessibleName("Hubble frames: grid");
-    await expect(box(page)).toHaveCount(0);
-    await expect(page.getByTestId("hubble-grip")).toHaveCount(0);
-    const grid = page.getByTestId("hubble-grid");
-    await expect(grid).toBeVisible();
-    // At the fit a Carina cell is about 1 836 x s px on screen; the path carries its 24 + 15 lines.
-    const d = (await page.getByTestId("hubble-grid-lines").getAttribute("d"))!;
-    expect(d.match(/V/g)).toHaveLength(24);
-    expect(d.match(/H/g)).toHaveLength(15);
     await expect(readout.getByTestId("hubble-legend")).toHaveText("= 1 Hubble (ACS) frame");
-    await expect(readout).toHaveAttribute("data-value", "380");
 
-    await pressOnCanvas(page, "h");
-    await expect(toggle(page)).toHaveAccessibleName("Hubble frames: off");
-    await expect(grid).toHaveCount(0);
+    // Zoomed in, the cells keep their sky size and the count drops to two figures, unqualified.
+    const s = await scale(page);
+    await pressOnCanvas(page, "+");
+    await pressOnCanvas(page, "+");
+    const s2 = await scale(page);
+    expect(s2).toBeGreaterThan(s * 3);
+    const d2 = (await page.getByTestId("hubble-grid-lines").getAttribute("d"))!;
+    const xs = [...d2.matchAll(/M([\d.-]+) [\d.-]+V/g)].map((m) => Number(m[1]));
+    if (xs.length > 1) expect(Math.abs(xs[1] - xs[0] - SIDE * s2)).toBeLessThan(1.5);
+    await expect(readout).toHaveAttribute("data-value", /^\d+(\.\d)?$/);
+    await expect(readout).not.toHaveAttribute("data-edges");
+
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("main > p[aria-live]")).toHaveText("Hubble frame grid hidden");
+    await expect(grid(page)).toHaveCount(0);
     await expect(readout).toHaveCount(0);
   });
 
@@ -103,74 +99,13 @@ test.describe("desktop", () => {
     await expect(page.getByTestId("overview")).toBeVisible();
   });
 
-  test("the grip drags the frame and arrow keys nudge it; zooming keeps its sky size", async ({ page }) => {
-    await page.goto(PAGE);
-    await ready(page);
-    await toggle(page).click();
-    const s = await scale(page);
-    const start = await center(page);
-    const grip = page.getByRole("button", { name: "Move the Hubble frame" });
-    const g = (await grip.boundingBox())!;
-    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(g.x + g.width / 2 - 60, g.y + g.height / 2 + 40, { steps: 4 });
-    await page.mouse.up();
-    const dragged = await center(page);
-    expect(Math.abs(dragged.x - (start.x - 60 / s))).toBeLessThan(2 / s);
-    expect(Math.abs(dragged.y - (start.y + 40 / s))).toBeLessThan(2 / s);
-
-    await grip.focus();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Shift+ArrowDown");
-    const nudged = await center(page);
-    expect(Math.abs(nudged.x - (dragged.x + 10 / s))).toBeLessThan(2 / s);
-    expect(Math.abs(nudged.y - (dragged.y + 100 / s))).toBeLessThan(2 / s);
-
-    await pressOnCanvas(page, "+");
-    await pressOnCanvas(page, "+");
-    const s2 = await scale(page);
-    expect(s2).toBeGreaterThan(s * 3);
-    expect(Math.abs((await box(page).boundingBox())!.width - SIDE * s2)).toBeLessThan(1.5);
-    expect(await center(page)).toEqual(nudged);
-    // A view of a few frames reads with two figures; away from the image's edges, unqualified.
-    const readout = page.getByTestId("hubble-readout");
-    await expect(readout).toHaveAttribute("data-value", /^\d+(\.\d)?$/);
-    await expect(readout).not.toHaveAttribute("data-edges");
-    await expect(readout.locator("[data-part=sentence]")).not.toContainText("black edges");
-
-    // Round the cycle (grid, off, square): the square comes back where the user left it.
-    for (let i = 0; i < 3; i++) await toggle(page).click();
-    await expect(toggle(page)).toHaveAccessibleName("Hubble frames: square");
-    // The square mounts again and is placed on the next frame.
-    await expect.poll(() => center(page)).toEqual(nudged);
-  });
-
-  test("in Story the frame holds on the stop and has no grip", async ({ page }) => {
-    const stop = JSON.parse(readFileSync("data/journeys/carina.json", "utf8")).stops[2];
-    await page.goto("/carina/?stop=3");
-    await ready(page);
-    await toggle(page).click();
-    await expect(box(page)).toBeVisible();
-    const target = stop.marker ?? stop.viewport;
-    const s = await scale(page);
-    const c = await center(page);
-    expect(Math.abs(c.x - target.x)).toBeLessThan(2 / s + 1);
-    expect(Math.abs(c.y - target.y)).toBeLessThan(2 / s + 1);
-    await expect(page.getByTestId("hubble-grip")).toHaveCount(0);
-    // Its tag never covers the stop's chip.
-    const tag = (await box(page).locator("[data-part=tag]").boundingBox())!;
-    const chip = (await page.locator("[data-current] [data-frame-avoid]:not([data-frame-ticks])").boundingBox())!;
-    const overlap = tag.x < chip.x + chip.width && tag.x + tag.width > chip.x && tag.y < chip.y + chip.height && tag.y + tag.height > chip.y;
-    expect(overlap).toBe(false);
-  });
-
   test("an image outside the Roman list has no frame", async ({ page }) => {
     await page.goto("/andromeda-phat-phast-2025/");
     await ready(page);
     await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
     await expect(toggle(page)).toHaveCount(0);
     await pressOnCanvas(page, "h");
-    await expect(box(page)).toHaveCount(0);
+    await expect(grid(page)).toHaveCount(0);
   });
 });
 
@@ -198,31 +133,8 @@ for (const width of [768, 1024]) {
       expect(overlaps(c, credit)).toBe(false);
       // In the stack it keeps the credit's gutter.
       if ((await card.getAttribute("data-aside")) === null) expect(Math.abs(c.x - credit.x)).toBeLessThan(1);
-      // The square's tag stays off every visible stop chip.
-      const tag = (await box(page).locator("[data-part=tag]").boundingBox())!;
-      for (const chip of await page.locator("[data-frame-avoid]").all()) {
-        if (!(await chip.isVisible())) continue;
-        expect(overlaps(tag, (await chip.boundingBox())!)).toBe(false);
-      }
     });
   }
-}
-
-// Story frames its stop below the card when the card stacks under the credit.
-for (const stop of [4, 6]) {
-  test(`at 1024 px Story stop ${stop} keeps the square's corner clear of the stacked readout card`, async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 768 });
-    await page.goto(`/carina/?stop=${stop}`);
-    await ready(page);
-    await toggle(page).click();
-    const card = page.getByTestId("hubble-readout");
-    await expect(card).toHaveAttribute("data-value", /\d/);
-    await scale(page);
-    const c = (await card.boundingBox())!;
-    const b = (await box(page).boundingBox())!;
-    const inside = b.x >= c.x && b.x <= c.x + c.width && b.y >= c.y && b.y <= c.y + c.height;
-    expect(inside).toBe(false);
-  });
 }
 
 test.describe("phone", () => {
@@ -232,23 +144,24 @@ test.describe("phone", () => {
     await page.goto(PAGE);
     await ready(page);
     await toggle(page).click();
-    await expect(box(page)).toBeVisible();
+    await expect(grid(page)).toBeVisible();
     await expect(page.getByTestId("hubble-readout")).toBeHidden();
     const grip = page.getByTestId("hubble-readout-grip");
     await expect(grip).toBeVisible();
     await expect(grip).toContainText(/≈ \d+ Hubble frames \(incl\. black edges\)/);
+    await expect(grip.getByTestId("hubble-cell-glyph")).toBeVisible();
     // Inside the sheet's header row, above the sheet's body.
     const row = (await page.getByTestId("sheet-grip").boundingBox())!;
     const r = (await grip.boundingBox())!;
     expect(r.y).toBeGreaterThanOrEqual(row.y);
     expect(r.y + r.height).toBeLessThanOrEqual(row.y + row.height + 0.5);
-    expect(await box(page).evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
-    expect(await box(page).evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await grid(page).evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+    expect(await grid(page).evaluate((el) => el.getAnimations().length)).toBe(0);
   });
 });
 
 // Design gate (r2): at short and mid heights the card keeps 8 px from the credit, the overview
-// card and the view controls, in the square and the grid states.
+// card and the view controls.
 const clearOf = (a: B, b: B, gap = 8) => a.x >= b.x + b.width + gap || b.x >= a.x + a.width + gap || a.y >= b.y + b.height + gap || b.y >= a.y + a.height + gap;
 for (const [width, height] of [[844, 390], [740, 360], [667, 375], [932, 430], [641, 600], [768, 600], [880, 600]] as const) {
   test(`at ${width}x${height} the readout card clears the credit, the overview and the view controls`, async ({ page }) => {
@@ -256,22 +169,20 @@ for (const [width, height] of [[844, 390], [740, 360], [667, 375], [932, 430], [
     for (const id of ["carina-roman-2026", "milky-way-core-roman-2026", "orion-roman-2026"]) {
       await page.goto(`/${id}/`);
       await ready(page);
-      for (const state of ["square", "grid"]) {
-        await toggle(page).click();
-        await expect(toggle(page)).toHaveAccessibleName(`Hubble frames: ${state}`);
-        const card = page.getByTestId("hubble-readout");
-        await expect(card).toHaveAttribute("data-value", /\d/);
-        await page.waitForTimeout(300);
-        const c = (await card.boundingBox())!;
-        for (const other of [page.getByTestId("credit"), page.getByTestId("overview"), page.getByRole("group", { name: "View controls" })]) {
-          if (!(await other.isVisible())) continue;
-          expect(clearOf(c, (await other.boundingBox())!), `${id} ${state}`).toBe(true);
-        }
-        // Short screens keep the validated qualifier with the unit when the sentence goes.
-        if (height <= 640) {
-          await expect(card.locator("[data-part=sentence]")).toBeHidden();
-          await expect(card).toContainText("(incl. black edges)");
-        }
+      await toggle(page).click();
+      await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+      const card = page.getByTestId("hubble-readout");
+      await expect(card).toHaveAttribute("data-value", /\d/);
+      await page.waitForTimeout(300);
+      const c = (await card.boundingBox())!;
+      for (const other of [page.getByTestId("credit"), page.getByTestId("overview"), page.getByRole("group", { name: "View controls" })]) {
+        if (!(await other.isVisible())) continue;
+        expect(clearOf(c, (await other.boundingBox())!), id).toBe(true);
+      }
+      // Short screens keep the validated qualifier with the unit when the sentence goes.
+      if (height <= 640) {
+        await expect(card.locator("[data-part=sentence]")).toBeHidden();
+        await expect(card).toContainText("(incl. black edges)");
       }
     }
   });
@@ -280,7 +191,7 @@ for (const [width, height] of [[844, 390], [740, 360], [667, 375], [932, 430], [
 test.describe("the Hubble frames button and the grid hover", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("sits right after the Mode tabs and names its state; it left the view controls", async ({ page }) => {
+  test("sits right after the Mode tabs, its label unchanged when pressed; it left the view controls", async ({ page }) => {
     await page.goto(PAGE);
     await ready(page);
     const modes = page.getByRole("group", { name: "Mode" });
@@ -293,16 +204,14 @@ test.describe("the Hubble frames button and the grid hover", () => {
     await expect(page.getByRole("group", { name: "View controls" }).getByRole("button", { name: /Hubble/ })).toHaveCount(0);
     await expect(t).toHaveText(/^Hubble frames$/i, { useInnerText: true });
     await t.click();
-    await expect(t).toHaveText(/^Hubble frames\s*· Square$/i, { useInnerText: true });
-    await t.click();
-    await expect(t).toHaveText(/^Hubble frames\s*· Grid$/i, { useInnerText: true });
+    await expect(t).toHaveAttribute("aria-pressed", "true");
+    await expect(t).toHaveText(/^Hubble frames$/i, { useInnerText: true });
     await expect(t).toHaveAttribute("aria-keyshortcuts", "H");
   });
 
   test("a mouse over the image outlines the cell under it and dims the rest; a press or leaving turns it off", async ({ page }) => {
     await page.goto(PAGE);
     await ready(page);
-    await toggle(page).click();
     await toggle(page).click();
     const grid = page.getByTestId("hubble-grid");
     await expect(grid).toBeVisible();
@@ -327,7 +236,6 @@ test.describe("touch", () => {
     await page.goto(PAGE);
     await ready(page);
     await toggle(page).tap();
-    await toggle(page).tap();
     const grid = page.getByTestId("hubble-grid");
     await expect(grid).toBeVisible();
     const v = (await page.getByTestId("viewer").boundingBox())!;
@@ -338,9 +246,9 @@ test.describe("touch", () => {
 });
 
 // Gate r3: turning the frame on in Story stacks the card under the credit and reframes the stop
-// at once; the tiles must move with the rulers and the square, not wait for the next drag.
+// at once; the tiles must move with the rulers and the grid, not wait for the next drag.
 for (const [width, height] of [[1024, 768], [768, 900]] as const) {
-  test(`at ${width}x${height} Story stop 1 draws the image where the square says it is, frame on and off`, async ({ page }) => {
+  test(`at ${width}x${height} Story stop 1 draws the image where the grid says it is, frame on and off`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/carina/?mode=story&stop=1");
@@ -348,8 +256,8 @@ for (const [width, height] of [[1024, 768], [768, 900]] as const) {
     await scale(page);
     // Every tile of the fit loaded first, so no late tile load hides a missed redraw.
     await page.waitForTimeout(1500);
-    // The first drawn row down the canvas's middle column, and where the square's center and
-    // the screen scale put the image's top row, both in CSS px from the canvas's top.
+    // The first drawn row down the canvas's middle column, and where the grid's vertical lines
+    // start (the image's top row, while it is in view), both in CSS px from the canvas's top.
     const measure = () =>
       page.evaluate(() => {
         const c = document.querySelector<HTMLCanvasElement>('[data-testid="viewer"] .openseadragon-canvas canvas')!;
@@ -362,10 +270,9 @@ for (const [width, height] of [[1024, 768], [768, 900]] as const) {
             drawn = y / k;
             break;
           }
-        const box = document.querySelector<HTMLElement>('[data-testid="hubble-frame"]')!;
-        const r = box.getBoundingClientRect();
-        const s = Number(document.querySelector<HTMLElement>('[data-testid="viewer"]')!.dataset.scale);
-        return { drawn, expected: r.top + r.height / 2 - Number(box.dataset.cy) * s - cr.top };
+        const lines = document.querySelector<SVGPathElement>('[data-testid="hubble-grid-lines"]')!;
+        const top = Number(/M[\d.-]+ ([\d.-]+)V/.exec(lines.getAttribute("d") ?? "")?.[1]);
+        return { drawn, expected: lines.ownerSVGElement!.getBoundingClientRect().top + top - cr.top };
       });
     const drawnTop = () =>
       page.evaluate(() => {
@@ -384,7 +291,6 @@ for (const [width, height] of [[1024, 768], [768, 900]] as const) {
     expect(on.drawn).toBeGreaterThan(off + 50); // the stop was reframed below the stacked card
     expect(Math.abs(on.drawn - on.expected), JSON.stringify(on)).toBeLessThan(3);
     // Off again: the card leaves, the stop is framed as before, and the tiles follow.
-    await toggle(page).click();
     await toggle(page).click();
     await expect(page.getByTestId("hubble-readout")).toHaveCount(0);
     await scale(page);

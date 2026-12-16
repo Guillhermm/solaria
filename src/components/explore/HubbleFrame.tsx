@@ -1,18 +1,16 @@
 "use client";
 
-import { type KeyboardEvent, type PointerEvent, type Ref, useCallback, useEffect, useId, useMemo, useRef } from "react";
-import { LuMove } from "react-icons/lu";
-import { type FrameReadout, HUBBLE_ACS_SIDE_ARCSEC, type Rect, cellAt, frameCount, frameReadout, gridOpacity, gridPath, hoverOn, reachesEdge, visibleAreaPx } from "@/viewer/hubble-frame";
+import { type Ref, useCallback, useEffect, useRef } from "react";
+import { type FrameReadout, type Rect, cellAt, frameCount, frameReadout, gridOpacity, gridPath, hoverOn, reachesEdge, visibleAreaPx } from "@/viewer/hubble-frame";
 import type { Projection } from "./FeatureLabels";
 import styles from "./HubbleFrame.module.css";
 
-// The Hubble frame (Roman mockup, section 01): one ACS/WFC field drawn to scale on the image,
-// and a readout of how much sky the view covers in those frames. Explore's paint() calls the
+// The Hubble frame grid (Roman mockup, section 01): the image cut into ACS/WFC fields drawn to
+// scale, and a readout of how much sky the view covers in those frames. Explore's paint() calls the
 // painter every frame; everything is written to the DOM, so a pan never re-renders React.
 
 export interface FrameProjection extends Projection {
   view: Rect; // the view inside the margins, in image pixels
-  anchor?: { x: number; y: number }; // Story: the stop the camera aims at, in image pixels
 }
 
 export type FramePainter = (p: FrameProjection) => void;
@@ -30,12 +28,7 @@ export const readoutSentence = (r: FrameReadout, edges = false) =>
 export const readoutUnit = (r: FrameReadout, short = false) =>
   isFraction(r) ? "of a Hubble frame" : `Hubble${short ? "" : " (ACS)"} ${r.singular ? "frame" : "frames"}`;
 
-// Screen pixels per arrow press on the grip; Shift moves ten times as far.
-export const STEP_PX = 10;
 const LIVE_MS = 700;
-// What the square's tag keeps clear of: the top bar, the stop chips, the credit and the readout card.
-const TAG_AVOID = "main > header > *, [data-frame-avoid], [data-credit], [data-variant=card], [data-testid=overview]";
-const TAG_GAP = 6; // px between the square and its tag
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 
 // Desktop: the card stands at the top right, else in the top-left stack under the credit (its
@@ -92,14 +85,11 @@ const cardAside = (el: HTMLElement, main: HTMLElement, edge: number, r: number) 
   return { aside: place !== 1, top: place === 2 ? stackTop : null };
 };
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
 interface Options {
   width: number; // image pixels
   height: number;
   sidePx: number; // one frame's side in image pixels
-  movable: boolean; // Explore: grip and arrow keys; Story: fixed on the stop
-  grid?: boolean; // the grid state: every cell is one frame; no square, tag or grip
+  shown?: boolean; // the grid is on screen
   hover?: boolean; // grid hover for a desktop pointer (never in a kiosk)
 }
 
@@ -114,26 +104,16 @@ interface Pointer {
 const rectPath = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   `M${a.x.toFixed(1)} ${a.y.toFixed(1)}H${b.x.toFixed(1)}V${b.y.toFixed(1)}H${a.x.toFixed(1)}Z`;
 
-export const useHubbleFrame = ({ width, height, sidePx, movable, grid = false, hover = false }: Options) => {
-  const boxRef = useRef<HTMLDivElement>(null);
+export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = false }: Options) => {
   const gridRef = useRef<SVGPathElement>(null);
   const dimRef = useRef<SVGPathElement>(null);
   const cellRef = useRef<SVGPathElement>(null);
   const pointer = useRef<Pointer | null>(null);
   const hoverFrame = useRef(0);
-  const gripRef = useRef<HTMLButtonElement>(null);
   const readouts = useRef(new Set<HTMLElement>());
-  const center = useRef<{ x: number; y: number } | null>(null);
   const last = useRef<FrameProjection | null>(null);
   const spoken = useRef("");
   const liveTimer = useRef(0);
-  const drag = useRef<{ id: number; x: number; y: number; cx: number; cy: number } | null>(null);
-  const movableRef = useRef(movable);
-  const gridOn = useRef(grid);
-  useEffect(() => {
-    movableRef.current = movable;
-    gridOn.current = grid;
-  }, [movable, grid]);
   useEffect(() => () => window.clearTimeout(liveTimer.current), []);
 
   // Grid hover: the cell under the pointer gets the tagged cell's outline, the rest of the image
@@ -179,7 +159,7 @@ export const useHubbleFrame = ({ width, height, sidePx, movable, grid = false, h
   );
 
   useEffect(() => {
-    if (!grid || !hover) {
+    if (!shown || !hover) {
       pointer.current = null;
       return;
     }
@@ -214,111 +194,28 @@ export const useHubbleFrame = ({ width, height, sidePx, movable, grid = false, h
       hoverFrame.current = 0;
       pointer.current = null;
     };
-  }, [grid, hover, paintHover]);
+  }, [shown, hover, paintHover]);
 
   const paint = useCallback(
     (p: FrameProjection) => {
       last.current = p;
       const { view, scale } = p;
-      // Story holds it on the stop the camera aims at (the view's center when the stop has no
-      // target); Explore opens it there and then leaves it where the user puts it.
-      if (!movableRef.current || !center.current) center.current = p.anchor ? { ...p.anchor } : { x: view.x + view.width / 2, y: view.y + view.height / 2 };
-      const c = center.current;
-      const half = sidePx / 2;
-      const side = sidePx * scale;
-      const tl = p.toScreen(c.x - half, c.y - half);
-      const box = boxRef.current;
-      const grip = gripRef.current;
       const lines = gridRef.current;
-      const main = (box ?? grip ?? lines ?? [...readouts.current][0])?.closest("main") ?? null;
+      const main = (lines ?? [...readouts.current][0])?.closest("main") ?? null;
 
       // Every read first, then every write, so a frame forces one layout at most.
       const r = rem();
       const hoverRect = lines && pointer.current ? lines.ownerSVGElement?.getBoundingClientRect() : undefined;
       const edge = main ? parseFloat(getComputedStyle(main).getPropertyValue("--edge")) * r || 12 : 12;
 
-      // The tag sits above the square at its left; where the top bar or a stop's chip is in the
-      // way it tries below, then flush with the right edge, above and below.
-      let place = "";
-      let push = 0;
-      const tag = box?.querySelector<HTMLElement>("[data-part=tag]");
-      if (tag && main) {
-        const avoid = [...main.querySelectorAll<HTMLElement>(TAG_AVOID)]
-          .filter((el) => getComputedStyle(el).visibility !== "hidden")
-          .map((el) => el.getBoundingClientRect())
-          .filter((b) => b.width > 0);
-        const w = tag.offsetWidth;
-        const h = tag.offsetHeight;
-        // Covered area in px²; where every spot is covered the tag takes the least covered one.
-        const hits = (x: number, y: number) =>
-          avoid.reduce((sum, b) => sum + Math.max(0, Math.min(x + w, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + h, b.bottom) - Math.max(y, b.top)), 0);
-        const above = tl.y - h - TAG_GAP;
-        const under = tl.y + side + TAG_GAP;
-        const end = tl.x + side - w;
-        // Then inside a large square's top corners; a square smaller than the current stop's ticks
-        // puts the tag beyond them as a last resort.
-        const ticks = main.querySelector<HTMLElement>("[data-frame-ticks]")?.getBoundingClientRect();
-        const upBy = ticks ? Math.max(0, above + h + TAG_GAP - ticks.top) : 0;
-        const downBy = ticks ? Math.max(0, ticks.bottom + TAG_GAP - under) : 0;
-        const options: [string, number, number, number][] = [
-          ["", tl.x, above, 0],
-          ["below", tl.x, under, 0],
-          ["end", end, above, 0],
-          ["below end", end, under, 0],
-          ...(side > w + 2 * TAG_GAP + 2 * h ? ([["inside end", end - TAG_GAP, tl.y + TAG_GAP, 0], ["inside", tl.x + TAG_GAP, tl.y + TAG_GAP, 0]] as [string, number, number, number][]) : []),
-          ["", tl.x, above - upBy, upBy],
-          ["below", tl.x, under + downBy, downBy],
-          ["end", end, above - upBy, upBy],
-          ["below end", end, under + downBy, downBy],
-        ];
-        let least = Infinity;
-        for (const [name, x, y, by] of options) {
-          const covered = hits(x, y);
-          if (covered < least) [least, place, push] = [covered, name, by];
-          if (covered === 0) break;
-        }
-      }
-
       const aside = new Map<HTMLElement, { aside: boolean; top: number | null }>();
       if (main) for (const el of readouts.current) if (el.dataset.variant === "card") aside.set(el, cardAside(el, main, edge, r));
-
-      // On the frame's bottom-right corner; a square smaller than the grip gets it beside the
-      // corner instead, so the square stays in sight. Kept inside the view and one gutter clear
-      // of the view controls.
-      let gripAt: { x: number; y: number } | null = null;
-      if (grip) {
-        const size = grip.offsetWidth;
-        const face = grip.firstElementChild instanceof HTMLElement ? grip.firstElementChild.offsetWidth : size;
-        const pad = (size - face) / 2;
-        const corner = p.toScreen(c.x + half, c.y + half);
-        const out = side < 2 * face ? face / 2 + TAG_GAP : 0;
-        const a = p.toScreen(view.x, view.y);
-        const b = p.toScreen(view.x + view.width, view.y + view.height);
-        let x = clamp(corner.x + out - size / 2, a.x, b.x - size);
-        const y = clamp(corner.y + out - size / 2, a.y, b.y - size);
-        const controls = main?.querySelector("[role=group][aria-label='View controls']")?.getBoundingClientRect();
-        if (controls && controls.width > 0 && x + size - pad + edge > controls.left && x < controls.right && y + size > controls.top && y < controls.bottom)
-          x = controls.left - edge - size + pad;
-        gripAt = { x, y };
-      }
 
       // The grid: locked to the image's pixels, clipped to the image, faded by its cell's size.
       if (lines) {
         lines.setAttribute("d", gridPath(view, width, height, sidePx, p.toScreen, window.devicePixelRatio || 1));
-        lines.style.strokeOpacity = gridOpacity(side).toFixed(3);
+        lines.style.strokeOpacity = gridOpacity(sidePx * scale).toFixed(3);
       }
-      if (box) {
-        box.style.translate = `${tl.x.toFixed(1)}px ${tl.y.toFixed(1)}px`;
-        box.style.width = box.style.height = `${side.toFixed(1)}px`;
-        box.style.visibility = "visible";
-        box.dataset.cx = c.x.toFixed(0);
-        box.dataset.cy = c.y.toFixed(0);
-        if (place) box.dataset.tag = place;
-        else delete box.dataset.tag;
-        box.style.setProperty("--tag-push", `${push.toFixed(1)}px`);
-      }
-      const inside =
-        view.x >= c.x - half && view.y >= c.y - half && view.x + view.width <= c.x + half && view.y + view.height <= c.y + half;
       const fr = frameReadout(frameCount(visibleAreaPx(view, width, height), sidePx));
       const edges = reachesEdge(view, width, height);
       const sentence = readoutSentence(fr, edges);
@@ -326,12 +223,10 @@ export const useHubbleFrame = ({ width, height, sidePx, movable, grid = false, h
         const short = el.dataset.variant === "grip";
         const n = el.querySelector<HTMLElement>("[data-part=n]");
         const unit = el.querySelector<HTMLElement>("[data-part=unit]");
-        const note = el.querySelector<HTMLElement>("[data-part=inside]");
-        const shown = el.querySelector<HTMLElement>("[data-part=sentence]");
-        if (shown) shown.textContent = sentence;
+        const text = el.querySelector<HTMLElement>("[data-part=sentence]");
+        if (text) text.textContent = sentence;
         if (n) n.textContent = `≈ ${fr.value}`;
         if (unit) unit.textContent = readoutUnit(fr, short);
-        if (note) note.hidden = !inside || gridOn.current;
         const qualifier = el.querySelector<HTMLElement>("[data-part=edges]");
         if (qualifier) qualifier.hidden = !edges;
         el.toggleAttribute("data-edges", edges);
@@ -354,35 +249,16 @@ export const useHubbleFrame = ({ width, height, sidePx, movable, grid = false, h
           }
         }, LIVE_MS);
       }
-      if (grip && gripAt) {
-        grip.style.translate = `${gripAt.x.toFixed(1)}px ${gripAt.y.toFixed(1)}px`;
-        grip.style.visibility = "visible";
-      }
       if (lines) paintHover(p, hoverRect);
     },
     [width, height, sidePx, paintHover],
   );
 
-  // Moves the frame by screen pixels and repaints at once from the last projection.
-  const nudge = useCallback(
-    (dx: number, dy: number, from = center.current) => {
-      const p = last.current;
-      if (!p || !from) return;
-      center.current = { x: clamp(from.x + dx / p.scale, 0, width), y: clamp(from.y + dy / p.scale, 0, height) };
-      paint(p);
-    },
-    [paint, width, height],
-  );
-
-  // Hidden: the next showing speaks again. The square keeps its place for when the cycle comes
-  // back round (grid spec); another image starts it at the view center.
+  // Hidden: the next showing speaks again.
   const reset = useCallback(() => {
     spoken.current = "";
     window.clearTimeout(liveTimer.current);
   }, []);
-  useEffect(() => {
-    center.current = null;
-  }, [width, height, sidePx]);
 
   const readoutRef = useCallback((el: HTMLElement | null) => {
     // React 19 calls the cleanup this returns when the element leaves.
@@ -393,113 +269,38 @@ export const useHubbleFrame = ({ width, height, sidePx, movable, grid = false, h
     };
   }, []);
 
-  const gripHandlers = useMemo(
-    () => ({
-      onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
-        if (!center.current) return;
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: center.current.x, cy: center.current.y };
-      },
-      onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
-        const d = drag.current;
-        if (!d || d.id !== e.pointerId) return;
-        nudge(e.clientX - d.x, e.clientY - d.y, { x: d.cx, y: d.cy });
-      },
-      onPointerUp: () => {
-        drag.current = null;
-      },
-      onPointerCancel: () => {
-        drag.current = null;
-      },
-      onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
-        const step = e.shiftKey ? STEP_PX * 10 : STEP_PX;
-        const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-        if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
-        e.preventDefault();
-        e.stopPropagation();
-        nudge(d[0], d[1]);
-      },
-    }),
-    [nudge],
-  );
-
-  return { paint, reset, boxRef, gridRef, dimRef, cellRef, gripRef, readoutRef, gripHandlers };
+  return { paint, reset, gridRef, dimRef, cellRef, readoutRef };
 };
 
-export type GripHandlers = ReturnType<typeof useHubbleFrame>["gripHandlers"];
-
-// The square or the grid, under the top bar and the panels; placed every frame, never takes a gesture.
-export const HubbleBox = ({
-  boxRef,
+// The grid, under the top bar and the panels; drawn every frame, never takes a gesture.
+export const HubbleGrid = ({
   gridRef,
   dimRef,
   cellRef,
-  grid = false,
 }: {
-  boxRef: Ref<HTMLDivElement>;
-  gridRef?: Ref<SVGPathElement>;
-  dimRef?: Ref<SVGPathElement>;
-  cellRef?: Ref<SVGPathElement>;
-  grid?: boolean;
+  gridRef: Ref<SVGPathElement>;
+  dimRef: Ref<SVGPathElement>;
+  cellRef: Ref<SVGPathElement>;
 }) => (
   <div className={styles.layer} data-theme="dark" aria-hidden>
-    {grid ? (
-      <svg className={styles.grid} data-testid="hubble-grid">
-        <path ref={dimRef} className={styles.dim} fillRule="evenodd" />
-        <path ref={gridRef} className={styles.lines} data-testid="hubble-grid-lines" />
-        <path ref={cellRef} className={styles.hoverCell} data-testid="hubble-hover-cell" />
-      </svg>
-    ) : (
-    <div ref={boxRef} className={styles.box} data-testid="hubble-frame">
-      <span className={`${styles.corner} ${styles.c1}`} />
-      <span className={`${styles.corner} ${styles.c2}`} />
-      <span className={`${styles.corner} ${styles.c3}`} />
-      <span className={`${styles.corner} ${styles.c4}`} />
-      <span className={styles.tag} data-part="tag">
-        <span className={styles.wide}>Hubble ACS/WFC field · {HUBBLE_ACS_SIDE_ARCSEC}″</span>
-        <span className={styles.narrow}>Hubble ACS field</span>
-      </span>
-    </div>
-    )}
+    <svg className={styles.grid} data-testid="hubble-grid">
+      <path ref={dimRef} className={styles.dim} fillRule="evenodd" />
+      <path ref={gridRef} className={styles.lines} data-testid="hubble-grid-lines" />
+      <path ref={cellRef} className={styles.hoverCell} data-testid="hubble-hover-cell" />
+    </svg>
   </div>
 );
 
-// Explore only: after the panels in the tab order, so it follows the view controls.
-export const HubbleGrip = ({ gripRef, handlers }: { gripRef: Ref<HTMLButtonElement>; handlers: GripHandlers }) => {
-  const hint = useId();
-  return (
-  <button
-    ref={gripRef}
-    type="button"
-    className={styles.grip}
-    data-theme="dark"
-    data-testid="hubble-grip"
-    aria-label="Move the Hubble frame"
-    aria-describedby={hint}
-    {...handlers}
-  >
-    <span className={styles.gripFace} aria-hidden>
-      <LuMove />
-    </span>
-    <span id={hint} className={styles.visuallyHidden}>
-      Drag, or use the arrow keys. Shift moves it farther.
-    </span>
-  </button>
-  );
-};
-
 // "card": desktop, under the top bar on the right. "grip": the phone sheet's header row.
-// grid: the card adds the legend line; the phone row puts a cell glyph before the figure.
+// The card ends with the grid's legend; the phone row puts a cell glyph before the figure.
 export const HubbleReadout = ({
   readoutRef,
   variant,
   className = "",
-  grid = false,
 }: {
   readoutRef: Ref<HTMLElement>;
   variant: "card" | "grip";
   className?: string;
-  grid?: boolean;
 }) =>
   variant === "card" ? (
     <section ref={readoutRef} className={`${styles.card} ${className}`} data-variant="card" data-testid="hubble-readout" aria-label="Hubble frame readout">
@@ -514,19 +315,14 @@ export const HubbleReadout = ({
       </p>
       <p className={styles.sentence} data-part="sentence" aria-hidden />
       <p className={styles.visuallyHidden} data-part="live" aria-live="polite" />
-      {grid && (
-        <p className={styles.legend} data-testid="hubble-legend">
-          <i aria-hidden />= 1 Hubble (ACS) frame
-        </p>
-      )}
-      <p className={styles.inside} data-part="inside" hidden>
-        The view is inside one Hubble frame.
+      <p className={styles.legend} data-testid="hubble-legend">
+        <i aria-hidden />= 1 Hubble (ACS) frame
       </p>
     </section>
   ) : (
     <span ref={readoutRef} className={styles.gripReadout} data-variant="grip" data-testid="hubble-readout-grip">
       <span aria-hidden>
-        {grid && <i className={styles.cell} data-testid="hubble-cell-glyph" />}
+        <i className={styles.cell} data-testid="hubble-cell-glyph" />
         <span className={styles.n} data-part="n" /> <span className={styles.gripUnit} data-part="unit" />
         <span className={`${styles.gripUnit} ${styles.gripEdges}`} data-part="edges" hidden>
           {" "}

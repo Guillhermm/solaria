@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HUBBLE_ACS_SIDE_ARCSEC, frameCount, frameReadout, frameSidePx, GRID_OPACITY, HOVER_MIN_CELL_PX, cellAt, gridOpacity, hoverOn, gridPath, hasHubbleFrame, nextFrameState, reachesEdge, snapPx, visibleAreaPx } from "./hubble-frame";
+import { HUBBLE_ACS_SIDE_ARCSEC, frameCount, frameReadout, frameSidePx, GRID_OPACITY, HOVER_MIN_CELL_PX, cellAt, gridOpacity, hoverOn, gridPath, hasHubbleFrame, reachesEdge, snapPx, visibleAreaPx } from "./hubble-frame";
 
 const NB = " ";
 const side = frameSidePx(0.11);
@@ -67,12 +67,6 @@ describe("hubble frame", () => {
     expect(hasHubbleFrame({ id: "carina", pixelScale: scale("m/px") }, ids)).toBe(false);
     expect(hasHubbleFrame({ id: "carina" }, ids)).toBe(false);
     expect(hasHubbleFrame({ id: "other", pixelScale: scale("arcsec/px") }, ids)).toBe(false);
-  });
-
-  it("cycles off, square, grid, off", () => {
-    expect(nextFrameState("off")).toBe("square");
-    expect(nextFrameState("square")).toBe("grid");
-    expect(nextFrameState("grid")).toBe("off");
   });
 
   it("fades the grid by its cell's size on screen: none to 12 px, full from 24 px", () => {

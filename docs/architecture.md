@@ -1211,12 +1211,11 @@ the ones in the repository today.
   the listed (non-Roman) Journeys.
 - Hubble frame (`src/viewer/hubble-frame.ts`, `src/components/explore/HubbleFrame.tsx`): on a
   Roman image with an angular pixel scale, the frame button (or `H` with the viewer focused)
-  draws one Hubble ACS/WFC field (202 arcsec a side) to scale and a readout of the view's sky
-  area in those frames. Explore lets the user move it (grip, drag or arrow keys); Story holds it
-  on the stop. It compares sky area only. The count is of the image rectangle, so whenever the
+  turns on a grid of Hubble ACS/WFC fields (202 arcsec a side) drawn to scale and a readout of
+  the view's sky area in those frames. It compares sky area only. The count is of the image rectangle, so whenever the
   view reaches the image's outer edge (`reachesEdge`) it includes the mosaics' black no-data
   blocks and the readout says "(incl. black edges)".
-  The toggle and `H` cycle off, square, grid (`nextFrameState`); the grid is one SVG path
+  The toggle (`aria-pressed`) and `H` turn the grid on and off; it is one SVG path
   (`gridPath`, faded by `gridOpacity`) redrawn by the same painter, with the desktop hover
   (`cellAt`, `hoverOn`) on a passive `pointermove`; the toggle sits after the Mode tabs; the
   readout card's place comes from `pickPlace`, design.md 16.1. In Story the

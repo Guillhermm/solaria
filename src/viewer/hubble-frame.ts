@@ -53,10 +53,6 @@ export const frameReadout = (n: number): FrameReadout => {
 export const hasHubbleFrame = (image: Pick<ImageManifest, "id" | "pixelScale">, romanIds: readonly string[]) =>
   romanIds.includes(image.id) && image.pixelScale?.value.unit === "arcsec/px";
 
-// The frame toggle and H cycle off -> square -> grid -> off (Hubble grid spec, 2026-12-16).
-export type FrameState = "off" | "square" | "grid";
-export const nextFrameState = (s: FrameState): FrameState => (s === "off" ? "square" : s === "square" ? "grid" : "off");
-
 // The grid's stroke opacity (0.30: the hero's 0.22 was lost over bright nebulae at the design
 // gate), faded by the cell's size on screen: none at 12 px or less, full from 24 px.
 export const GRID_OPACITY = 0.3;

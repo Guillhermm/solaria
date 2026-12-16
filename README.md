@@ -32,8 +32,8 @@ is where development continues.
   four maps, 1986 to 2024.
 - Roman's first images (`/roman/`): the six first images from the Roman Space Telescope, each
   gridded in squares the sky area of one Hubble frame; all six are live. On a Roman image the
-  Hubble frame button (or `H`) cycles off, one Hubble ACS field drawn to scale, and a grid of
-  them, and counts how many frames the view covers.
+  Hubble frames button (or `H`) turns on and off a grid of Hubble ACS fields drawn to scale,
+  and counts how many frames the view covers.
 - Labels: draw the validated feature labels on the image, each with a description.
 - Search: find images, features and Journey stops by name, or go to a pixel by typing two
   numbers. Press `/` to open it. Sky coordinates are deferred (F-09).

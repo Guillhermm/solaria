@@ -1,6 +1,5 @@
-/* The Hubble frame (Roman mockup, section 01): a dashed white square with solid corners on the
-   image, which keeps the dark values in both themes. Dashed white keeps it apart from the amber
-   stop bracket and the solid view box. Its readout follows the theme like the other glass. */
+/* The Hubble frame grid (Roman mockup, section 01): white hairlines on the image, which keep
+   the dark values in both themes. Its readout follows the theme like the other glass. */
 
 .layer {
   position: absolute;
@@ -11,18 +10,7 @@
   clip-path: inset(calc(var(--inset-top) + var(--ruler)) 0 0 calc(var(--column) + var(--ruler-left)));
 }
 
-.box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  visibility: hidden;
-  outline: 1px dashed var(--marker);
-  box-shadow:
-    0 0 0 1px var(--halo),
-    inset 0 0 0 1px var(--halo);
-}
-
-/* The grid state: the image's Hubble frame grid, one path redrawn every frame in screen pixels.
+/* The image's Hubble frame grid, one path redrawn every frame in screen pixels.
    White hairlines at 0.30 (GRID_OPACITY), faded by the cell's size on screen (gridOpacity). */
 .grid {
   position: absolute;
@@ -61,126 +49,6 @@
 
 .grid[data-hover] .hoverCell {
   visibility: visible;
-}
-
-.corner {
-  position: absolute;
-  /* At most a third of the side: on a small square (Milky Way core at phone fit, ~8 px) full-size
-     corners crossed into a "#" glyph. */
-  width: min(0.75rem, 33%);
-  height: min(0.75rem, 33%);
-  border: 0 solid var(--marker);
-  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.9));
-}
-
-.c1 {
-  left: -1px;
-  top: -1px;
-  border-left-width: 2px;
-  border-top-width: 2px;
-}
-
-.c2 {
-  right: -1px;
-  top: -1px;
-  border-right-width: 2px;
-  border-top-width: 2px;
-}
-
-.c3 {
-  left: -1px;
-  bottom: -1px;
-  border-left-width: 2px;
-  border-bottom-width: 2px;
-}
-
-.c4 {
-  right: -1px;
-  bottom: -1px;
-  border-right-width: 2px;
-  border-bottom-width: 2px;
-}
-
-.tag {
-  position: absolute;
-  left: -1px;
-  bottom: calc(100% + 0.375rem + var(--tag-push, 0px));
-  padding: 0.2rem 0.4rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--text);
-  background: rgb(7 9 13 / 0.82);
-  border-radius: 0.125rem;
-}
-
-.box[data-tag~="below"] .tag {
-  top: calc(100% + 0.375rem + var(--tag-push, 0px));
-  bottom: auto;
-}
-
-.box[data-tag~="end"] .tag {
-  left: auto;
-  right: -1px;
-}
-
-.box[data-tag~="inside"] .tag {
-  top: 0.375rem;
-  bottom: auto;
-  left: 0.375rem;
-}
-
-.box[data-tag~="inside"][data-tag~="end"] .tag {
-  left: auto;
-  right: 0.375rem;
-}
-
-.narrow {
-  display: none;
-}
-
-/* The grip: a 1.75rem face inside a full target, at the square's bottom-right corner. */
-.grip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: var(--target);
-  height: var(--target);
-  padding: 0;
-  visibility: hidden;
-  color: var(--marker);
-  background: transparent;
-  border: none;
-  cursor: grab;
-  touch-action: none;
-}
-
-.grip:active {
-  cursor: grabbing;
-}
-
-.gripFace {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  font-size: 0.875rem;
-  background: rgb(7 9 13 / 0.82);
-  border: 1px solid var(--marker);
-  border-radius: 0.125rem;
-}
-
-.grip:focus-visible {
-  outline: none;
-}
-
-.grip:focus-visible .gripFace {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Desktop readout: in the top-left stack under the credit, or at the top right (data-aside)
@@ -226,15 +94,11 @@
   line-height: 1.1;
 }
 
-.sentence,
-.inside {
+.sentence {
   margin: var(--space-1) 0 0;
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--text-muted);
-}
-
-.sentence {
   text-wrap: pretty;
 }
 
@@ -319,7 +183,7 @@
   white-space: nowrap;
 }
 
-/* Phone: the readout rides in the sheet's header row; the tag drops the instrument detail. */
+/* Phone: the readout rides in the sheet's header row. */
 @media (max-width: 40rem) {
   .card {
     display: none;
@@ -355,24 +219,15 @@
     display: block;
     font-size: 0.6875rem;
   }
-
-  .wide {
-    display: none;
-  }
-
-  .narrow {
-    display: inline;
-  }
 }
 
 /* It appears with a short fade; under reduced motion it is simply there. */
 @media (prefers-reduced-motion: no-preference) {
-  .box,
   .card {
     transition: opacity var(--dur-base) var(--ease-standard);
   }
 
-  /* A state change to the grid fades it in over 160 ms. */
+  /* The grid fades in over 160 ms. */
   .grid {
     transition: opacity 160ms ease-out;
   }
@@ -386,7 +241,6 @@
   }
 
   @starting-style {
-    .box,
     .card,
     .grid {
       opacity: 0;
@@ -403,26 +257,5 @@
   .legend i,
   .cell {
     outline-color: CanvasText;
-  }
-
-  .box {
-    outline-color: CanvasText;
-    box-shadow: none;
-  }
-
-  .corner {
-    border-color: CanvasText;
-    filter: none;
-  }
-
-  .tag,
-  .gripFace {
-    color: CanvasText;
-    background: Canvas;
-    border: 1px solid CanvasText;
-  }
-
-  .grip:focus-visible .gripFace {
-    outline-color: Highlight;
   }
 }

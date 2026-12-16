@@ -581,7 +581,7 @@ r = width / height of the image file:
 | Arrow keys | pan 10 % of the viewport (Shift: 50 %) |
 | `0` or Home | fit image |
 | `F` | fullscreen |
-| `H` | Hubble frame: cycles off, square, grid, off, on images that have one (Roman images with an angular scale; Explore and Story). It does not pause Story. |
+| `H` | Hubble frame grid: on and off, on images that have one (Roman images with an angular scale; Explore and Story). It does not pause Story. |
 | `E`, `S`, `C`, `L` | Explore, Story, Compare, Light (when available) |
 | `?` | shortcut sheet |
 | Esc | close sheet or popover, else exit fullscreen |
@@ -1528,25 +1528,23 @@ Roman Journey, not two.
 - **Ways in.** "Nancy Grace Roman's Collection" in the site header (7.5); on a Roman Journey's last Story stop, the
   link "See all of Roman's first images" under the stop's sources.
 
-### 16.1 Hubble frame states (as built)
+### 16.1 Hubble frame grid (as built)
 
-Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans.
+Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans; its square state was removed by the humans the same day (on/off grid only).
 
-- **One toggle, three states.** A text button right after the Mode tabs, past one hairline
+- **One toggle, on and off.** A text button right after the Mode tabs, past one hairline
   divider, with a mode tab's height, radius and type (grid spec addendum); it shows only on the
-  six Roman images. "[icon] Hubble frames" on desktop and kiosk, "[icon] Frames" under 40rem;
-  pressed, it adds the state word "· Square" or "· Grid" in mono. It and `H` cycle off, square,
-  grid, off. No `aria-pressed`: the name carries the state ("Hubble frames: off|square|grid",
-  title "... (H)"), `aria-keyshortcuts` "H". Square and grid take the amber fill; the icon is the
-  dashed square, or the 3 x 3 grid in the grid state. The live region says "Hubble frame
-  shown", "Hubble frame grid shown" or "Hubble frame hidden". In Explore the square keeps its
-  place round the cycle; a kiosk's attract loop sets the state to off. The view controls and the
-  phone Story bar no longer carry a frame button.
+  six Roman images. "[icon] Hubble frames" on desktop and kiosk, "[icon] Frames" up to 44rem;
+  the icon is the 3 x 3 grid. It and `H` turn the grid on and off (the single square of the
+  first build was removed, 2026-12-16). `aria-pressed`, name "Hubble frames", title "Hubble
+  frames (H)", `aria-keyshortcuts` "H"; pressed, it takes the amber fill. The live region says
+  "Hubble frame grid shown" or "Hubble frame grid hidden". A kiosk's attract loop turns it off.
+  The view controls and the phone Story bar carry no frame button.
 - **Grid.** Interior lines at k x sidePx from the image's corner, clipped to the image, locked
   to its pixels: one SVG path redrawn on every OpenSeadragon frame, only the lines crossing the
   view, snapped to whole device pixels (a pixel's middle at odd DPR, its edge at even DPR). White, 1 CSS px, opacity 0.30 (the hero's 0.22 was lost over bright nebulae at the
   gate), faded by the cell's size on screen c: 0.30 x clamp((c - 12) / 12, 0, 1). In the frame layer, under the markers,
-  chips, credit and panels; it never takes a pointer. No square, tag or grip in the grid state.
+  chips, credit and panels; it never takes a pointer.
   It fades in over 160 ms, at once under reduced motion.
 - **Grid hover.** For a hovering mouse or pen (`(hover: hover)`), no button held, over the image's
   canvas (not a marker, label, chip, panel or control), where cells are 24 px or more on screen:
@@ -1555,9 +1553,8 @@ Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans.
   `pointermove` on the viewer; nothing takes a hit, so pan, zoom and clicks work as before. The
   outline jumps; the dim fades in over 120 ms and out over 200 ms, at once under reduced
   motion. Nothing on touch or in a kiosk; the readout does not react.
-- **Readout.** Count, sentence and the black-edges rule unchanged. The desktop card adds the
-  legend "□ = 1 Hubble (ACS) frame" and drops "The view is inside one Hubble frame."; the
-  phone row puts a cell glyph before the figure.
+- **Readout.** Count, sentence and the black-edges rule unchanged. The desktop card ends with
+  the legend "□ = 1 Hubble (ACS) frame"; the phone row puts a cell glyph before the figure.
 - **Card placement.** The desktop card stands at the top right, else in the top-left stack
   under the credit, else at the right under the credit's foot, whichever first keeps 8 px from
   the credit, the overview card and the view controls; where none does, the one that covers least (`pickPlace`). Under 40rem of height
