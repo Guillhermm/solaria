@@ -22,6 +22,7 @@ scripts/                  pipeline, Node only, never imported by the app
   fetch-source.ts         download an original into .cache/sources/, check sha256
   generate-tiles.ts       pyramid, thumbnail, preview, `tiles` block
   build-tiles.ts          fetches originals and cuts tiles for the sync workflow (R-03)
+  coverage.ts             writes coverage.png, where a Roman mosaic has data, from its tiles
   validate-content.ts     same checks the build runs, for fast feedback and CI
   generate-mock.ts        writes the synthetic mock images, tiles, pair and band set (D-09)
   strip-mock-tiles.ts     postbuild: removes mock and staged tile trees from the production output
@@ -42,10 +43,13 @@ src/viewer/               no React: view math (zoom relative to fit, image pixel
                           sizing by aspect ratio, ruler ticks, the `?mode=&x=&y=&z=` URL
                           (parsed and clamped at the boundary, url.ts), the info panel's
                           fields picked from a manifest and its source record (info.ts),
-                          viewer keys (keys.ts) and the phone sheet's states (sheet.ts)
+                          viewer keys (keys.ts), the phone sheet's states (sheet.ts) and
+                          the Hubble frame's size and readout (hubble-frame.ts)
+src/roman/                no React: the six Roman targets, which are live, the Hubble frame grid
 src/app/                  server components: call getContent(), pass plain objects down
 src/components/           client components: receive a manifest and a tile base as props
-  explore/                the Explore viewer page (OpenSeadragon, rulers, overview, readout)
+  explore/                the Explore viewer page (OpenSeadragon, rulers, overview, readout,
+                          Hubble frame in HubbleFrame.tsx)
 public/tiles/<id>/        generated tile tree, synced to R2 (R-02); ignored by git except mock-*
 ```
 
@@ -142,6 +146,8 @@ export const getContent = (): Content; // root = process.cwd(), mode from NODE_E
   tested in `src/home/lens.ts`: the field is the stop's own zoom (side = fit side / z, so the
   readout zoom equals the Journey's), the level is the coarsest with 680 device pixels
   across, and tiles are placed in percent, so the first stop's lens is in the static HTML.
+  Under the hero, the Roman band (`RomanBand.tsx`) while a Roman Journey is live, then the
+  Journeys index without the Roman Journeys.
 - Route groups: `src/app/(site)/` holds Home with the site header and footer;
   `src/app/(viewer)/[slug]/` is the full-bleed viewer page with neither.
 
@@ -626,7 +632,10 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   `data/images/` (staged images are skipped), `fetchSource` downloads the original named by
   `sourceId` into `.cache/sources` (size and sha256 checked), `tileImage` (the same function
   `generate-tiles` uses) cuts it into `.cache/tiles-build/<id>`, and the cut `tiles` block must
-  equal the one committed in the manifest. Only then is the tree moved to `public/tiles/<id>`.
+  equal the one committed in the manifest. A Roman image (`needsCoverage`) also gets its
+  `coverage.png` (`scripts/coverage.ts`) in the cut. Only then is the tree moved to
+  `public/tiles/<id>`, so `sync-r2`, which uploads every file of the tree, sends the map with
+  the tiles.
   A failed fetch, hash, cut or mismatch is reported per id, leaves nothing for that id, and the
   exit code is 1 so the sync step does not run. The workflow cannot commit, so a mismatch is
   how CI catches a drifted manifest.
@@ -659,12 +668,21 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   upload all of their tiles again as `changed`.
 - Originals over 200 Mpx (the Carina Roman TIFF, 1.3 Gpx): wasm-vips cannot hold them, so
   `tileImage` hands an uncropped one to `scripts/native-tiles.ts`, which runs the libvips CLI
-  (`brew install vips`, or `libvips-tools` on Ubuntu, installed by the workflow): `vips copy` to a
-  `.v` file, then per level `vips resize` (the same call as the wasm path, size checked with
-  `vipsheader`) and `vips dzsave --layout dz --depth one`, whose `<x>_<y>.jpg` tiles move to
-  `<level>/<x>/<y>.jpg`; preview and thumbnail are resized from the same `.v`. Smaller images keep
-  wasm-vips, so `ci.yml` and the site build need no vips. An alpha channel, a `crop` or `rollX` on
-  such an image is not handled natively (alpha and `rollX` throw; a crop is cut by wasm-vips).
+  (`brew install vips`, or `libvips-tools` on Ubuntu, installed by the workflow). Every read of
+  the original is one sequential pass (`[access=sequential]`): per level `vips resize` (the same
+  call as the wasm path, size checked with `vipsheader`) to a `.v` file, then
+  `vips dzsave --layout dz --depth one`, whose `<x>_<y>.jpg` tiles move to
+  `<level>/<x>/<y>.jpg`; the top level is saved straight from the original, and preview and
+  thumbnail are resized from it too. No uncompressed copy of the original is written, so the
+  disk needed is the original, one uncompressed level file (W x H x 3 / 4 bytes at most, 2.4 GB
+  for Orion) and the tiles. The price is one decode of the original per level plus three (about
+  19 for Orion), traded for that disk. Changed 2026-12-16: the first version copied the original
+  to a `.v` file first (W x H x 3 bytes, 9.6 GB for the Orion Roman image), which did not fit on
+  the Mac; on a synthetic 12001 x 9003 JPEG both versions gave identical resized pixels and
+  identical tiles, and sequential reads of strip and tiled TIFF and PNG gave the same pixels as
+  random access with non-integer scales. Smaller images keep wasm-vips, so `ci.yml` and the site
+  build need no vips. An alpha channel, a `crop` or `rollX` on such an image is not handled
+  natively (alpha and `rollX` throw; a crop is cut by wasm-vips).
 - No dependency: R2's S3 API is called with `fetch`, signed with AWS Signature Version 4
   (`node:crypto`, `signRequest`, about 30 lines) against `https://<account>.r2.cloudflarestorage.com/<bucket>`,
   region `auto`. A unit test reproduces two signatures published in the AWS documentation
@@ -748,8 +766,10 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
   0 to 30 days after it (`NEW_WINDOW_DAYS`, inclusive; the first in the list wins a tie). When a
   newer Journey appears the previous one loses the tag at once. `newJourney`, `isNew` and
   `homeOrder` in `src/content/journey.ts` decide it, at build time, not in the browser, so the tag
-  can linger up to one weekly rebuild past day 30. Home lists the New Journey first and the rest in
-  the usual order (`orderJourneys`); the kiosk order is unchanged.
+  can linger up to one weekly rebuild past day 30. Home's index leaves out the Roman Journeys
+  (`listedOnHome` with `ROMAN_JOURNEY_SLUGS`; they show in the Roman band instead), and the New
+  Journey is chosen among the listed ones only. It lists the New Journey first and the rest in
+  the usual order (`orderJourneys`); the kiosk order, search and the sitemap are unchanged.
 
 - A stop may carry `related: { label, url, note }`: a link to a companion app, drawn by
   `StoryPanel` as a card under the stop's sources (an `OutLink`, so it opens in a new tab and is
@@ -970,6 +990,8 @@ the libvips `dzsave` docs and source (`libvips/foreign/dzsave.c`, master) and pa
   levels 0, 1 and 4 (heights 155, 309, 2468 against 154, 308, 2467).
 - Disk on the runner: 1.0 GB PNG + 5.0 GB `.v` + at most 1.25 GB level file + 0.9 GB tiles, about
   8.2 GB, under 14 GB, so CI cuts it whole; the piecewise step 4 only applies on this Mac.
+  (Superseded 2026-12-16 for originals in a sequential format: section 12 reads them without
+  the `.v` copy.)
 - Tests: a pure function that builds the `vips` argument lists per level (unit, no vips); the
   CLI behind an injected runner, as `decode` is in `build-tiles`; one integration test, skipped
   when `vips` is absent, cutting a small odd-sized PNG (e.g. 1001 x 237, levels where round and
@@ -1178,3 +1200,49 @@ the ones in the repository today.
   also runs axe-core on Home and About and measures LCP, CLS and interaction latency on a
   throttled phone profile (`tests/e2e/quality.spec.ts`; results in `docs/design.md` section 9).
   `npm start` and the test server gzip text, as static hosts do.
+- Carina Nebula complex from Roman (`carina-roman-2026`) and its Journey at `/carina/`: the Wide
+  Field Instrument print TIFF (45680 x 28406 px, 1.3 Gpx), released 2026-12-07, credit NASA,
+  STScI, Caltech/IPAC; seven stops, approved with caveats by the science review
+  (`docs/science/carina.md`). The `tiles` block (levels 0 to 6, 256 px) was written by
+  `build-tiles -- carina-roman-2026 --write-manifest`; the original is over 200 Mpx and has no
+  `crop`, so `tileImage` cuts it with the native libvips path (section 12), and "Sync tiles to R2"
+  offers it. Pixel scale 0.110 arcsec/px comes from the AVM WCS in the TIFF's XMP
+  (Spatial.Scale 3.0556e-5 deg/px), read by the mathematician. The Roman images are the largest
+  Journey images, so they lead Home's order (K5, Orion first since the six Roman Journeys went
+  live): the kiosk loop starts on them, while the Home hero and the search
+  example stay on Andromeda (`HERO_SLUG` in `src/content/journey.ts`). Roman Journeys are in Home's
+  Roman band, not in the Journeys index, and never take the New tag: New is the latest among
+  the listed (non-Roman) Journeys.
+- Hubble frame (`src/viewer/hubble-frame.ts`, `src/components/explore/HubbleFrame.tsx`): on a
+  Roman image with an angular pixel scale, the frame button (or `H` with the viewer focused)
+  turns on a grid of Hubble ACS/WFC fields (202 arcsec a side) drawn to scale and a readout of
+  the view's sky area in those frames. It compares sky area only, and counts only sky with
+  data: `public/tiles/<id>/coverage.png` holds, per 256 x 256 full-resolution block, the share
+  of pixels that hold sky (0 to 255; `src/viewer/coverage.ts`), and the view's count is the
+  sum of share x overlap over one frame's area (`dataAreaPx`; 0.1% at p95, 1.6% at worst against
+  the exact mask). `scripts/coverage.ts` writes it with the mathematician's method (2026-12-16):
+  at a quarter of full resolution, no-data is a brightest channel of at most 1, after a binary
+  opening with a 4 px disk, kept only where connected to the image border. `npm run coverage
+  -- <id ...>` rebuilds it from local tiles; `build-tiles` writes it in the cut. The readout
+  fetches the map the first time the grid shows; until it arrives, or if it fails, it counts the
+  full image rectangle and, whenever the view reaches the image's outer edge (`reachesEdge`),
+  says "(incl. black edges)". A view with no sky data reads "0" and "This view covers no sky
+  area with data." `/roman` and the Home band show each image's whole count of sky
+  with data from `dataFrames` in `src/roman/roman.ts` (the build has no tiles).
+  The toggle (`aria-pressed`) and `H` turn the grid on and off; it is one SVG path
+  (`gridPath`, faded by `gridOpacity`) redrawn by the same painter, with the desktop hover
+  (`cellAt`, `hoverOn`) on a passive `pointermove`; the toggle sits in the view controls (the phone Story bar, where those are hidden); the
+  readout card's place comes from `pickPlace`, design.md 16.1. In Story the
+  desktop overview card hides on fit stops (`data-fit-stop`).
+- Info panel filters (`src/viewer/info.ts`): a band mapped to a color reads "F475W shown as
+  blue"; a band whose mapping color is `luminosity` (Roman's F146, a luminosity layer, not a
+  hue) reads "F146: luminosity (brightness layer)". No UI draws a mapping color as a swatch.
+- The other five Roman Journeys (`orion`, `milky-way-core`, `lmc`, `fornax-a`, `abell-3128`; images `<slug>-roman-2026`, `docs/science/<slug>.md`) went live on 2026-12-16 after the science gate, with the same record shape as Carina; the Milky Way file is NASA's 50% version (0.22"/px). Their ids are in the Sync tiles to R2 workflow options.
+- `/roman/` (`src/app/(site)/roman/`, `src/roman/roman.ts`): the six first Roman images, each
+  row live once its approved Journey and image are in the content, else "Planned" (all six
+  are live since 2026-12-16); a hero gridded in Hubble frames, and the yardstick explained. It is in the
+  sitemap.
+- Roman band on Home (`src/components/home/RomanBand.tsx`, `docs/design.md` section 16): a
+  card per target from `romanRows`, rendered while at least one is live, linking `/roman/`.
+  The header nav links `/roman/` ("Nancy Grace Roman's Collection"), the band's New tag comes from `romanIsNew`, and `StoryPanel` shows "See all of Roman's first images" on
+  the last stop of a Journey in `ROMAN_JOURNEY_SLUGS` (its `collection` prop, set by `Explore`).

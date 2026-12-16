@@ -14,6 +14,7 @@
 }
 
 .wordmark {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -38,6 +39,50 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
+}
+
+.nav > :not(.links) {
+  flex: none;
+}
+
+/* The links row. The Roman collection's full name is long: below 40rem the row scrolls sideways
+   under a soft fade at its end, from 40rem to 64rem the name takes two lines, from 64rem one. A
+   focused link scrolls itself into view; the block padding keeps its focus ring in the scroller. */
+.links {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-block: 0.25rem;
+  margin-block: -0.25rem;
+  white-space: nowrap;
+}
+
+.links::-webkit-scrollbar {
+  display: none;
+}
+
+.links > a {
+  flex: none;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .long {
+    max-inline-size: 13rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .links {
+    mask-image: linear-gradient(to left, transparent, #000 1rem);
+    padding-inline-end: 1rem;
+  }
 }
 
 .nav a {
@@ -62,6 +107,24 @@
   }
 }
 
+/* Below 30rem the row tightens once more (each link keeps its 2.75rem height and well over
+   24 px of width, WCAG 2.5.8), so more of the scrolling links row shows on a 375 px phone. */
+@media (max-width: 29.99rem) {
+  .wordmark {
+    gap: var(--space-2);
+    letter-spacing: 0.2em;
+  }
+
+  .nav {
+    gap: 0;
+  }
+
+  .nav a {
+    padding-inline: var(--space-1);
+    letter-spacing: 0.04em;
+  }
+}
+
 .nav a:hover {
   color: var(--accent);
 }
@@ -78,6 +141,13 @@
 }
 
 /* Kiosk (design.md 14.3, K9): 0.5rem between targets. */
+:global(:root[data-kiosk]) .header,
 :global(:root[data-kiosk]) .nav {
   gap: var(--space-2);
+}
+
+/* A short link (Roman, About) keeps the kiosk's 3.5rem target on a tightened phone row. */
+:global(:root[data-kiosk]) .nav a {
+  justify-content: center;
+  min-width: var(--target);
 }

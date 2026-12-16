@@ -1,5 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeOrder, isNew, newJourney, NEW_WINDOW_DAYS } from "./journey";
+import { ROMAN_JOURNEY_SLUGS } from "@/roman/roman";
+import { heroJourney, homeOrder, isNew, listedOnHome, newJourney, NEW_WINDOW_DAYS } from "./journey";
 
 const a = { slug: "a", publishedOn: "2026-12-01" };
 const b = { slug: "b", publishedOn: "2026-12-10" };
@@ -62,5 +64,61 @@ describe("homeOrder", () => {
     const list = [c, b];
     homeOrder(list, "2026-12-15");
     expect(list).toEqual([c, b]);
+  });
+});
+
+describe("listedOnHome", () => {
+  it("leaves out the Journeys shown elsewhere and keeps the order of the rest", () => {
+    expect(listedOnHome([c, a, b], ["b"]).map((j) => j.slug)).toEqual(["c", "a"]);
+    expect(listedOnHome([c, a], [])).toEqual([c, a]);
+  });
+
+  it("picks the New Journey among the listed ones only", () => {
+    // b is the latest; once it is shown elsewhere, the latest listed one inside the window is New.
+    const listed = listedOnHome([a, b, c], ["b"]);
+    expect(newJourney(listed, "2026-12-15")).toBe(a);
+    expect(isNew(b, listed, "2026-12-15")).toBe(false);
+    expect(homeOrder(listed, "2026-12-15")).not.toContain(b);
+  });
+});
+
+describe("heroJourney", () => {
+  it("keeps Andromeda as the hero when a larger image leads Home's order", () => {
+    expect(heroJourney([{ slug: "carina" }, { slug: "andromeda" }, { slug: "sun" }])?.slug).toBe("andromeda");
+  });
+
+  it("falls back to the first Journey without Andromeda, and to nothing without Journeys", () => {
+    expect(heroJourney([{ slug: "carina" }, { slug: "sun" }])?.slug).toBe("carina");
+    expect(heroJourney([])).toBeUndefined();
+  });
+});
+
+describe("published Journeys (real data)", () => {
+  const dir = "data/journeys";
+  const all = readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(`${dir}/${n}`, "utf8")) as { slug: string; publishedOn?: string; stops: unknown[] });
+  const day = (offset: number) => new Date(Date.parse("2026-12-16") + offset * 86400000).toISOString().slice(0, 10);
+
+  it("has Carina with seven stops", () => {
+    expect(all.find((j) => j.slug === "carina")!.stops).toHaveLength(7);
+  });
+
+  it("tags New among the Journeys listed on Home only: Rondônia (2026-12-07), first there through day 30", () => {
+    const listed = listedOnHome(all, ROMAN_JOURNEY_SLUGS);
+    const published = Date.parse("2026-12-07");
+    const at = (offset: number) => new Date(published + offset * 86400000).toISOString().slice(0, 10);
+    for (const d of [at(0), at(30)]) {
+      expect(listed.filter((j) => isNew(j, listed, d)).map((j) => j.slug)).toEqual(["rondonia"]);
+      expect(homeOrder(listed, d)[0].slug).toBe("rondonia");
+    }
+    expect(newJourney(listed, at(31))).toBeUndefined();
+  });
+
+  it("lists none of the six Roman Journeys on Home, so none is ever Home's New Journey", () => {
+    const roman = ["abell-3128", "carina", "fornax-a", "lmc", "milky-way-core", "orion"];
+    expect([...ROMAN_JOURNEY_SLUGS].sort()).toEqual(roman);
+    expect(roman.every((slug) => all.some((j) => j.slug === slug))).toBe(true);
+    const listed = listedOnHome(all, ROMAN_JOURNEY_SLUGS);
+    expect(listed.some((j) => roman.includes(j.slug))).toBe(false);
+    for (const d of [day(0), day(30)]) expect(roman).not.toContain(newJourney(listed, d)?.slug);
   });
 });

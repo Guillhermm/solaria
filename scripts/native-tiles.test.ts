@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { copyArgs, cutPyramidNative, dzsaveArgs, resizeArgs, type RunVips } from "./native-tiles";
+import { cutPyramidNative, dzsaveArgs, resizeArgs, sequential, type RunVips } from "./native-tiles";
 
 const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -12,13 +12,13 @@ const tmp = () => (dirs[dirs.length - 1] = mkdtempSync(join(tmpdir(), "native-")
 const fake = (w: number, h: number, bands = 3) => {
   const sizes = new Map<string, { w: number; h: number }>();
   const calls: string[][] = [];
+  for (const name of ["in.tif", "in.tif[access=sequential]"]) sizes.set(name, { w, h });
   const run: RunVips = async (program, args) => {
     calls.push([program, ...args]);
     if (program === "vipsheader") {
       const s = sizes.get(args[2])!;
       return `${{ width: s.w, height: s.h, bands }[args[1] as "width"]}\n`;
     }
-    if (args[0] === "copy") sizes.set(args[2], { w, h });
     if (args[0] === "resize") sizes.set(args[2], { w: Math.round(sizes.get(args[1])!.w * Number(args[3])), h: Math.round(sizes.get(args[1])!.h * Number(args[5])) });
     if (args[0] === "dzsave") {
       const s = sizes.get(args[1])!;
@@ -33,7 +33,7 @@ const fake = (w: number, h: number, bands = 3) => {
 const sidesOf = (s: { width: number; height: number }) => ({ thumbnail: s, preview: s });
 
 describe("argument lists", () => {
-  it("copies sequentially", () => expect(copyArgs("a.tif", "w.v")).toEqual(["copy", "a.tif[access=sequential]", "w.v"]));
+  it("reads the original in one sequential pass", () => expect(sequential("a.tif")).toBe("a.tif[access=sequential]"));
   it("resizes with a separate vertical scale", () =>
     expect(resizeArgs("s.v", "o.v", { width: 1000, height: 500 }, { width: 500, height: 250 })).toEqual(["resize", "s.v", "o.v", "0.5", "--vscale", "0.5"]));
   it("saves one dz level with the viewer's tile size and no overlap", () =>
@@ -58,6 +58,14 @@ describe("cutPyramidNative", () => {
     const { run, calls } = fake(1001, 237);
     await cutPyramidNative("in.tif", out, { tileSize: 256, maxLevel: 3, work: join(out, ".work"), run, sidesOf });
     expect(calls.filter((c) => c[1] === "resize" && c[3].includes("level-")).length).toBe(3);
+  });
+  it("reads every level from the original sequentially and never copies it", async () => {
+    const out = tmp();
+    const { run, calls } = fake(1001, 237);
+    await cutPyramidNative("in.tif", out, { tileSize: 256, maxLevel: 3, work: join(out, ".work"), run, sidesOf });
+    expect(calls.some((c) => c[1] === "copy")).toBe(false);
+    expect(calls.filter((c) => c[1] === "resize").every((c) => c[2] === "in.tif[access=sequential]")).toBe(true);
+    expect(calls.find((c) => c[1] === "dzsave" && !c[2].includes("level-"))?.[2]).toBe("in.tif[access=sequential]");
   });
   it("refuses an alpha channel", async () => {
     const out = tmp();

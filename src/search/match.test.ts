@@ -54,12 +54,14 @@ describe("search vectors on Home (Q16)", () => {
     expect(search(index, "sun").live).toBe("7 results");
   });
 
-  it("the: 22 matches, 8 shown, with the overflow line", () => {
-    // Stops rank in Home's order (K5), then labels, then images (Q15).
-    expect(homeOrder).toEqual(["andromeda", "pillars", "rondonia", "nili-patera", "moon", "sun", "jupiter"]);
-    expect(names("the")).toEqual(["The bright center", "The companion galaxy M32", "The fishbone", "The ripples moved", "The dunes stayed", "The descent stage", "The shadow flips", "The Great Red Spot"]);
-    expect(lines("the")).toEqual(["Showing 8 of 22. Type more to narrow."]);
-    expect(search(index, "the").live).toBe("22 results");
+  it("the: 36 matches, 8 shown, with the overflow line", () => {
+    // Stops rank in Home's order (K5, largest image first), then labels, then images (Q15).
+    expect(homeOrder).toEqual([
+      "orion", "milky-way-core", "lmc", "carina", "abell-3128", "fornax-a", "andromeda", "pillars", "rondonia", "nili-patera", "moon", "sun", "jupiter",
+    ]);
+    expect(names("the")).toEqual(["The bowl", "The Trapezium", "The heart of the galaxy", "The S-shaped nebula", "The Cosmic Cliffs", "The cluster", "The dusty core", "The bright center"]);
+    expect(lines("the")).toEqual(["Showing 8 of 36. Type more to narrow."]);
+    expect(search(index, "the").live).toBe("36 results");
   });
 
   it("pillars", () =>
@@ -88,6 +90,11 @@ describe("the viewer ranks the current page's image first (Q15)", () => {
     const here: Here = { imageIds: ["sun-sdo-2024-05-10-aia-171"], width: 4096, height: 4096, pointHref: () => "" };
     expect(names("a", here)[0]).toBe("Active region 13664");
     expect(names("a")[0]).toBe("Andromeda core");
+  });
+
+  it("puts an image entry ahead on its own page, from the image its href names", () => {
+    const here: Here = { imageIds: ["pillars-hubble-1995"], width: 1, height: 1, pointHref: () => "" };
+    expect(search(index, "pillars", here).rows.find((r) => r.kind === "image")?.href).toBe("/pillars-hubble-1995/?mode=explore");
   });
 });
 
@@ -150,6 +157,12 @@ describe("points on Home (Q24)", () => {
     const r = search(index, "2048, 2048");
     expect(groups("2048, 2048")).toEqual(["Go to a point"]);
     expect(r.rows.map((x) => [x.kind, x.text, x.context, x.href])).toEqual([
+      ["point", "Go to 2048, 2048", "Orion Nebula, Roman 2026 (WFI)", "/orion-roman-2026/?mode=explore&x=2048&y=2048&z=4"],
+      ["point", "Go to 2048, 2048", "Milky Way core (Galactic Center), Roman 2026 (WFI), NASA’s 50% version", "/milky-way-core-roman-2026/?mode=explore&x=2048&y=2048&z=4"],
+      ["point", "Go to 2048, 2048", "Large Magellanic Cloud, Roman 2026 (WFI)", "/lmc-roman-2026/?mode=explore&x=2048&y=2048&z=4"],
+      ["point", "Go to 2048, 2048", "Carina Nebula complex, Roman 2026 (WFI)", "/carina-roman-2026/?mode=explore&x=2048&y=2048&z=4"],
+      ["point", "Go to 2048, 2048", "Abell 3128, Roman 2026 (WFI)", "/abell-3128-roman-2026/?mode=explore&x=2048&y=2048&z=4"],
+      ["point", "Go to 2048, 2048", "Fornax A, Roman 2026 (WFI)", "/fornax-a-roman-2026/?mode=explore&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Andromeda Galaxy (M31), Hubble PHAT+PHAST panorama", "/andromeda-phat-phast-2025/?mode=explore&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Pillars of Creation, Hubble 2014 (WFC3)", "/pillars-hubble-2014/?mode=explore&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Central Rondônia from Landsat and Sentinel-2, 1986 to 2024", "/rondonia-weld-1986/?mode=timeline&x=2048&y=2048&z=4"],

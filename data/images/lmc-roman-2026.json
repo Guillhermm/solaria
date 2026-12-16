@@ -1,0 +1,143 @@
+{
+  "id": "lmc-roman-2026",
+  "sourceId": "lmc-roman-2026",
+  "title": "Large Magellanic Cloud, Roman 2026 (WFI)",
+  "target": {
+    "value": {
+      "name": "Large Magellanic Cloud",
+      "type": "galaxy"
+    },
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Roman",
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "Wide Field Instrument (WFI)"
+    ],
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F062"
+      },
+      {
+        "id": "F087"
+      },
+      {
+        "id": "F106"
+      },
+      {
+        "id": "F146"
+      },
+      {
+        "id": "F158"
+      },
+      {
+        "id": "F184"
+      },
+      {
+        "id": "F213"
+      }
+    ],
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F062",
+          "color": "blue"
+        },
+        {
+          "bandId": "F087",
+          "color": "cyan"
+        },
+        {
+          "bandId": "F106",
+          "color": "cyan"
+        },
+        {
+          "bandId": "F146",
+          "color": "green"
+        },
+        {
+          "bandId": "F158",
+          "color": "green"
+        },
+        {
+          "bandId": "F184",
+          "color": "orange"
+        },
+        {
+          "bandId": "F213",
+          "color": "red"
+        }
+      ]
+    },
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "releasedAt": {
+    "value": "2026-12-07",
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2026-11-09",
+      "end": "2026-11-10"
+    },
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Image processing: Alyssa Pagan, Joseph DePasquale, Robert Hurt, Dario Fadda, Maxime Rizzo, Rachel Akeson, Andrea Bellini",
+    "source": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+    "status": "verified"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 0.11,
+      "unit": "arcsec/px"
+    },
+    "source": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M912A0QA0JKBN3A99GAVHWZQ.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+    "status": "verified"
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 52205,
+    "height": 31171,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 512,
+      "height": 306
+    },
+    "preview": {
+      "width": 2048,
+      "height": 1223
+    }
+  }
+}

@@ -41,10 +41,11 @@ describe("robotsFor", () => {
 });
 
 describe("sitemapEntries", () => {
-  it("lists Home, About, each image and each Journey, absolute and with a trailing slash", () => {
+  it("lists Home, About, Roman, each image and each Journey, absolute and with a trailing slash", () => {
     expect(sitemapEntries(content())).toEqual([
       { url: "https://solaria.zenus.systems/" },
       { url: "https://solaria.zenus.systems/about/" },
+      { url: "https://solaria.zenus.systems/roman/" },
       { url: "https://solaria.zenus.systems/demo/", lastModified: "2026-11-17" },
       { url: "https://solaria.zenus.systems/demo-journey/", lastModified: "2026-11-17" },
     ]);

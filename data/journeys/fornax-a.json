@@ -1,0 +1,186 @@
+{
+  "slug": "fornax-a",
+  "imageId": "fornax-a-roman-2026",
+  "title": "Fornax A, through Roman's eyes",
+  "summary": "Seven stops over Roman's view of the merger galaxy Fornax A, from its shells and dusty core to a gravitational lens in the same field.",
+  "publishedOn": "2026-12-16",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "Fornax A",
+      "body": "One 9-hour Roman visit on 10 November 2026 caught the galaxy Fornax A and its neighbor NGC 1317, about 60 to 65 million light-years away. \n\nBlue is F062 (visible light), green F158 and red F213 (infrared); a wide infrared filter, F146, sets the brightness. The black blocks are where there is no data. The colors are assigned, not what your eye would see.",
+      "viewport": {
+        "x": 15118,
+        "y": 9988,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Fornax A (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/fornax-a/"
+        },
+        {
+          "label": "NASA release, In a single new image, Roman captures a galaxy in flux",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/in-single-new-image-nasas-roman-captures-galaxy-in-flux/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        },
+        {
+          "label": "SIMBAD, NGC 1316 (Fornax A)",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+1316"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    },
+    {
+      "id": "shells",
+      "title": "Shells and streams",
+      "body": "The haze of stars and the shells around Fornax A tell of a complicated history of mergers. Faint streams of stars were stripped from their original galaxies and tossed to the fringes.",
+      "viewport": {
+        "x": 14155,
+        "y": 9128,
+        "z": 2.22
+      },
+      "sources": [
+        {
+          "label": "NASA release, In a single new image, Roman captures a galaxy in flux",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/in-single-new-image-nasas-roman-captures-galaxy-in-flux/"
+        },
+        {
+          "label": "SIMBAD, NGC 1316 (Fornax A)",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+1316"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    },
+    {
+      "id": "core",
+      "title": "The dusty core",
+      "body": "In the bright core, dense dust shows up as dark knots and filaments against the starlight, a clue to a major merger in the galaxy's past.",
+      "viewport": {
+        "x": 14155,
+        "y": 9128,
+        "z": 15.4
+      },
+      "sources": [
+        {
+          "label": "NASA release, In a single new image, Roman captures a galaxy in flux",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/in-single-new-image-nasas-roman-captures-galaxy-in-flux/"
+        },
+        {
+          "label": "SIMBAD, NGC 1316 (Fornax A)",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+1316"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    },
+    {
+      "id": "ngc-1317",
+      "title": "NGC 1317",
+      "body": "Unlike Fornax A, its neighbor NGC 1317 keeps well-defined spiral arms, with a bright ring of young stars around its core.",
+      "viewport": {
+        "x": 11138,
+        "y": 7493,
+        "z": 18.48
+      },
+      "sources": [
+        {
+          "label": "NASA release, In a single new image, Roman captures a galaxy in flux",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/in-single-new-image-nasas-roman-captures-galaxy-in-flux/"
+        },
+        {
+          "label": "SIMBAD, NGC 1317",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+1317"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    },
+    {
+      "id": "dwarf",
+      "title": "A loop of debris",
+      "body": "On the right is a very faint loop. NASA's team reads it as the remains of a dwarf galaxy ripped apart by the merger, with the dwarf's core as the faint blue patch along the loop's lower right.",
+      "viewport": {
+        "x": 24800,
+        "y": 10600,
+        "z": 3.0
+      },
+      "sources": [
+        {
+          "label": "NASA release, In a single new image, Roman captures a galaxy in flux",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/in-single-new-image-nasas-roman-captures-galaxy-in-flux/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    },
+    {
+      "id": "lens",
+      "title": "A lens in the field",
+      "body": "In this field, the gravity of an orange galaxy bends the light of a galaxy far behind it into blue arcs.",
+      "viewport": {
+        "x": 6063,
+        "y": 17991,
+        "z": 30
+      },
+      "sources": [
+        {
+          "label": "NASA release, In a single new image, Roman captures a galaxy in flux",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/in-single-new-image-nasas-roman-captures-galaxy-in-flux/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "One Roman image holds the whole galaxy, from its dusty core to the streams around it. Remember: the colors stand for filters, mostly infrared, not for what your eye would see.",
+      "viewport": {
+        "x": 15118,
+        "y": 9988,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Fornax A (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/fornax-a/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/fornax-a.md, Validation."
+  },
+  "mock": false
+}

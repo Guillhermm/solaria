@@ -1,0 +1,194 @@
+{
+  "slug": "lmc",
+  "imageId": "lmc-roman-2026",
+  "title": "The Large Magellanic Cloud, through Roman's eyes",
+  "summary": "Seven stops over Roman's look at the bar of the Large Magellanic Cloud, from glowing nebulae and a dense cluster to galaxies far behind it.",
+  "publishedOn": "2026-12-16",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "The Large Magellanic Cloud",
+      "body": "Roman imaged the bar of the Large Magellanic Cloud, a neighboring dwarf galaxy about 163,000 light-years away, on 9-10 November 2026, mainly to calibrate the telescope. The picture holds 10 to 15 million stars. \n\nIt combines seven filters: blue is F062 (visible light), cyan F087 and F106, green F146 and F158, orange F184 and red F213 (infrared). The glowing hydrogen your eye would see as red falls in F062 and shows blue to violet here. The colors are assigned, not what your eye would see.",
+      "viewport": {
+        "x": 26102,
+        "y": 15586,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Large Magellanic Cloud (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/"
+        },
+        {
+          "label": "NASA release, Roman captures oddball stars blinking in Large Magellanic Cloud",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    },
+    {
+      "id": "n127a",
+      "title": "N127A",
+      "body": "Just left of center is the emission nebula LHA 120-N 127A, hardly noticeable at first glance.",
+      "viewport": {
+        "x": 20636,
+        "y": 15669,
+        "z": 31.9
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman captures oddball stars blinking in Large Magellanic Cloud",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/"
+        },
+        {
+          "label": "SIMBAD, LHA 120-N 127A",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=LHA+120-N+127A"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    },
+    {
+      "id": "n120c",
+      "title": "A question mark",
+      "body": "In the lower left, the emission nebula LHA 120-N 120C curls like a question mark.",
+      "viewport": {
+        "x": 22260,
+        "y": 22990,
+        "z": 7.2
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman captures oddball stars blinking in Large Magellanic Cloud",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/"
+        },
+        {
+          "label": "SIMBAD, LHA 120-N 120C",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=LHA+120-N+120C"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    },
+    {
+      "id": "ngc-1916",
+      "title": "NGC 1916",
+      "body": "The dense star cluster NGC 1916 sits just left of an S-shaped nebula.",
+      "viewport": {
+        "x": 30381,
+        "y": 22898,
+        "z": 19.14
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman captures oddball stars blinking in Large Magellanic Cloud",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/"
+        },
+        {
+          "label": "SIMBAD, NGC 1916",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+1916"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    },
+    {
+      "id": "n119",
+      "title": "The S-shaped nebula",
+      "body": "LHA 120-N 119 is a star-forming region that contains several bubble-like nebulae.",
+      "viewport": {
+        "x": 36333,
+        "y": 22079,
+        "z": 6.38
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman captures oddball stars blinking in Large Magellanic Cloud",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/"
+        },
+        {
+          "label": "SIMBAD, LHA 120-N 119",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=LHA+120-N+119"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    },
+    {
+      "id": "background-galaxies",
+      "title": "Galaxies far behind",
+      "body": "Two galaxies, ESO 56-104 and LEDA 3696977, shine through the bar from far beyond the Large Magellanic Cloud.",
+      "viewport": {
+        "x": 15754,
+        "y": 20204,
+        "z": 15.95
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman captures oddball stars blinking in Large Magellanic Cloud",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/"
+        },
+        {
+          "label": "SIMBAD, ESO 56-104",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=ESO+56-104"
+        },
+        {
+          "label": "SIMBAD, LEDA 3696977",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=LEDA+3696977"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "Roman imaged this bar again and again, catching stars that dim and brighten. A single picture can't show that, but the repeated images can. Remember: the colors stand for filters, mostly infrared, not for what your eye would see.",
+      "viewport": {
+        "x": 26102,
+        "y": 15586,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Large Magellanic Cloud (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/lmc.md, Validation."
+  },
+  "mock": false
+}

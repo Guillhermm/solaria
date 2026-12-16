@@ -1,0 +1,129 @@
+{
+  "id": "milky-way-core-roman-2026",
+  "sourceId": "milky-way-core-roman-2026",
+  "title": "Milky Way core (Galactic Center), Roman 2026 (WFI), NASA’s 50% version",
+  "target": {
+    "value": {
+      "name": "Milky Way core (Galactic Center)",
+      "type": "galactic center region"
+    },
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Roman",
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "Wide Field Instrument (WFI)"
+    ],
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F062"
+      },
+      {
+        "id": "F106"
+      },
+      {
+        "id": "F158"
+      },
+      {
+        "id": "F184"
+      },
+      {
+        "id": "F213"
+      }
+    ],
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F062",
+          "color": "blue"
+        },
+        {
+          "bandId": "F106",
+          "color": "blue"
+        },
+        {
+          "bandId": "F158",
+          "color": "green"
+        },
+        {
+          "bandId": "F184",
+          "color": "red"
+        },
+        {
+          "bandId": "F213",
+          "color": "red"
+        }
+      ]
+    },
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "releasedAt": {
+    "value": "2026-12-07",
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2026-10-07",
+      "end": "2026-10-20"
+    },
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Image processing: Alyssa Pagan, Joseph DePasquale, Robert Hurt, Dario Fadda, Maxime Rizzo",
+    "source": "https://science.nasa.gov/asset/roman/galactic-center/",
+    "status": "verified"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 0.22,
+      "unit": "arcsec/px"
+    },
+    "source": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M91239P2E7R443PXVB8R7Y3H.jpg/jcr:content/renditions/50-Res.jpeg",
+    "status": "verified"
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 48751,
+    "height": 53910,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 463,
+      "height": 512
+    },
+    "preview": {
+      "width": 1852,
+      "height": 2048
+    }
+  }
+}

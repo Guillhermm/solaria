@@ -58,6 +58,18 @@ describe("info panel field selection", () => {
     ]);
   });
 
+  it("names a luminosity layer as a layer, never as a color", () => {
+    const image = fixtureImage();
+    image.bands.value.push({ id: "F146" });
+    image.colorMapping = {
+      ...image.colorMapping,
+      value: { kind: "per-band", entries: [{ bandId: "F475W", color: "blue" }, { bandId: "F146", color: "luminosity" }] },
+    };
+    const values = infoFor(image, fixtureSource()).fields.find((f) => f.label === "Filters")?.values;
+    expect(values).toEqual(["F475W shown as blue", "F146: luminosity (brightness layer)"]);
+    expect(values?.join(" ")).not.toContain("shown as luminosity");
+  });
+
   it("describes grayscale and color-table mappings", () => {
     const gray = fixtureImage();
     gray.colorMapping = { ...gray.colorMapping, value: { kind: "grayscale" } };

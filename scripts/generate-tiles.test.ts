@@ -5,7 +5,7 @@ import Vips from "wasm-vips";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { jpegSize } from "../src/content/__fixtures__/jpeg";
 import { levelSize, tileCount } from "../src/content/pyramid";
-import { cropTo, cutPyramid, openForCutting, rollTo, stitchPoster, tilesBlock, updateManifestTiles, writeThumbnails } from "./generate-tiles";
+import { cropTo, cutPyramid, cutsNatively, openForCutting, rollTo, stitchPoster, tilesBlock, updateManifestTiles, writeThumbnails } from "./generate-tiles";
 
 const W = 1000;
 const H = 300;
@@ -170,6 +170,20 @@ describe("rollTo", () => {
     expect(rollTo(source, 0)).toBe(source);
     expect(rollTo(source, undefined)).toBe(source);
     expect(rollTo(source, 10)).toBe(source);
+  });
+});
+
+describe("cutsNatively", () => {
+  it("sends the uncropped Carina original (45680 x 28406) to the libvips CLI", () => {
+    const source = JSON.parse(readFileSync("data/sources/carina-roman-2026.json", "utf8"));
+    const image = JSON.parse(readFileSync("data/images/carina-roman-2026.json", "utf8"));
+    expect(cutsNatively(source.file, image.crop)).toBe(true);
+  });
+
+  it("keeps wasm-vips for 200 Mpx or less, a crop, or a poster-only run", () => {
+    expect(cutsNatively({ width: 20_000, height: 10_000 }, undefined)).toBe(false);
+    expect(cutsNatively({ width: 45_680, height: 28_406 }, { x: 0, y: 0, width: 100, height: 100 })).toBe(false);
+    expect(cutsNatively({ width: 45_680, height: 28_406 }, undefined, true)).toBe(false);
   });
 });
 

@@ -1,0 +1,190 @@
+{
+  "slug": "orion",
+  "imageId": "orion-roman-2026",
+  "title": "The Orion Nebula, through Roman's eyes",
+  "summary": "Seven stops over Roman's first look at the Orion Nebula, from the bowl at its heart to a protostar hidden in the dust.",
+  "publishedOn": "2026-12-16",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "The Orion Nebula",
+      "body": "NASA's Roman Space Telescope took this picture with its Wide Field Instrument on 8 October 2026, stitching eight fields together. The nebula is about 1,300 light-years away, as radio parallax measures it; NASA's pages give 1,400 and 1,500. \n\nBlue comes from F062, the one visible-light filter; green from F106 and red from F213, both infrared; a wide infrared filter, F146, sets the brightness. The glowing hydrogen your eye would see as red falls in F062 and shows blue here. Red marks the longest infrared light. The colors are assigned, not what your eye would see.",
+      "viewport": {
+        "x": 27660,
+        "y": 28922,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Orion Nebula (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/orion-nebula/"
+        },
+        {
+          "label": "NASA release, Roman image of Orion Nebula showcases widespread star birth",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        },
+        {
+          "label": "Kounkel et al. 2017, The Gould's Belt Distances Survey (GOBELINS) II (ApJ 834, 142)",
+          "url": "https://doi.org/10.3847/1538-4357/834/2/142"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    },
+    {
+      "id": "bowl",
+      "title": "The bowl",
+      "body": "The bright heart of the nebula sits in a bowl carved by the radiation and winds of the stars in its core. Much of the blue glow is gas lit up by those stars.",
+      "viewport": {
+        "x": 29312,
+        "y": 31872,
+        "z": 2.25
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman image of Orion Nebula showcases widespread star birth",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    },
+    {
+      "id": "trapezium",
+      "title": "The Trapezium",
+      "body": "At the center are the young stars of the Trapezium cluster, the core whose radiation and winds hollowed out the bowl.",
+      "viewport": {
+        "x": 29119,
+        "y": 28748,
+        "z": 25.35
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman image of Orion Nebula showcases widespread star birth",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/"
+        },
+        {
+          "label": "SIMBAD, Orion Trapezium",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NAME+Ori+Trapezium"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    },
+    {
+      "id": "omc-2-3",
+      "title": "Stars still in the dust",
+      "body": "North of the core, a dusty ridge hides stars that are still forming. Jets from these young stars light up molecular hydrogen where they slam into the gas, and that light falls in Roman's reddest filter, so the jets look red here.",
+      "viewport": {
+        "x": 34109,
+        "y": 18942,
+        "z": 6.76
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman image of Orion Nebula showcases widespread star birth",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    },
+    {
+      "id": "hops-99",
+      "title": "Protostar HOPS 99",
+      "body": "Hidden in the dust, the protostar HOPS 99 shoots Herbig-Haro jets into its surroundings. Many of the small red disks around it are galaxies far behind the nebula.",
+      "viewport": {
+        "x": 42228,
+        "y": 18748,
+        "z": 25.35
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman image of Orion Nebula showcases widespread star birth",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/"
+        },
+        {
+          "label": "SIMBAD, HOPS 99",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=HOPS+99"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    },
+    {
+      "id": "ngc-1977",
+      "title": "A smaller bowl",
+      "body": "Farther north is a smaller bowl, around the cluster NGC 1977, lit by ionizing radiation from the bright stars within it.",
+      "viewport": {
+        "x": 38605,
+        "y": 11278,
+        "z": 5.07
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman image of Orion Nebula showcases widespread star birth",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/"
+        },
+        {
+          "label": "SIMBAD, NGC 1977",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+1977"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "Roman takes in the whole nebula and its surroundings in one picture, in less than half a day of observing. Remember: blue here includes the hydrogen glow, red the longest infrared light.",
+      "viewport": {
+        "x": 27660,
+        "y": 28922,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Orion Nebula (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/orion-nebula/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/orion.md, Validation."
+  },
+  "mock": false
+}

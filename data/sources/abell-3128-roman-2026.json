@@ -1,0 +1,27 @@
+{
+  "id": "abell-3128-roman-2026",
+  "title": "Abell 3128, Roman Wide Field Instrument, STScI-01M8YEM6DKGDVYNZAXYC0F3DBX (print TIFF)",
+  "pageUrl": "https://science.nasa.gov/asset/roman/abell-3128/",
+  "fileUrl": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M8YEM6DKGDVYNZAXYC0F3DBX.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+  "releaseId": "STScI-01M8YEM6DKGDVYNZAXYC0F3DBX",
+  "releasedAt": "2026-12-07",
+  "credit": "NASA, Caltech/IPAC, STScI; image processing: Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Joseph DePasquale (STScI), Dario Fadda (STScI), Vihang Mehta (Caltech/IPAC), Maxime Rizzo (NASA-GSFC)",
+  "terms": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "retrievedAt": "2026-12-16",
+  "file": {
+    "format": "tif",
+    "bytes": 1953021750,
+    "sha256": "629ad23cf4c7e27fe9516ad2cedddd00f288b3cb48a14d41bd68c3230353123b",
+    "width": 31000,
+    "height": 21000
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+  },
+  "mock": false
+}

@@ -1,0 +1,27 @@
+{
+  "id": "lmc-roman-2026",
+  "title": "Large Magellanic Cloud, Roman Wide Field Instrument, STScI-01M912A0QA0JKBN3A99GAVHWZQ (print TIFF)",
+  "pageUrl": "https://science.nasa.gov/asset/roman/large-magellanic-cloud/",
+  "fileUrl": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M912A0QA0JKBN3A99GAVHWZQ.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+  "releaseId": "STScI-01M912A0QA0JKBN3A99GAVHWZQ",
+  "releasedAt": "2026-12-07",
+  "credit": "NASA, STScI, Caltech/IPAC; image processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC), Rachel Akeson (Caltech/IPAC), Andrea Bellini (STScI)",
+  "terms": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "retrievedAt": "2026-12-16",
+  "file": {
+    "format": "tif",
+    "bytes": 2835509388,
+    "sha256": "dfeaa33b488b76ff396e97552fb6254b040b425e200082b336b3d587f6913532",
+    "width": 52205,
+    "height": 31171
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/lmc.md, Validation."
+  },
+  "mock": false
+}

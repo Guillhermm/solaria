@@ -86,11 +86,14 @@ as an attract loop, any touch takes control, 90 s idle returns to the loop with 
 ## 4. Information architecture
 
 ```
-/                      Home: hero with loupe and panorama strip, Journeys index
+/                      Home: hero with loupe and panorama strip, Roman band (section 16), Journeys index
 /[slug]                Image viewer; the slug is the image id (mode via ?mode=story|explore|compare|light;
                        explore, story and compare are built). A Journey slug (/andromeda) opens Story on
                        its image, ?mode=story&stop=N (N from 1), and Explore on the same page
                        viewport via ?x=&y=&z=  (image pixels; z is zoom relative to fit)
+/roman                 Roman's first images, the first collection (eyebrow "Collections"): the six targets,
+                       live ones linked to their Journey (section 16); header link "Nancy Grace Roman's
+                       Collection"
 /about                 What Solaria is, credits, data sources, accessibility statement
 ```
 
@@ -497,7 +500,7 @@ them). Credits are text.
 | View box | 1px white rectangle with a 1px halo: the part of the image on screen, or in the loupe. |
 | Reticle | Amber bracket, 5.5rem, at the view center, with four white ticks outside it, a center dot and a "STOP 02" tag. Story only. |
 | Draft tag | 1px dashed border at 0.45, Label type. Every text not yet validated carries it. |
-| New tag | On a Home Journey card, inside its title after the text: a filled chip, `--accent` with `--on-accent` text (11.3:1 dark, 5.8:1 light), 1.25rem tall, Label type at weight 500, no border; Highlight with HighlightText in forced colors. Amber otherwise marks actions only; a new Journey is the one exception, chosen in review. Screen readers hear "Title, New". Shown on one Journey only: the one with the latest `publishedOn`, while the build date is within 30 days of it. Home lists that Journey first. |
+| New tag | On a Home Journey card, inside its title after the text: a filled chip, `--accent` with `--on-accent` text (11.3:1 dark, 5.8:1 light), 1.25rem tall, Label type at weight 500, no border; Highlight with HighlightText in forced colors. Amber otherwise marks actions only; a new Journey is the one exception, chosen in review. Screen readers hear "Title, New". Shown on one Journey only: among the Journeys Home lists (Roman Journeys are not listed, section 16), the one with the latest `publishedOn`, while the build date is within 30 days of it. Home lists that Journey first. |
 | Placeholder | Field hatched with 1px lines at 135 degrees, labeled "Placeholder". Mockups only. |
 
 ### 6.3 Readouts show computed values only
@@ -512,6 +515,14 @@ A readout states only what the app computes from the image file and the viewport
   corner of the image file, integers.
 - **View** (viewer) or **Field** (loupe): image pixels across and down.
 - **Size**: the pixel size of the file, only as verified in `docs/science/sources.md`.
+- **Hubble frames** (Roman images with an angular scale, frame on): the sky with data in the
+  view (a mosaic's black areas with no data left out) divided by one ACS/WFC field (202 arcsec a
+  side), three significant figures ("7.24", "17.8", "357", "2 940"; two hid a 1.2% gap between
+  Fornax A and Abell 3128 as 150 against 160), "about 1/k of a Hubble frame" below one; a view with no sky data reads
+  "0" and "This view covers no sky area with data." Only if the image's coverage
+  map fails to load does it count the full rectangle; then, whenever the view reaches the
+  image's outer edge, the card's sentence, its live region and the phone sheet's readout add
+  "(incl. black edges)".
 
 Not shown until the science review validates the transform and the claim: sky
 coordinates, physical scale bars, distances, and any date other than the verified
@@ -572,6 +583,7 @@ r = width / height of the image file:
 | Arrow keys | pan 10 % of the viewport (Shift: 50 %) |
 | `0` or Home | fit image |
 | `F` | fullscreen |
+| `H` | Hubble frame grid: on and off, on images that have one (Roman images with an angular scale; Explore and Story). It does not pause Story. |
 | `E`, `S`, `C`, `L` | Explore, Story, Compare, Light (when available) |
 | `?` | shortcut sheet |
 | Esc | close sheet or popover, else exit fullscreen |
@@ -660,6 +672,12 @@ of Sprint 14.
 
 - The header of Home and About is sticky (`--header-h`, 3.5rem, on `--ground`), so the way
   back stays on screen.
+- The nav holds Search, Journeys, "Nancy Grace Roman's Collection" (`/roman/`), About and the
+  theme switch. Search and the theme switch stay put; the three links share one row that, below
+  40rem, scrolls sideways inside the header under a 1rem fade at its end (a focused link
+  scrolls into view), so the page never widens. From 40rem to 64rem the collection's name takes
+  two lines; from 64rem one. Below 30rem the links keep their 2.75rem height but lose padding,
+  the gaps and some tracking, so more of the row shows. Kiosk keeps its 3.5rem targets.
 - Journeys (`/#journeys`) and the footer's About anchors (`#credits`, `#accessibility`) land
   their heading `--anchor-gap` (1.5rem) below the header: `scroll-margin-top` is built from
   `--anchor-offset`, less the section's top padding where the target is a section.
@@ -1066,7 +1084,7 @@ S1 to S4 (14.1) hold for every element added here. Three more apply to every rul
   entries today. Stops at the fit view (the two "Your turn" stops and the whole-galaxy and
   whole-disk stops) stay out (15.5, D1). A mock or
   unapproved entry never appears (unit test with a fixture).
-- Q2. The serialized index is 16 KB or less in each page's HTML. Raised from 8 KB on
+- Q2. The serialized index is 24 KB or less in each page's HTML. Raised from 8 KB on
   2026-11-18, when the Pillars Journey took it to 8 593 bytes (10 656 with the Moon Journey); no reason for 8 KB was
   recorded, and the target it serves is section 9's LCP. Measured on the production build:
   the index is 1.3 KB of Home's 15.3 KB of gzipped HTML (82 KB raw), about 6 ms at the
@@ -1074,7 +1092,14 @@ S1 to S4 (14.1) hold for every element added here. Three more apply to every rul
   runs at 390 by 844 with that throttling (1.38 to 1.72 s), under the 2.5 s target. At
   16 KB the index would cost about 13 ms. Trimming the entries (the `images` lists and
   repeated contexts) would save about 60 gzipped bytes now and change the entry format,
-  so the budget moved instead; past 16 KB, trim or load the index on demand.
+  so the budget moved instead; past 16 KB, trim or load the index on demand. Trimmed on
+  2026-12-16, when the Carina Journey took it to 16 440 bytes: an image entry no longer carries
+  its `images` list (its href names the image), which brings it to 15 219. Raised to 24 KB on
+  2026-12-16, when the six Roman Journeys went live (24 more stops, 5 more images) and took
+  it to 21 390 bytes (2 891 gzipped): no trim short of a new entry format gets 25% back (the
+  stops are 12.4 KB of it, each a title, context and href), and the gzipped cost is about
+  15 ms at section 9's 1.6 Mbps. Past 24 KB, load the index on demand when search opens
+  (today it is inlined by the header in every page).
 - Q3. Each entry links as follows; the parameter order is the one `serializeViewerParams`
   writes.
   - Image: `/<id>/?mode=explore`.
@@ -1211,7 +1236,9 @@ S1 to S4 (14.1) hold for every element added here. Three more apply to every rul
 | Empty index | Q1 finds nothing | "Nothing to search yet." |
 
 `{example}` is the center of the current image, floor(W / 2), floor(H / 2), or of the
-Home hero image on Home: "21104, 4935" for Andromeda. Numbers in these strings are
+Home hero image on Home: "21104, 4935" for Andromeda. The hero stays on Andromeda even
+when a larger image leads Home's order (K5, Orion since the six Roman Journeys went live on 2026-12-16): its poster text is
+written for that image (`HERO_SLUG`). Numbers in these strings are
 written as the user types them, without digit grouping. The hint line is "Search image
 titles, feature labels and Journey stop titles. To go to a point, type its image pixels,
 like {example}." A point state line replaces the point rows only; name rows above it
@@ -1471,3 +1498,91 @@ element's `showModal()`, https://developer.mozilla.org/en-US/docs/Web/HTML/Eleme
 https://www.nngroup.com/articles/search-no-results-serp/ (the no-match state keeps a way
 forward); web.dev on CLS, https://web.dev/articles/cls (S7, W6). The `/` shortcut follows
 the convention of GitHub and MDN's site search. Not re-fetched for this section.
+
+## 16. Roman collection (as built)
+
+Scratchpad mockup 03, approved by the humans, with one change: the band shows from one live
+Roman Journey, not two.
+
+- **Home band.** Under the hero, before the Journeys index: a band on the page's own ground (no
+  fill, both themes) between two `--hairline-soft` hairlines, on the shared gutter. Left (from 80rem, 20rem wide; below it the intro sits above
+  the grid): eyebrow "Collections" with the New tag (the Journeys index's chip) for
+  `NEW_WINDOW_DAYS` from the latest live Roman Journey's `publishedOn` (`romanIsNew`), the
+  heading "Roman's first images", a lede built from the /roman lede ("Six of the first images
+  from NASA's Nancy Grace Roman Space Telescope, taken with its Wide Field Instrument, one
+  Journey for each. ..."), the accent link "See all
+  of Roman's first images" to `/roman/`, and the legend "□ = 1 Hubble (ACS) frame". Right: one
+  card per Roman target in `/roman` order, three columns from 48rem; on a phone one row that
+  scrolls sideways and snaps, 78% wide, so the next card peeks in.
+- **Cards.** A 16:10 frame on `--viewer-canvas` holds the thumbnail at its true aspect with
+  one Hubble frame drawn to scale in its corner (`frameGrid` in `src/roman/roman.ts`). A live
+  card's title is the link to its Journey and covers the card (focus ring round the card);
+  "Begin →" and "≈ N Hubble frames" (sky with data) follow. A planned card has a hatched
+  frame, its title and a "Planned" mark: no image, number or action.
+- **Hover grid.** A nod to the viewer's frame grid (16.1): hovering a live card with a mouse or
+  pen (`(hover: hover)`), or focusing its link from the keyboard, tiles its image with the
+  Hubble square, white 1 CSS px lines at 0.2 along the square's outline (a tile is the square plus 1px), clipped to the image.
+  Pure CSS (the square's `::before`, 201 squares wide, centered on it). It opens as a soft
+  circle from the square over 700 ms with a 160 ms fade in, and fades out over 200 ms; under
+  reduced motion it only fades. Nothing in a kiosk, on touch, or on a planned card; no layout
+  change. Where the square is under 7 CSS px wide (Milky Way Core, Orion Nebula) it draws every
+  fifth line, through the square's top and left edges, so the grid never turns into a mesh.
+- **Rule.** The band renders while at least one Roman Journey is live (`romanRows`: approved
+  Journey on its approved image). Roman Journeys are not in Home's Journeys index, and the New
+  tag is chosen among the Journeys the index lists (`listedOnHome` in
+  `src/content/journey.ts`). Kiosk, search and the sitemap still include them.
+- **/roman.** Eyebrow "Collections", the same lede naming the Nancy Grace Roman Space
+  Telescope, the list headed "The six journeys" with columns No., Frame, Name, Sky area, Size.
+- **/roman hero.** Carina as a full-bleed wide band across the image's vertical middle, 6.5
+  Hubble-frame rows tall (`HERO_ROWS`; about 3.8 : 1, 376 px at 1440, 268 px at 1024), at least
+  12rem tall: below about 46rem wide the band keeps 12rem and crops the sides instead, anchored
+  35 % from the left so the tagged cell (column 6, row 9) stays in view (about 13 columns at
+  390). Image, grid and the "1 Hubble (ACS) frame" tag sit on one canvas of the whole image at
+  its true aspect, which the band crops, so the grid stays registered to the image. The readout
+  says what is cropped: eyebrow "Carina Nebula Complex · middle band shown", then "≈ N Hubble
+  (ACS) frames of sky area in the whole image" (sky with data, the black areas with no data left out); the
+  alt text begins "The middle band of".
+- **Kiosk.** The band's foot keeps the "Touch to explore" chip's height clear (K7), so the
+  last row of cards is never under it when the band is scrolled to its end.
+- **Ways in.** "Nancy Grace Roman's Collection" in the site header (7.5); on a Roman Journey's last Story stop, the
+  link "See all of Roman's first images" under the stop's sources.
+
+### 16.1 Hubble frame grid (as built)
+
+Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans; its square state was removed by the humans the same day (on/off grid only).
+
+- **One toggle, on and off.** An icon button in the view controls, after Feature labels and
+  before Reset (the grid is a feature of the view, not a mode); it shows only on the six Roman
+  images. Story on a phone hides the view controls, so there the same button sits in the top
+  bar before More. The icon is the 3 x 3 grid. It and `H` turn the grid on and off (the single
+  square of the first build was removed, 2026-12-16). `aria-pressed`, name "Hubble frames",
+  title "Hubble frames (H)", `aria-keyshortcuts` "H"; pressed, it takes the amber fill of the
+  Feature labels toggle. The live region says "Hubble frame grid shown" or "Hubble frame grid
+  hidden". A kiosk's attract loop turns it off. The Mode tabs carry no frame button.
+- **Grid.** Interior lines at k x sidePx from the image's corner, clipped to the image, locked
+  to its pixels: one SVG path redrawn on every OpenSeadragon frame, only the lines crossing the
+  view, snapped to whole device pixels (a pixel's middle at odd DPR, its edge at even DPR). White, 1 CSS px, opacity 0.30 (the hero's 0.22 was lost over bright nebulae at the
+  gate), faded by the cell's size on screen c: 0.30 x clamp((c - 12) / 12, 0, 1). In the frame layer, under the markers,
+  chips, credit and panels; it never takes a pointer.
+  It fades in over 160 ms, at once under reduced motion.
+- **Grid hover.** For a hovering mouse or pen (`(hover: hover)`), no button held, over the image's
+  canvas (not a marker, label, chip, panel or control), where cells are 24 px or more on screen:
+  the cell under the pointer takes the hero's tagged cell (2 px white at 0.9) and the rest of the
+  image dims under rgb(0 0 0 / 0.18), one even-odd path clipped to the image. Passive
+  `pointermove` on the viewer; nothing takes a hit, so pan, zoom and clicks work as before. The
+  outline jumps; the dim fades in over 120 ms and out over 200 ms, at once under reduced
+  motion. Nothing on touch or in a kiosk; the readout does not react.
+- **Readout.** Count and sentence as in 6.3 "Hubble frames": sky with data only, from the
+  image's `coverage.png`, fetched when the grid first shows. The desktop card ends with
+  the legend "□ = 1 Hubble (ACS) frame"; the phone row puts a cell glyph before the figure.
+- **Card placement.** The desktop card stands at the top right, else in the top-left stack
+  under the credit, else at the right under the credit's foot, whichever first keeps 8 px from
+  the credit, the overview card and the view controls; where none does, the one that covers least (`pickPlace`). Under 40rem of height
+  (phone landscape, 600 px windows) the card drops its eyebrow and sentence; in the fallback
+  count the unit carries "(incl. black edges)" when it applies, so the validated wording stays on
+  screen.
+- **Overview card on fit stops.** In Story (not paused), on a stop whose viewport fits the whole
+  image (z 1 or less), the desktop overview card is hidden: it repeats the view, and on tall
+  images at 1024 x 768 it covered the image's core (Milky Way core stop 1, Carina). Zoomed
+  stops keep it; on a phone it stays in the sheet.
+

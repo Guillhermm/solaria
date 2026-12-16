@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import OutLink from "@/components/OutLink";
 import { getContent } from "@/content/load";
@@ -64,6 +65,11 @@ const About = () => {
           share the exact spot you are looking at.
         </p>
         <p>The first journey is the Andromeda Galaxy, from a Hubble panorama.</p>
+        <p>
+          Journeys can also form a collection. The first is the{" "}
+          <Link href="/roman/">Nancy Grace Roman&rsquo;s Collection</Link>: six of the first images from NASA&rsquo;s Nancy
+          Grace Roman Space Telescope, taken with its Wide Field Instrument, one journey for each.
+        </p>
       </section>
 
       <section aria-labelledby="team">

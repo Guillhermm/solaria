@@ -6,6 +6,9 @@ import Vips from "wasm-vips";
 import { contentFile, stagedImageIds } from "../src/content/load";
 import { validateSource } from "../src/content/validate";
 import type { ImageManifest, Source, TilePyramid } from "../src/content/types";
+import { ROMAN_IMAGE_IDS } from "../src/roman/roman";
+import { hasHubbleFrame } from "../src/viewer/hubble-frame";
+import { writeCoverage } from "./coverage";
 import { fetchSource } from "./fetch-source";
 import { MAX_LEVEL, PREVIEW_SIDE, THUMBNAIL_SIDE, TILE_SIZE, longSide, tileImage, tilesBlock, updateManifestTiles } from "./generate-tiles";
 
@@ -113,8 +116,13 @@ export interface BuildDeps {
   fetchSource: (src: Source) => Promise<{ path: string; cached: boolean }>;
   decode: (jp2: string) => Promise<string>;
   tile: (input: string, outDir: string, crop: ImageManifest["crop"], rollX?: number) => Promise<TilePyramid>;
+  // Writes coverage.png into the cut (images with the Hubble frame grid), so it syncs with the tiles.
+  coverage?: (tilesDir: string, manifest: ImageManifest) => Promise<unknown>;
   log: (line: string) => void;
 }
+
+// The Hubble frame readout counts only sky with data: its images get a coverage map.
+export const needsCoverage = (manifest: ImageManifest) => hasHubbleFrame(manifest, ROMAN_IMAGE_IDS);
 
 // Cuts into a work directory and moves it to public/tiles/<id> only after the original passed its
 // sha256 check and the cut matches the committed `tiles` block, so a failure leaves no tree behind.
@@ -130,6 +138,7 @@ export const buildImage = async (id: string, deps: BuildDeps) => {
     if (!isDeepStrictEqual(tiles, manifest.tiles)) {
       throw new Error(`${id}: the cut differs from the tiles block in data/images/${id}.json (cut ${JSON.stringify(tiles)})`);
     }
+    if (deps.coverage && needsCoverage(manifest)) await deps.coverage(work, manifest);
     const target = join(deps.root, "public", "tiles", id);
     rmSync(target, { recursive: true, force: true });
     mkdirSync(join(deps.root, "public", "tiles"), { recursive: true });
@@ -198,6 +207,7 @@ const main = async () => {
     fetchSource: (src) => fetchSource(src, { cacheDir: join(root, ".cache", "sources") }),
     decode: decodeJp2,
     tile: async (input, outDir, crop, rollX) => (await tileImage(vips, { input, outDir, crop, rollX })).tiles,
+    coverage: (dir, manifest) => writeCoverage(dir, manifest.tiles),
     log: (l) => console.log(l),
   });
 };

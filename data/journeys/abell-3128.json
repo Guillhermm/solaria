@@ -1,0 +1,178 @@
+{
+  "slug": "abell-3128",
+  "imageId": "abell-3128-roman-2026",
+  "title": "Abell 3128, through Roman's eyes",
+  "summary": "Seven stops over Roman's image of the galaxy cluster Abell 3128, from its members to a gravitational lens far behind it.",
+  "publishedOn": "2026-12-16",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "Abell 3128",
+      "body": "This Roman image, taken on 26-27 October 2026, centers on Abell 3128, a cluster of a few hundred galaxies about 800 million light-years away. Its jagged outline follows the shape of Roman's field of view. \n\nBlue is F062 (visible light), green F106, red F158 and F213 (infrared), and a wide infrared filter, F146, sets the brightness. Roman also recorded spectra here, but they are not in this picture. The colors are assigned, not what your eye would see.",
+      "viewport": {
+        "x": 15500,
+        "y": 10500,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Abell 3128 (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/abell-3128/"
+        },
+        {
+          "label": "NASA release, Roman reveals cosmic confetti sprinkled in a distant galaxy cluster",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    },
+    {
+      "id": "cluster",
+      "title": "The cluster",
+      "body": "The largest, brightest galaxies here belong to the cluster. Many of the smaller ones are far more distant galaxies and clusters seen behind it.",
+      "viewport": {
+        "x": 16084,
+        "y": 6727,
+        "z": 4.01
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals cosmic confetti sprinkled in a distant galaxy cluster",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
+        },
+        {
+          "label": "SIMBAD, Abell 3128 (ACO 3128)",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=ACO+3128"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    },
+    {
+      "id": "members",
+      "title": "Two cluster members",
+      "body": "These two hazy galaxies are members of Abell 3128. Faint spirals and uneven arcs in their outskirts hint at past encounters. To the left, two galaxies are merging.",
+      "viewport": {
+        "x": 14950,
+        "y": 13462,
+        "z": 15.61
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals cosmic confetti sprinkled in a distant galaxy cluster",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    },
+    {
+      "id": "ringed-bar",
+      "title": "A ringed bar and a spiral",
+      "body": "Two spirals seen nearly face-on: one with a bright bar ringed by wispy arms, the other with open, clumpy arms that appear to be forming stars.",
+      "viewport": {
+        "x": 18776,
+        "y": 16288,
+        "z": 21.61
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals cosmic confetti sprinkled in a distant galaxy cluster",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    },
+    {
+      "id": "dot-dash",
+      "title": "Dot and dash",
+      "body": "The \"dot\" is a ring of stars around a brighter inner ring; the \"dash\" is a spiral seen edge-on, its dust lane a darker streak that infrared light partly sees through.",
+      "viewport": {
+        "x": 12369,
+        "y": 4200,
+        "z": 20.81
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals cosmic confetti sprinkled in a distant galaxy cluster",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    },
+    {
+      "id": "lens",
+      "title": "A lens behind the cluster",
+      "body": "This amber elliptical lies far behind Abell 3128. The blue arc beside it is light from an even more distant galaxy, bent by the gravity of the elliptical and the distant cluster around it.",
+      "viewport": {
+        "x": 11172,
+        "y": 11204,
+        "z": 28.09
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals cosmic confetti sprinkled in a distant galaxy cluster",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/"
+        },
+        {
+          "label": "Werner et al. 2007, Complex X-ray morphology of Abell 3128: a distant cluster behind a disturbed cluster (A&A 474, 707)",
+          "url": "https://arxiv.org/abs/0708.3253"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "Galaxies of every shape fill this image. Many of the small red and orange dots are distant galaxies whose light has been stretched toward longer wavelengths on its way to us; others are red because they are dusty.",
+      "viewport": {
+        "x": 15500,
+        "y": 10500,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Abell 3128 (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/abell-3128/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted by science review, second gate 2026-12-16 (reviewer, mathematician, physicist). docs/science/abell-3128.md, Validation."
+  },
+  "mock": false
+}

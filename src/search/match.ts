@@ -61,7 +61,8 @@ const results = (n: number) => (n === 0 ? "No results" : n === 1 ? "1 result" : 
 
 const toRow = (e: SearchEntry, query: readonly string[]): Row => ({ kind: e.kind, text: e.text, context: e.context, href: e.href, marks: marked(e.text, query) });
 
-const onHere = (e: SearchEntry, here?: Here) => (here && e.images.some((id) => here.imageIds.includes(id)) ? 0 : 1);
+const imagesOf = (e: SearchEntry) => e.images ?? [e.href.split("/")[1]];
+const onHere = (e: SearchEntry, here?: Here) => (here && imagesOf(e).some((id) => here.imageIds.includes(id)) ? 0 : 1);
 
 export const search = (index: SearchIndex, raw: string, here?: Here): Outcome => {
   if (index.entries.length === 0) return { blocks: [{ type: "line", text: "Nothing to search yet." }], rows: [], live: "" };

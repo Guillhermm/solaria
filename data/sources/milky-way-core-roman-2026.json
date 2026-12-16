@@ -1,0 +1,27 @@
+{
+  "id": "milky-way-core-roman-2026",
+  "title": "Milky Way core (Galactic Center), Roman Wide Field Instrument, STScI-01M91239P2E7R443PXVB8R7Y3H (JPEG)",
+  "pageUrl": "https://science.nasa.gov/asset/roman/galactic-center/",
+  "fileUrl": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M91239P2E7R443PXVB8R7Y3H.jpg/jcr:content/renditions/50-Res.jpeg",
+  "releaseId": "STScI-01M91239P2E7R443PXVB8R7Y3H",
+  "releasedAt": "2026-12-07",
+  "credit": "NASA, STScI, Caltech/IPAC; image processing: Alyssa Pagan and Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)",
+  "terms": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "retrievedAt": "2026-12-16",
+  "file": {
+    "format": "jpg",
+    "bytes": 937127512,
+    "sha256": "52b6a2120ae8c05353317e7110b29babb5dcd76cec2a803904b134e9556118cb",
+    "width": 48751,
+    "height": 53910
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+  },
+  "mock": false
+}

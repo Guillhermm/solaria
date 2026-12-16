@@ -26,6 +26,12 @@ describe("viewer keys (design.md 7.1)", () => {
     expect(press("F", { shiftKey: true })).toEqual({ kind: "fullscreen" });
   });
 
+  it("toggles the Hubble frame with H", () => {
+    expect(press("h")).toEqual({ kind: "hubbleFrame" });
+    expect(press("H", { shiftKey: true })).toEqual({ kind: "hubbleFrame" });
+    expect(press("h", { metaKey: true })).toBeNull();
+  });
+
   it("leaves browser shortcuts and other keys alone", () => {
     expect(press("+", { ctrlKey: true })).toBeNull();
     expect(press("-", { metaKey: true })).toBeNull();

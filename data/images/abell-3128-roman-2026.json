@@ -1,0 +1,129 @@
+{
+  "id": "abell-3128-roman-2026",
+  "sourceId": "abell-3128-roman-2026",
+  "title": "Abell 3128, Roman 2026 (WFI)",
+  "target": {
+    "value": {
+      "name": "Abell 3128",
+      "type": "galaxy cluster"
+    },
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Roman",
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "Wide Field Instrument (WFI)"
+    ],
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F062"
+      },
+      {
+        "id": "F106"
+      },
+      {
+        "id": "F146"
+      },
+      {
+        "id": "F158"
+      },
+      {
+        "id": "F213"
+      }
+    ],
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F062",
+          "color": "blue"
+        },
+        {
+          "bandId": "F106",
+          "color": "green"
+        },
+        {
+          "bandId": "F146",
+          "color": "luminosity"
+        },
+        {
+          "bandId": "F158",
+          "color": "red"
+        },
+        {
+          "bandId": "F213",
+          "color": "red"
+        }
+      ]
+    },
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "releasedAt": {
+    "value": "2026-12-07",
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2026-10-26",
+      "end": "2026-10-27"
+    },
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Image processing: Robert Hurt, Alyssa Pagan, Joseph DePasquale, Dario Fadda, Vihang Mehta, Maxime Rizzo",
+    "source": "https://science.nasa.gov/asset/roman/abell-3128/",
+    "status": "verified"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 0.1088,
+      "unit": "arcsec/px"
+    },
+    "source": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M8YEM6DKGDVYNZAXYC0F3DBX.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+    "status": "verified"
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/abell-3128.md, Validation."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 31000,
+    "height": 21000,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 512,
+      "height": 347
+    },
+    "preview": {
+      "width": 2048,
+      "height": 1387
+    }
+  }
+}
