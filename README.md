@@ -17,8 +17,8 @@ is where development continues.
 - Journeys: guided tours with a short validated text per stop and a camera that flies
   there. Published: Andromeda, the Sun, Mars (Nili Patera), the Pillars of Creation (Hubble
   with Webb), the Moon (the Apollo 11 landing site), Jupiter (the Great Red Spot over a
-  decade of Hubble OPAL maps), and Rondônia (forest and fire in the Brazilian Amazon, linked
-  to its fire history in Prime Radiant).
+  decade of Hubble OPAL maps), Rondônia (forest and fire in the Brazilian Amazon, linked
+  to its fire history in Prime Radiant), and the Carina Nebula complex from Roman.
 - Explore: pan and zoom a full-window image with rulers in image pixels, an overview, and a
   share button. The URL holds the view, so a shared link reopens it.
 - Compare: the same place at two moments, as a wipe or side by side, with a note on what
@@ -29,6 +29,10 @@ is where development continues.
 - Timeline: step or play through the same place at successive dates, on a rail spaced by
   time with the gaps named. Published: Jupiter in ten OPAL maps, 2015 to 2025, and central Rondônia in
   four maps, 1986 to 2024.
+- Roman's first images (`/roman/`): the six first images from the Roman Space Telescope, each
+  gridded in squares the sky area of one Hubble frame; Carina is live, the other five are
+  planned. On a Roman image the Hubble frame button (or `H`) draws one Hubble ACS field to
+  scale and counts how many the view covers.
 - Labels: draw the validated feature labels on the image, each with a description.
 - Search: find images, features and Journey stops by name, or go to a pixel by typing two
   numbers. Press `/` to open it. Sky coordinates are deferred (F-09).

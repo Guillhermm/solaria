@@ -572,6 +572,7 @@ r = width / height of the image file:
 | Arrow keys | pan 10 % of the viewport (Shift: 50 %) |
 | `0` or Home | fit image |
 | `F` | fullscreen |
+| `H` | Hubble frame on or off, on images that have one (Roman images with an angular scale; Explore and Story). It does not pause Story. |
 | `E`, `S`, `C`, `L` | Explore, Story, Compare, Light (when available) |
 | `?` | shortcut sheet |
 | Esc | close sheet or popover, else exit fullscreen |
@@ -1074,7 +1075,9 @@ S1 to S4 (14.1) hold for every element added here. Three more apply to every rul
   runs at 390 by 844 with that throttling (1.38 to 1.72 s), under the 2.5 s target. At
   16 KB the index would cost about 13 ms. Trimming the entries (the `images` lists and
   repeated contexts) would save about 60 gzipped bytes now and change the entry format,
-  so the budget moved instead; past 16 KB, trim or load the index on demand.
+  so the budget moved instead; past 16 KB, trim or load the index on demand. Trimmed on
+  2026-12-16, when the Carina Journey took it to 16 440 bytes: an image entry no longer carries
+  its `images` list (its href names the image), which brings it to 15 219.
 - Q3. Each entry links as follows; the parameter order is the one `serializeViewerParams`
   writes.
   - Image: `/<id>/?mode=explore`.
@@ -1211,7 +1214,9 @@ S1 to S4 (14.1) hold for every element added here. Three more apply to every rul
 | Empty index | Q1 finds nothing | "Nothing to search yet." |
 
 `{example}` is the center of the current image, floor(W / 2), floor(H / 2), or of the
-Home hero image on Home: "21104, 4935" for Andromeda. Numbers in these strings are
+Home hero image on Home: "21104, 4935" for Andromeda. The hero stays on Andromeda even
+when a larger image leads Home's order (K5, Carina since 2026-12-16): its poster text is
+written for that image (`HERO_SLUG`). Numbers in these strings are
 written as the user types them, without digit grouping. The hint line is "Search image
 titles, feature labels and Journey stop titles. To go to a point, type its image pixels,
 like {example}." A point state line replaces the point rows only; name rows above it

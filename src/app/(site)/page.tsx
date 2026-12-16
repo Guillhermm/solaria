@@ -3,7 +3,7 @@ import HomeHero from "@/components/home/HomeHero";
 import InstrumentKey from "@/components/home/InstrumentKey";
 import JourneyIndex, { type JourneyEntry } from "@/components/home/JourneyIndex";
 import WeeklyDetail from "@/components/home/WeeklyDetail";
-import { homeOrder, isNew } from "@/content/journey";
+import { HERO_SLUG, homeOrder, isNew } from "@/content/journey";
 import { getContent } from "@/content/load";
 import { resolveTileBase } from "@/content/tiles";
 import { orderJourneys } from "@/kiosk/kiosk";
@@ -35,8 +35,8 @@ const shortTitle = (title: string) => title.split(",")[0].trim();
 const Home = () => {
   const tileBaseUrl = resolveTileBase(process.env.TILE_BASE_URL);
   const list = entries();
-  // The hero stays on the first Journey of the usual order; only the index leads with the New one.
-  const first = list[0];
+  // The hero stays on Andromeda (HERO_SLUG), else the first Journey; the index leads with the New one.
+  const first = list.find((e) => e.journey.slug === HERO_SLUG) ?? list[0];
   const today = buildDate(process.env, new Date());
   const indexed = homeOrder(list.map((e) => e.journey), today).map((j) => list.find((e) => e.journey === j)!);
   const aimable = first ? aimableStops(first.journey.stops) : [];

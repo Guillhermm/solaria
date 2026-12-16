@@ -27,3 +27,10 @@ export const homeOrder = <J extends Dated>(ordered: readonly J[], buildDate: str
   const fresh = newJourney(ordered, buildDate);
   return fresh ? [fresh, ...ordered.filter((j) => j !== fresh)] : [...ordered];
 };
+
+// The Home hero stays on Andromeda: its poster text and layout are written for that image. A
+// larger image leading Home's order (K5) does not move it; without Andromeda, the first one does.
+export const HERO_SLUG = "andromeda";
+
+export const heroJourney = <J extends { slug: string }>(ordered: readonly J[]): J | undefined =>
+  ordered.find((j) => j.slug === HERO_SLUG) ?? ordered[0];

@@ -1,4 +1,5 @@
 import type { Content, FeatureLabel, ImageManifest, LabelSet, Stop } from "@/content/types";
+import { heroJourney } from "@/content/journey";
 import { aimableStops } from "@/home/lens";
 import { orderJourneys } from "@/kiosk/kiosk";
 import { serializeViewerParams } from "@/viewer/url";
@@ -11,7 +12,9 @@ export interface SearchEntry {
   text: string;
   context: string; // "" for an image
   href: string;
-  images: string[]; // the images this entry is on, for "the current page's image first" (Q15)
+  // The images this entry is on, for "the current page's image first" (Q15). An image entry
+  // leaves it out: its href names the image (Q2 budget).
+  images?: string[];
 }
 
 // An image, or a band set as one, that a point query can land on (Q24).
@@ -92,13 +95,13 @@ export const buildSearchIndex = (content: Content): SearchIndex => {
         images: [...new Set([j.imageId, j.stops[i].band ?? j.imageId])],
       })),
   );
-  const imageEntries: SearchEntry[] = images.map((i) => ({ kind: "image", text: i.title, context: "", href: `/${i.id}/?mode=explore`, images: [i.id] }));
+  const imageEntries: SearchEntry[] = images.map((i) => ({ kind: "image", text: i.title, context: "", href: `/${i.id}/?mode=explore` }));
 
   return { entries: [...labels, ...stops, ...imageEntries], places: places(content, images, journeys), example: example(images, journeys) };
 };
 
 const example = (images: ImageManifest[], journeys: Content["journeys"]) => {
-  const hero = images.find((i) => i.id === journeys[0]?.imageId) ?? images[0];
+  const hero = images.find((i) => i.id === heroJourney(journeys)?.imageId) ?? images[0];
   return hero ? centerExample(hero.tiles.width, hero.tiles.height) : "";
 };
 

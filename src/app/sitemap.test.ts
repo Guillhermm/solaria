@@ -11,7 +11,7 @@ describe("sitemap.xml", () => {
     vi.stubEnv("SOLARIA_CONTENT", "development");
     const urls = sitemap().map((e) => e.url);
     vi.unstubAllEnvs();
-    const published = ["", "about", ...ids("data/images"), ...ids("data/journeys")].map((p) => `https://solaria.zenus.systems/${p ? `${p}/` : ""}`);
+    const published = ["", "about", "roman", ...ids("data/images"), ...ids("data/journeys")].map((p) => `https://solaria.zenus.systems/${p ? `${p}/` : ""}`);
     expect(urls.sort()).toEqual(published.sort());
     for (const id of [...ids("data/mock/images"), ...ids("data/staging/images"), ...ids("data/staging/journeys")]) {
       expect(urls.join(" ")).not.toContain(`/${id}/`);

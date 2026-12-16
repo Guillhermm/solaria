@@ -177,15 +177,18 @@ export const openForCutting = (
   return prepare(vips.Image.newFromFile(input, { access: "sequential" }), crop, rollX).copyMemory();
 };
 
+// Over the wasm limit an uncropped original goes to the libvips CLI; a crop is cut by wasm-vips.
+export const cutsNatively = (size: { width: number; height: number }, crop: ImageManifest["crop"], noPyramid = false) =>
+  !noPyramid && size.width * size.height > RANDOM_ACCESS_PIXELS && !crop;
+
 // Cuts one original into `outDir` (pyramid, preview, thumbnail, poster) and returns the `tiles` block.
 export const tileImage = async (
   vips: Awaited<ReturnType<typeof Vips>>,
   opts: { input: string; outDir: string; crop: ImageManifest["crop"]; rollX?: number; noPyramid?: boolean },
 ) => {
   const { input, outDir, crop, rollX } = opts;
-  // Over the wasm limit the libvips CLI cuts the whole file; wasm-vips only stitches the poster.
-  const header = vips.Image.newFromFile(input);
-  if (!opts.noPyramid && header.width * header.height > RANDOM_ACCESS_PIXELS && !crop) {
+  // The libvips CLI cuts the whole file; wasm-vips only stitches the poster.
+  if (cutsNatively(vips.Image.newFromFile(input), crop, opts.noPyramid)) {
     if (rollX) throw new Error(`${input}: rollX is not supported by the native cutter`);
     const size = await cutPyramidNative(input, outDir, {
       tileSize: TILE_SIZE, maxLevel: MAX_LEVEL, work: join(outDir, ".work"),

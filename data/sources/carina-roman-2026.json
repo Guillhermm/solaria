@@ -1,0 +1,27 @@
+{
+  "id": "carina-roman-2026",
+  "title": "Carina Nebula complex, Roman Wide Field Instrument, STScI-01M9127D0NP9VQR3GVYXKY7AYM (print TIFF)",
+  "pageUrl": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+  "fileUrl": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M9127D0NP9VQR3GVYXKY7AYM.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+  "releaseId": "STScI-01M9127D0NP9VQR3GVYXKY7AYM",
+  "releasedAt": "2026-12-07",
+  "credit": "NASA, STScI, Caltech/IPAC; image processing: Joseph DePasquale and Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)",
+  "terms": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "retrievedAt": "2026-12-16",
+  "file": {
+    "format": "tif",
+    "bytes": 2229179222,
+    "sha256": "df4d7287e6cc6c0e437d6281a81f3b635dd0cb3e80665b2d627feb762902044f",
+    "width": 45680,
+    "height": 28406
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Credit, release and NASA terms checked against the NASA asset page. docs/science/carina.md, Validation."
+  },
+  "mock": false
+}

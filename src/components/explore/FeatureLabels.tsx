@@ -30,6 +30,7 @@ const OBSTACLES = [
   "[role=group][aria-label='View controls']",
   "[data-testid=overview]",
   "[data-testid=readout]",
+  "[data-testid=hubble-readout]",
   "[data-testid=light-bar]",
   "[data-testid=compare-bar]",
   "[data-testid=sheet-grip]",

@@ -60,6 +60,7 @@ export const sitemapEntries = (content: Content): MetadataRoute.Sitemap => {
   return [
     entry("/"),
     entry("/about/"),
+    entry("/roman/"),
     ...content.images.filter((i) => !i.mock).map((i) => entry(`/${i.id}/`, i)),
     ...content.journeys.filter((j) => !j.mock).map((j) => entry(`/${j.slug}/`, j)),
   ];

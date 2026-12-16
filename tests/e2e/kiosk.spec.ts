@@ -9,6 +9,8 @@ const andromeda = read("data/journeys/andromeda.json");
 const sun = read("data/journeys/sun.json");
 // K5's loop order: Home's, largest image first, staged Journeys included in this build.
 const order = homeJourneys();
+// The loop starts on the largest image's Journey (Carina since 2026-12-16).
+const first = order[0];
 const COPY = "Still exploring? Returning to the start in 10 s.";
 
 test.beforeEach(async ({ page, baseURL }) => {
@@ -134,7 +136,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await page.goto("/?kiosk=1");
       await expect(chip(page)).toHaveText("Touch to explore");
       await page.clock.runFor(8_200);
-      await expect(page).toHaveURL(new RegExp(`/${andromeda.slug}/\\?mode=story&stop=1`));
+      await expect(page).toHaveURL(new RegExp(`/${first.slug}/\\?mode=story&stop=1`));
       await ready(page);
       await expect(page.getByTestId("story").locator("[aria-current=step]")).toBeVisible();
       await expect(page.locator("[data-testid=credit]:visible, [data-testid=sheet-credit]:visible")).toHaveCount(1);
@@ -165,7 +167,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
     test("K5: after the last stop the loop goes on to the next Journey, and from the last back to the first", async ({ page }) => {
       await page.clock.install();
-      expect(order[0].slug).toBe(andromeda.slug);
+      expect(first.slug).toBe("carina");
       // Every hop, the last one back to the first.
       for (const [i, from] of order.entries()) {
         const to = order[(i + 1) % order.length];
@@ -363,7 +365,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(page.getByTestId("kiosk-live")).toHaveText("Returning to the start.");
       await expect(page.getByRole("button", { name: "Feature labels" })).toHaveCount(0);
       await page.clock.runFor(8_200);
-      await expect(page).toHaveURL(new RegExp(`/${andromeda.slug}/\\?mode=story&stop=1`));
+      await expect(page).toHaveURL(new RegExp(`/${first.slug}/\\?mode=story&stop=1`));
     });
   });
 }

@@ -28,6 +28,7 @@ Sprints run back to back. Each one ends with a short report, and the next starts
 | 13 | Moon Journey, large originals cut through their crop | J-01 | done |
 | 14 | Jupiter Journey and Timeline mode | J-05 | done |
 | 15 | Rondônia Journey, forest and fire, linked to Prime Radiant | J-02, F-10 | done |
+| 16 | Roman's first images: Carina Journey, Hubble frame, `/roman/` page | J-07, F-12, L-09 | done |
 
 Deferred on 2026-11-17, not needed for now: sky coordinates in search (F-09)
 and offline support (F-08).
@@ -113,6 +114,7 @@ S-04 decision (2026-11-17): tiling the half-resolution file gives about 34,400 t
 | L-05 | Performance and accessibility pass on a mid-range phone | done | L-01 | Targets in `docs/design.md` section 9 met |
 | L-06 | Launch | done | L-01 to L-05 | Site live at https://solaria.zenus.systems |
 | L-08 | Analytics: choose a tool and add it without breaking the CSP or the kiosk's no-links rule | done | L-04 | Vercel Web Analytics, decided 2026-11-18; see `docs/architecture.md` Security headers |
+| L-09 | `/roman/` page: the six first Roman images, live once their Journey is approved, gridded in Hubble frames; in the sitemap | done | J-07, F-12 | Only approved content goes live; the rest reads Planned |
 | L-07 | SEO: robots.txt, sitemap, canonical URLs, Open Graph and Twitter cards, Search Console verification | done | L-01, L-02 | Files and head tags present in the static export |
 
 L-07 (2026-11-17, owner Guilherme): `docs/architecture.md` section 16 describes what is built.
@@ -164,6 +166,8 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | J-03 | Moon south pole Journey: a permanently shadowed crater seen by LROC NAC (dark) and by ShadowCam (inside the shadow), as a Compare; sources and terms not yet checked | planned |
 | J-04 | Deep field Journey: one field seen by Hubble and by Webb (for example SMACS 0723), a band comparison in the Pillars pattern, with lensed galaxies; sources and terms not yet checked | planned |
 | J-05 | Jupiter Journey: the Great Red Spot shrinking across years in Hubble's OPAL (Outer Planets Atmospheres Legacy) maps, as a Compare across dates. Built as ten maps from 2015 to 2025 rolled to put the spot at the center, in a new Timeline mode, with a 2015 and 2025 Compare (`docs/science/jupiter-grs.md`); its tiles reach R2 when the sync workflow is run | done |
+| J-07 | Carina Nebula complex Journey from Roman's Wide Field Instrument (1.3 Gpx print TIFF, cut by the native libvips path), seven stops (`docs/science/carina.md`); its tiles reach R2 when the sync workflow is run | done |
+| J-08 | Journeys for the other five first Roman images (Orion Nebula, Milky Way Core, Large Magellanic Cloud Core, Fornax A, Abell 3128), listed as Planned on `/roman/` | planned |
 | J-06 | Mars dust storm Journey: the 2018 global dust storm, before and during, as a Compare; needs a pair with comparable geometry; sources and terms not yet checked | planned |
 | F-01 | Kiosk mode: attract loop, idle reset, no links out | done |
 | F-02 | Detail of the week, rotated at build time (rebuilt weekly by W-01) | done |
@@ -175,6 +179,7 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | W-01 | Weekly scheduled rebuild so the detail of the week changes (needs the `VERCEL_DEPLOY_HOOK` secret) | done |
 | F-09 | Sky coordinates (RA and Dec) in search | deferred |
 | F-10 | A Journey stop can link to a companion app (`related` on a stop), shown as a card under its sources; first used for Prime Radiant | done |
+| F-12 | Hubble frame on Roman images: one ACS/WFC field drawn to scale, movable in Explore, held on the stop in Story, with the view's sky area in frames; `H` toggles it | done |
 | F-11 | Fire detections (NASA FIRMS) drawn over the Rondônia maps, with their dates, as a layer users can switch on; needs a science check of detection footprints against a 30 m grid | planned |
 | T-01 | Fix the two intermittent e2e failures (tile-outage retry toast, story cut) | done |
 | T-02 | Keep desktop Light views clear of the Light bar (design.md §15.5 D11) | done |

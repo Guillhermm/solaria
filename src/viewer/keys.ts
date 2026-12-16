@@ -2,7 +2,8 @@ export type KeyAction =
   | { kind: "zoom"; factor: number }
   | { kind: "pan"; dx: number; dy: number } // fractions of the visible width and height
   | { kind: "home" }
-  | { kind: "fullscreen" };
+  | { kind: "fullscreen" }
+  | { kind: "hubbleFrame" };
 
 interface KeyInput {
   key: string;
@@ -13,7 +14,7 @@ interface KeyInput {
 }
 
 // design.md 7.1: + and - zoom 2x about the center, arrows pan 10 % of the view (Shift 50 %),
-// 0 or Home fits the image, F toggles fullscreen. Browser shortcuts (Ctrl, Cmd, Alt) pass through.
+// 0 or Home fits the image, F toggles fullscreen, H toggles the Hubble frame. Browser shortcuts (Ctrl, Cmd, Alt) pass through.
 export const keyAction = (e: KeyInput): KeyAction | null => {
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   const step = e.shiftKey ? 0.5 : 0.1;
@@ -38,6 +39,9 @@ export const keyAction = (e: KeyInput): KeyAction | null => {
     case "f":
     case "F":
       return { kind: "fullscreen" };
+    case "h":
+    case "H":
+      return { kind: "hubbleFrame" };
     default:
       return null;
   }

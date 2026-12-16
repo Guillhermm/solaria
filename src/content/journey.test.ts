@@ -1,5 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeOrder, isNew, newJourney, NEW_WINDOW_DAYS } from "./journey";
+import { heroJourney, homeOrder, isNew, newJourney, NEW_WINDOW_DAYS } from "./journey";
 
 const a = { slug: "a", publishedOn: "2026-12-01" };
 const b = { slug: "b", publishedOn: "2026-12-10" };
@@ -62,5 +63,32 @@ describe("homeOrder", () => {
     const list = [c, b];
     homeOrder(list, "2026-12-15");
     expect(list).toEqual([c, b]);
+  });
+});
+
+describe("heroJourney", () => {
+  it("keeps Andromeda as the hero when a larger image leads Home's order", () => {
+    expect(heroJourney([{ slug: "carina" }, { slug: "andromeda" }, { slug: "sun" }])?.slug).toBe("andromeda");
+  });
+
+  it("falls back to the first Journey without Andromeda, and to nothing without Journeys", () => {
+    expect(heroJourney([{ slug: "carina" }, { slug: "sun" }])?.slug).toBe("carina");
+    expect(heroJourney([])).toBeUndefined();
+  });
+});
+
+describe("published Journeys (real data)", () => {
+  const dir = "data/journeys";
+  const all = readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(`${dir}/${n}`, "utf8")) as { slug: string; publishedOn?: string; stops: unknown[] });
+  const day = (offset: number) => new Date(Date.parse("2026-12-16") + offset * 86400000).toISOString().slice(0, 10);
+
+  it("has Carina with seven stops, the only New Journey and first on Home on its publish day and through day 30", () => {
+    const carina = all.find((j) => j.slug === "carina")!;
+    expect(carina.stops).toHaveLength(7);
+    for (const d of [day(0), day(30)]) {
+      expect(all.filter((j) => isNew(j, all, d)).map((j) => j.slug)).toEqual(["carina"]);
+      expect(homeOrder(all, d)[0].slug).toBe("carina");
+    }
+    expect(newJourney(all, day(31))).toBeUndefined();
   });
 });

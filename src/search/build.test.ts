@@ -47,6 +47,8 @@ describe("buildSearchIndex (design.md 15.2, Q1 and Q3)", () => {
   it("links an image to Explore with no context", () => {
     const image = buildSearchIndex(fixture()).entries.find((e) => e.kind === "image")!;
     expect(image).toMatchObject({ href: "/demo/?mode=explore", context: "" });
+    // Its href names the image, so it carries no images list (Q2).
+    expect(image.images).toBeUndefined();
   });
 
   it("zooms a label with r so the radius fills a third of the shorter side, else to the nearest stop", () => {
@@ -90,9 +92,9 @@ describe("the index of the real content", () => {
   const content = loadContent({ root: process.cwd(), mode: "production" });
   const index = buildSearchIndex(content);
 
-  it("holds 29 images, 4 labels and the 32 stops that land on one place (Q1)", () => {
+  it("holds 30 images, 4 labels and the 37 stops that land on one place (Q1)", () => {
     const count = (k: string) => index.entries.filter((e) => e.kind === k).length;
-    expect([count("image"), count("label"), count("stop")]).toEqual([29, 4, 32]);
+    expect([count("image"), count("label"), count("stop")]).toEqual([30, 4, 37]);
     expect(index.entries.some((e) => e.text === "Your turn" || e.text === "The Andromeda Galaxy" || e.text === "One Sun, seven bands")).toBe(false);
   });
 
@@ -114,7 +116,7 @@ describe("the index of the real content", () => {
     expect(index.entries.find((e) => e.text === "Active region 13664" && e.kind === "label")!.context).toBe("The Sun in seven SDO channels, 2024-05-10 12:00 UTC");
   });
 
-  it("uses the Andromeda center as the Home example", () => {
+  it("uses the Home hero's center as the example: Andromeda, even with Carina first in Home's order", () => {
     expect(index.example).toBe("21104, 4935");
   });
 

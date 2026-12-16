@@ -42,10 +42,13 @@ src/viewer/               no React: view math (zoom relative to fit, image pixel
                           sizing by aspect ratio, ruler ticks, the `?mode=&x=&y=&z=` URL
                           (parsed and clamped at the boundary, url.ts), the info panel's
                           fields picked from a manifest and its source record (info.ts),
-                          viewer keys (keys.ts) and the phone sheet's states (sheet.ts)
+                          viewer keys (keys.ts), the phone sheet's states (sheet.ts) and
+                          the Hubble frame's size and readout (hubble-frame.ts)
+src/roman/                no React: the six Roman targets, which are live, the Hubble frame grid
 src/app/                  server components: call getContent(), pass plain objects down
 src/components/           client components: receive a manifest and a tile base as props
-  explore/                the Explore viewer page (OpenSeadragon, rulers, overview, readout)
+  explore/                the Explore viewer page (OpenSeadragon, rulers, overview, readout,
+                          Hubble frame in HubbleFrame.tsx)
 public/tiles/<id>/        generated tile tree, synced to R2 (R-02); ignored by git except mock-*
 ```
 
@@ -1178,3 +1181,22 @@ the ones in the repository today.
   also runs axe-core on Home and About and measures LCP, CLS and interaction latency on a
   throttled phone profile (`tests/e2e/quality.spec.ts`; results in `docs/design.md` section 9).
   `npm start` and the test server gzip text, as static hosts do.
+- Carina Nebula complex from Roman (`carina-roman-2026`) and its Journey at `/carina/`: the Wide
+  Field Instrument print TIFF (45680 x 28406 px, 1.3 Gpx), released 2026-12-07, credit NASA,
+  STScI, Caltech/IPAC; seven stops, approved with caveats by the science review
+  (`docs/science/carina.md`). The `tiles` block (levels 0 to 6, 256 px) was written by
+  `build-tiles -- carina-roman-2026 --write-manifest`; the original is over 200 Mpx and has no
+  `crop`, so `tileImage` cuts it with the native libvips path (section 12), and "Sync tiles to R2"
+  offers it. Pixel scale 0.110 arcsec/px comes from the AVM WCS in the TIFF's XMP
+  (Spatial.Scale 3.0556e-5 deg/px), read by the mathematician. Being the largest Journey image,
+  it leads Home's order (K5): the Journeys index and the kiosk loop start on it, while the
+  Home hero and the search example stay on Andromeda (`HERO_SLUG` in `src/content/journey.ts`).
+- Hubble frame (`src/viewer/hubble-frame.ts`, `src/components/explore/HubbleFrame.tsx`): on a
+  Roman image with an angular pixel scale, the frame button (or `H` with the viewer focused)
+  draws one Hubble ACS/WFC field (202 arcsec a side) to scale and a readout of the view's sky
+  area in those frames. Explore lets the user move it (grip, drag or arrow keys); Story holds it
+  on the stop. It compares sky area only.
+- `/roman/` (`src/app/(site)/roman/`, `src/roman/roman.ts`): the six first Roman images, each
+  row live once its approved Journey and image are in the content, else "Planned" (only
+  Carina is live); a hero gridded in Hubble frames, and the yardstick explained. It is in the
+  sitemap.

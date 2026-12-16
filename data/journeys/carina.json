@@ -1,0 +1,190 @@
+{
+  "slug": "carina",
+  "imageId": "carina-roman-2026",
+  "title": "The Carina Nebula complex, through Roman's eyes",
+  "summary": "Seven stops over Roman's first look at the Carina Nebula complex, from a gas bubble carved by young stars to stars still wrapped in their dust.",
+  "publishedOn": "2026-12-16",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "The Carina Nebula complex",
+      "body": "NASA's Roman Space Telescope took this picture with its Wide Field Instrument on 23 October 2026. The Carina Nebula complex is about 7,500 light-years away, and the view stitches three broad fields together over 9 hours. The black blocks at the edges are where there is no data.\n\nSix of the seven filters are infrared; only F062 is visible light. Blue comes from F062 and F087, green from F106 and F129, and red from F158, F184 and F213. Red means longer wavelength, not red gas: the glowing hydrogen your eye would see as red falls in F062 and shows blue here. Stars behind or inside dust look red. The colors are assigned, not what your eye would see.",
+      "viewport": {
+        "x": 22840,
+        "y": 14203,
+        "z": 1
+      },
+      "sources": [
+        {
+          "label": "NASA, Carina Nebula complex (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/carina-nebula-complex/"
+        },
+        {
+          "label": "NASA release, Roman sees stellar melting pot in Carina Nebula complex",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    },
+    {
+      "id": "gum-31",
+      "title": "Gum 31, a bubble in the gas",
+      "body": "Near the center of the image is a bubble in the gas and dust, known as Gum 31. It is lit up by an open star cluster, NGC 3324. In their infancy, the stars of that cluster blasted high-energy radiation that carved out the bubble we see today.",
+      "viewport": {
+        "x": 20864,
+        "y": 16813,
+        "z": 2.79
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman sees stellar melting pot in Carina Nebula complex",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/"
+        },
+        {
+          "label": "SIMBAD, Gum 31 (IC 2599)",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=Gum+31"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    },
+    {
+      "id": "ngc-3324",
+      "title": "NGC 3324, the cluster inside",
+      "body": "NGC 3324 is the open cluster whose stars light Gum 31 from inside. These young stars are only temporarily huddled together. Most are destined to drift apart.",
+      "viewport": {
+        "x": 22244,
+        "y": 18023,
+        "z": 13.96
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman sees stellar melting pot in Carina Nebula complex",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/"
+        },
+        {
+          "label": "SIMBAD, NGC 3324",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+3324"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    },
+    {
+      "id": "cosmic-cliffs",
+      "title": "The Cosmic Cliffs",
+      "body": "This small, dusty ridge on the lower part of Gum 31 is known as the Cosmic Cliffs. It is the edge of a gigantic, gaseous cavity within NGC 3324, carved from the nebula by intense ultraviolet radiation and stellar winds.\n\nWebb photographed this edge in 2022. Webb's image offers finer detail, while Roman's big-picture view provides cosmic context.",
+      "viewport": {
+        "x": 22473,
+        "y": 19627,
+        "z": 11.47
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman sees stellar melting pot in Carina Nebula complex",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/"
+        },
+        {
+          "label": "NASA, Cosmic Cliffs in the Carina Nebula (Webb NIRCam image)",
+          "url": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    },
+    {
+      "id": "embedded-stars",
+      "title": "Stars still in their dust",
+      "body": "This place is matched by eye to NASA's 'Embedded Stars' close-up. It is the massive protocluster G286.21+0.17, still wrapped in its birth cloud (Cheng et al. 2020). New stars are bursting to life and sculpting a cavity in the surrounding gas and dust. Many of the reddest stars here are seen through that dust or still glow in their own warm dust.",
+      "viewport": {
+        "x": 30785,
+        "y": 11338,
+        "z": 20.94
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman sees stellar melting pot in Carina Nebula complex",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/"
+        },
+        {
+          "label": "Cheng et al. 2020, ApJ 894, 87",
+          "url": "https://doi.org/10.3847/1538-4357/ab879f"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    },
+    {
+      "id": "ngc-3293",
+      "title": "NGC 3293, the Little Jewel Box",
+      "body": "In the lower right of the image is NGC 3293, the Little Jewel Box Cluster, a young open cluster. Its most radiant members are blue supergiant stars, and 12 spiny diffraction spikes, from the struts that support the telescope's secondary mirror, mark the brightest stars.\n\nAstronomers can compare older stars here with younger ones in NGC 3324, and even younger ones embedded in dust elsewhere in Carina.",
+      "viewport": {
+        "x": 35716,
+        "y": 22114,
+        "z": 10.47
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman sees stellar melting pot in Carina Nebula complex",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/"
+        },
+        {
+          "label": "SIMBAD, NGC 3293",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=NGC+3293"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "Zoom out again to see the whole complex. Drag to move and zoom in anywhere. Along this tour you went from a gas bubble carved by young stars, to a cluster that lights it, to stars still hidden in their dust, to an older cluster. Remember that red here means longer wavelength, not red gas.",
+      "viewport": {
+        "x": 22840,
+        "y": 14203,
+        "z": 1
+      },
+      "sources": [
+        {
+          "label": "NASA, Carina Nebula complex (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/carina-nebula-complex/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/carina.md, Validation."
+  },
+  "mock": false
+}

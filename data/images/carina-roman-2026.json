@@ -1,0 +1,143 @@
+{
+  "id": "carina-roman-2026",
+  "sourceId": "carina-roman-2026",
+  "title": "Carina Nebula complex, Roman 2026 (WFI)",
+  "target": {
+    "value": {
+      "name": "Carina Nebula complex",
+      "type": "star-forming region"
+    },
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Roman",
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "Wide Field Instrument (WFI)"
+    ],
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F062"
+      },
+      {
+        "id": "F087"
+      },
+      {
+        "id": "F106"
+      },
+      {
+        "id": "F129"
+      },
+      {
+        "id": "F158"
+      },
+      {
+        "id": "F184"
+      },
+      {
+        "id": "F213"
+      }
+    ],
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F062",
+          "color": "blue"
+        },
+        {
+          "bandId": "F087",
+          "color": "blue"
+        },
+        {
+          "bandId": "F106",
+          "color": "green"
+        },
+        {
+          "bandId": "F129",
+          "color": "green"
+        },
+        {
+          "bandId": "F158",
+          "color": "red"
+        },
+        {
+          "bandId": "F184",
+          "color": "red"
+        },
+        {
+          "bandId": "F213",
+          "color": "red"
+        }
+      ]
+    },
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "releasedAt": {
+    "value": "2026-12-07",
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2026-10-23",
+      "end": "2026-10-23"
+    },
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Image processing: Joseph DePasquale, Alyssa Pagan, Robert Hurt, Dario Fadda, Maxime Rizzo",
+    "source": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+    "status": "verified"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 0.11,
+      "unit": "arcsec/px"
+    },
+    "source": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M9127D0NP9VQR3GVYXKY7AYM.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+    "status": "verified"
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist): colors assigned, whole-image Hubble count includes black no-data edges. docs/science/carina.md, Validation."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 45680,
+    "height": 28406,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 512,
+      "height": 318
+    },
+    "preview": {
+      "width": 2048,
+      "height": 1274
+    }
+  }
+}

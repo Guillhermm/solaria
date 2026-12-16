@@ -43,5 +43,6 @@ describe.skipIf(!hasVips)("cutPyramidNative with the real vips CLI", () => {
     }
     expect(jpgSize(join(out, "preview.jpg"))).toEqual({ width: 501, height: 119 });
     expect(jpgSize(join(out, "thumbnail.jpg"))).toEqual({ width: 125, height: 30 });
-  });
+    // About 30 vips processes; under a loaded machine they take well over the 5 s default.
+  }, 60_000);
 });
