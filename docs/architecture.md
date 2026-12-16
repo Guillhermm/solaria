@@ -662,12 +662,21 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   upload all of their tiles again as `changed`.
 - Originals over 200 Mpx (the Carina Roman TIFF, 1.3 Gpx): wasm-vips cannot hold them, so
   `tileImage` hands an uncropped one to `scripts/native-tiles.ts`, which runs the libvips CLI
-  (`brew install vips`, or `libvips-tools` on Ubuntu, installed by the workflow): `vips copy` to a
-  `.v` file, then per level `vips resize` (the same call as the wasm path, size checked with
-  `vipsheader`) and `vips dzsave --layout dz --depth one`, whose `<x>_<y>.jpg` tiles move to
-  `<level>/<x>/<y>.jpg`; preview and thumbnail are resized from the same `.v`. Smaller images keep
-  wasm-vips, so `ci.yml` and the site build need no vips. An alpha channel, a `crop` or `rollX` on
-  such an image is not handled natively (alpha and `rollX` throw; a crop is cut by wasm-vips).
+  (`brew install vips`, or `libvips-tools` on Ubuntu, installed by the workflow). Every read of
+  the original is one sequential pass (`[access=sequential]`): per level `vips resize` (the same
+  call as the wasm path, size checked with `vipsheader`) to a `.v` file, then
+  `vips dzsave --layout dz --depth one`, whose `<x>_<y>.jpg` tiles move to
+  `<level>/<x>/<y>.jpg`; the top level is saved straight from the original, and preview and
+  thumbnail are resized from it too. No uncompressed copy of the original is written, so the
+  disk needed is the original, one uncompressed level file (W x H x 3 / 4 bytes at most, 2.4 GB
+  for Orion) and the tiles. The price is one decode of the original per level plus three (about
+  19 for Orion), traded for that disk. Changed 2026-12-16: the first version copied the original
+  to a `.v` file first (W x H x 3 bytes, 9.6 GB for the Orion Roman image), which did not fit on
+  the Mac; on a synthetic 12001 x 9003 JPEG both versions gave identical resized pixels and
+  identical tiles, and sequential reads of strip and tiled TIFF and PNG gave the same pixels as
+  random access with non-integer scales. Smaller images keep wasm-vips, so `ci.yml` and the site
+  build need no vips. An alpha channel, a `crop` or `rollX` on such an image is not handled
+  natively (alpha and `rollX` throw; a crop is cut by wasm-vips).
 - No dependency: R2's S3 API is called with `fetch`, signed with AWS Signature Version 4
   (`node:crypto`, `signRequest`, about 30 lines) against `https://<account>.r2.cloudflarestorage.com/<bucket>`,
   region `auto`. A unit test reproduces two signatures published in the AWS documentation
@@ -977,6 +986,8 @@ the libvips `dzsave` docs and source (`libvips/foreign/dzsave.c`, master) and pa
   CLI behind an injected runner, as `decode` is in `build-tiles`; one integration test, skipped
   when `vips` is absent, cutting a small odd-sized PNG (e.g. 1001 x 237, levels where round and
   ceil differ) and checking every tile's size against `levelSize` and `tileCount` with the
+  (Superseded 2026-12-16 for originals in a sequential format: section 12 reads them without
+  the `.v` copy.)
   existing tile-tree check. Pixels may differ slightly from wasm-vips (different libvips
   version); sizes may not.
 

@@ -20,7 +20,9 @@ export const runVips: RunVips = async (program, args) => {
 };
 
 // Argument lists, kept pure so the tests can check them.
-export const copyArgs = (input: string, work: string) => ["copy", `${input}[access=sequential]`, work];
+// Every read of the original is one top-to-bottom pass: a shrink or a dzsave needs no random
+// access, so no uncompressed copy of the original (W x H x 3 bytes) is ever written to disk.
+export const sequential = (input: string) => `${input}[access=sequential]`;
 export const resizeArgs = (src: string, out: string, from: Size, to: Size) => [
   "resize", src, out, String(to.width / from.width), "--vscale", String(to.height / from.height),
 ];
@@ -46,8 +48,8 @@ const moveTiles = async (flat: string, outDir: string, level: number) => {
 };
 
 // Cuts the pyramid with the libvips CLI, one level at a time, for originals wasm-vips cannot hold.
-// The original is copied once to a .v file (memory-mapped, random access); each level is resized
-// from it with the same call the wasm path makes, so sizes match pyramid.ts. Returns the original's
+// Each level is resized from the original, read sequentially, with the same call the wasm path
+// makes, so sizes match pyramid.ts; the top level is saved straight from the original. Returns the original's
 // size and the preview and thumbnail sizes. An alpha channel and `rollX` are not handled here: they throw.
 export const cutPyramidNative = async (
   input: string,
@@ -56,7 +58,7 @@ export const cutPyramidNative = async (
 ) => {
   const { work } = opts;
   const run = opts.run ?? runVips;
-  // The work folder holds gigabytes of .v files: start it empty and remove it on success or failure.
+  // The work folder holds a level's .v file (a quarter of the original at most): start it empty and remove it on success or failure.
   await rm(work, { recursive: true, force: true });
   await mkdir(work, { recursive: true });
   try {
@@ -80,9 +82,8 @@ const cutLevels = async (
   opts: { tileSize: number; maxLevel: number; work: string; sidesOf: (size: Size) => { thumbnail: Size; preview: Size } },
 ) => {
   const { tileSize, maxLevel, work } = opts;
-  const src = join(work, "source.v");
-  await run("vips", copyArgs(input, src));
-  const full = await headerSize(run, src);
+  const src = sequential(input);
+  const full = await headerSize(run, input);
   if (full.bands === 2 || full.bands === 4) throw new Error(`${input}: the native cutter does not flatten an alpha channel`);
   for (let level = 0; level <= maxLevel; level++) {
     const size = levelSize(full.width, full.height, maxLevel, level);
