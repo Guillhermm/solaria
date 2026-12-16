@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LuArrowRight } from "react-icons/lu";
@@ -22,6 +23,10 @@ export const metadata: Metadata = {
 
 // The outlined, tagged cell of the hero grid (column, row), clamped to the image.
 const TAGGED = { column: 6, row: 9 };
+
+// The hero shows a wide band across the image's vertical middle, this many frame rows tall
+// (design.md 16): the image and its grid sit on one full-size canvas the band crops.
+const HERO_ROWS = 6.5;
 
 const pct = (n: number) => `${n * 100}%`;
 
@@ -53,26 +58,34 @@ const Grid = ({ grid, width, height }: { grid: FrameGrid; width: number; height:
 const Hero = ({ hero, live, tileBaseUrl }: { hero: RomanHero; live?: RomanRow; tileBaseUrl: string }) => {
   const { image, source, grid } = hero;
   const { width, height } = image.tiles;
+  const band = Math.min(height, HERO_ROWS * grid.sidePx);
   return (
     <figure className={styles.hero}>
-      <div className={styles.picture} data-theme="dark" style={{ aspectRatio: `${width} / ${height}` }}>
-        <Image
-          src={`${tileBaseUrl}/${image.id}/preview.jpg`}
-          width={image.tiles.preview.width}
-          height={image.tiles.preview.height}
-          sizes="100vw"
-          alt={`${hero.title} from Roman's Wide Field Instrument, with a grid of squares, each the sky area of one Hubble ACS frame`}
-          unoptimized
-          loading="eager"
-          fetchPriority="high"
-        />
-        <Grid grid={grid} width={width} height={height} />
+      <div
+        className={styles.picture}
+        data-theme="dark"
+        data-testid="hero-band"
+        style={{ aspectRatio: `${width} / ${band}`, "--band": width / band } as CSSProperties}
+      >
+        <div className={styles.canvas} style={{ aspectRatio: `${width} / ${height}` }}>
+          <Image
+            src={`${tileBaseUrl}/${image.id}/preview.jpg`}
+            width={image.tiles.preview.width}
+            height={image.tiles.preview.height}
+            sizes="100vw"
+            alt={`The middle band of ${hero.title} from Roman's Wide Field Instrument, with a grid of squares, each the sky area of one Hubble ACS frame`}
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+          />
+          <Grid grid={grid} width={width} height={height} />
+        </div>
       </div>
       <figcaption className={styles.readout}>
         <div>
-          <p className={styles.eyebrow}>{hero.title} · whole image</p>
+          <p className={styles.eyebrow}>{hero.title} · middle band shown</p>
           <p className={styles.count}>
-            <span className={styles.n}>≈ {grid.frames.value}</span> Hubble (ACS) {grid.frames.singular ? "frame" : "frames"} of sky area (full rectangle, including black edges)
+            <span className={styles.n}>≈ {grid.frames.value}</span> Hubble (ACS) {grid.frames.singular ? "frame" : "frames"} of sky area in the whole image (full rectangle, including black edges)
           </p>
           <p className={styles.credit} data-credit>
             Image: {source.credit}

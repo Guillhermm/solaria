@@ -67,6 +67,14 @@ describe("/roman", () => {
       "/tiles/carina-roman-2026/preview.jpg",
     );
     expect(container.querySelector("[data-credit]")?.textContent).toBe("Image: NASA, STScI, Caltech/IPAC");
+    // A wide band of 6.5 frame rows across the middle; the count still names the whole image.
+    const band = screen.getByTestId("hero-band");
+    const [w, h] = band.style.aspectRatio.split("/").map(Number);
+    expect(w).toBe(45680);
+    expect(h).toBeCloseTo(6.5 * (202 / 0.11), 0);
+    expect(Number(band.style.getPropertyValue("--band"))).toBeCloseTo(45680 / (6.5 * (202 / 0.11)), 6);
+    expect(screen.getByText("Carina Nebula Complex · middle band shown")).toBeTruthy();
+    expect(screen.getByText(/frames of sky area in the whole image \(full rectangle, including black edges\)/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Begin the Carina Journey" }).getAttribute("href")).toMatch(/^\/carina\/?$/);
   });
 

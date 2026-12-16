@@ -1217,7 +1217,7 @@ the ones in the repository today.
   blocks and the readout says "(incl. black edges)".
   The toggle (`aria-pressed`) and `H` turn the grid on and off; it is one SVG path
   (`gridPath`, faded by `gridOpacity`) redrawn by the same painter, with the desktop hover
-  (`cellAt`, `hoverOn`) on a passive `pointermove`; the toggle sits after the Mode tabs; the
+  (`cellAt`, `hoverOn`) on a passive `pointermove`; the toggle sits in the view controls (the phone Story bar, where those are hidden); the
   readout card's place comes from `pickPlace`, design.md 16.1. In Story the
   desktop overview card hides on fit stops (`data-fit-stop`).
 - Info panel filters (`src/viewer/info.ts`): a band mapped to a color reads "F475W shown as

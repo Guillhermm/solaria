@@ -77,7 +77,12 @@
   white-space: nowrap;
 }
 
-/* Hero: the image cut into Hubble-frame cells. */
+/* Hero: a wide band across the middle of the image cut into Hubble-frame cells. The band's
+   aspect ratio (inline) holds HERO_ROWS frame rows; below its min height (phones) it keeps
+   that height and crops the sides instead. The canvas is the whole image at its true aspect,
+   as wide as the band or as wide as HERO_ROWS rows need at the band's height (--band, the
+   band's width over height), centered vertically and anchored 35% from the left so the
+   tagged cell stays in view on phones; image, grid and tag share it, so they stay registered. */
 
 .hero {
   margin: 0;
@@ -85,8 +90,20 @@
 
 .picture {
   position: relative;
+  /* A definite width, so the min height does not widen the band through its aspect ratio. */
+  width: 100%;
+  min-height: 12rem;
   overflow: hidden;
+  container-type: size;
   background: var(--viewer-canvas);
+}
+
+.canvas {
+  position: absolute;
+  top: 50%;
+  left: calc((100cqw - max(100cqw, 100cqh * var(--band))) * 0.35);
+  width: max(100cqw, 100cqh * var(--band));
+  translate: 0 -50%;
 }
 
 .picture img {

@@ -140,6 +140,17 @@ for (const width of [768, 1024]) {
 test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
+  test("Story hides the view controls, so the toggle comes up in the top bar", async ({ page }) => {
+    await page.goto("/carina/?stop=2");
+    await ready(page);
+    await expect(page.getByRole("group", { name: "View controls" })).toBeHidden();
+    const t = toggle(page);
+    await expect(t).toHaveCount(1);
+    await t.click();
+    await expect(t).toHaveAttribute("aria-pressed", "true");
+    await expect(grid(page)).toBeVisible();
+  });
+
   test("the readout rides in the sheet header, and nothing animates under reduced motion", async ({ page }) => {
     await page.goto(PAGE);
     await ready(page);
@@ -191,22 +202,32 @@ for (const [width, height] of [[844, 390], [740, 360], [667, 375], [932, 430], [
 test.describe("the Hubble frames button and the grid hover", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("sits right after the Mode tabs, its label unchanged when pressed; it left the view controls", async ({ page }) => {
+  test("is an icon button in the view controls, not beside the Mode tabs, amber when pressed", async ({ page }) => {
     await page.goto(PAGE);
     await ready(page);
-    const modes = page.getByRole("group", { name: "Mode" });
-    const t = toggle(page);
-    const m = (await modes.boundingBox())!;
-    const b = (await t.boundingBox())!;
-    expect(b.x).toBeGreaterThan(m.x + m.width);
-    expect(b.x - (m.x + m.width)).toBeLessThan(24);
-    expect(Math.abs(b.y + b.height / 2 - (m.y + m.height / 2))).toBeLessThan(1);
-    await expect(page.getByRole("group", { name: "View controls" }).getByRole("button", { name: /Hubble/ })).toHaveCount(0);
-    await expect(t).toHaveText(/^Hubble frames$/i, { useInnerText: true });
+    const controls = page.getByRole("group", { name: "View controls" });
+    const t = controls.getByRole("button", { name: "Hubble frames", exact: true });
+    await expect(t).toBeVisible();
+    await expect(page.getByRole("button", { name: "Hubble frames", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("group", { name: "Mode" }).getByRole("button", { name: /Hubble/ })).toHaveCount(0);
+    await expect(t).toHaveText("");
+    await expect(t).toHaveAttribute("title", "Hubble frames (H)");
+    await expect(t).toHaveAttribute("aria-keyshortcuts", "H");
+    const fill = () => t.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const off = await fill();
     await t.click();
     await expect(t).toHaveAttribute("aria-pressed", "true");
-    await expect(t).toHaveText(/^Hubble frames$/i, { useInnerText: true });
-    await expect(t).toHaveAttribute("aria-keyshortcuts", "H");
+    // The pressed fill is the Feature labels toggle's: the accent.
+    const accent = await page.evaluate(() => {
+      const probe = document.createElement("i");
+      probe.style.color = "var(--accent)";
+      document.querySelector("main")!.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    await expect.poll(fill).toBe(accent);
+    expect(off).not.toBe(accent);
   });
 
   test("a mouse over the image outlines the cell under it and dims the rest; a press or leaving turns it off", async ({ page }) => {

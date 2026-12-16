@@ -1502,8 +1502,8 @@ the convention of GitHub and MDN's site search. Not re-fetched for this section.
 Scratchpad mockup 03, approved by the humans, with one change: the band shows from one live
 Roman Journey, not two.
 
-- **Home band.** Under the hero, before the Journeys index: a shelf on `--surface` between two
-  hairlines, on the shared gutter. Left (from 80rem, 20rem wide; below it the intro sits above
+- **Home band.** Under the hero, before the Journeys index: a band on the page's own ground (no
+  fill, both themes) between two `--hairline-soft` hairlines, on the shared gutter. Left (from 80rem, 20rem wide; below it the intro sits above
   the grid): eyebrow "Collections" with the New tag (the Journeys index's chip) for
   `NEW_WINDOW_DAYS` from the latest live Roman Journey's `publishedOn` (`romanIsNew`), the
   heading "Roman's first images", a lede built from the /roman lede ("Six of the first images
@@ -1517,12 +1517,29 @@ Roman Journey, not two.
   card's title is the link to its Journey and covers the card (focus ring round the card);
   "Begin →" and "≈ N Hubble frames (incl. black edges)" follow. A planned card has a hatched
   frame, its title and a "Planned" mark: no image, number or action.
+- **Hover grid.** A nod to the viewer's frame grid (16.1): hovering a live card with a mouse or
+  pen (`(hover: hover)`), or focusing its link from the keyboard, tiles its image with the
+  Hubble square, white 1 CSS px lines at 0.2 along the square's outline (a tile is the square plus 1px), clipped to the image.
+  Pure CSS (the square's `::before`, 201 squares wide, centered on it). It opens as a soft
+  circle from the square over 700 ms with a 160 ms fade in, and fades out over 200 ms; under
+  reduced motion it only fades. Nothing in a kiosk, on touch, or on a planned card; no layout
+  change. Where the square is under 7 CSS px wide (Milky Way Core, Orion Nebula) it draws every
+  fifth line, through the square's top and left edges, so the grid never turns into a mesh.
 - **Rule.** The band renders while at least one Roman Journey is live (`romanRows`: approved
   Journey on its approved image). Roman Journeys are not in Home's Journeys index, and the New
   tag is chosen among the Journeys the index lists (`listedOnHome` in
   `src/content/journey.ts`). Kiosk, search and the sitemap still include them.
 - **/roman.** Eyebrow "Collections", the same lede naming the Nancy Grace Roman Space
   Telescope, the list headed "The six journeys" with columns No., Frame, Name, Sky area, Size.
+- **/roman hero.** Carina as a full-bleed wide band across the image's vertical middle, 6.5
+  Hubble-frame rows tall (`HERO_ROWS`; about 3.8 : 1, 376 px at 1440, 268 px at 1024), at least
+  12rem tall: below about 46rem wide the band keeps 12rem and crops the sides instead, anchored
+  35 % from the left so the tagged cell (column 6, row 9) stays in view (about 13 columns at
+  390). Image, grid and the "1 Hubble (ACS) frame" tag sit on one canvas of the whole image at
+  its true aspect, which the band crops, so the grid stays registered to the image. The readout
+  says what is cropped: eyebrow "Carina Nebula Complex · middle band shown", then "≈ N Hubble
+  (ACS) frames of sky area in the whole image (full rectangle, including black edges)"; the
+  alt text begins "The middle band of".
 - **Kiosk.** The band's foot keeps the "Touch to explore" chip's height clear (K7), so the
   last row of cards is never under it when the band is scrolled to its end.
 - **Ways in.** "Nancy Grace Roman's Collection" in the site header (7.5); on a Roman Journey's last Story stop, the
@@ -1532,14 +1549,14 @@ Roman Journey, not two.
 
 Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans; its square state was removed by the humans the same day (on/off grid only).
 
-- **One toggle, on and off.** A text button right after the Mode tabs, past one hairline
-  divider, with a mode tab's height, radius and type (grid spec addendum); it shows only on the
-  six Roman images. "[icon] Hubble frames" on desktop and kiosk, "[icon] Frames" up to 44rem;
-  the icon is the 3 x 3 grid. It and `H` turn the grid on and off (the single square of the
-  first build was removed, 2026-12-16). `aria-pressed`, name "Hubble frames", title "Hubble
-  frames (H)", `aria-keyshortcuts` "H"; pressed, it takes the amber fill. The live region says
-  "Hubble frame grid shown" or "Hubble frame grid hidden". A kiosk's attract loop turns it off.
-  The view controls and the phone Story bar carry no frame button.
+- **One toggle, on and off.** An icon button in the view controls, after Feature labels and
+  before Reset (the grid is a feature of the view, not a mode); it shows only on the six Roman
+  images. Story on a phone hides the view controls, so there the same button sits in the top
+  bar before More. The icon is the 3 x 3 grid. It and `H` turn the grid on and off (the single
+  square of the first build was removed, 2026-12-16). `aria-pressed`, name "Hubble frames",
+  title "Hubble frames (H)", `aria-keyshortcuts` "H"; pressed, it takes the amber fill of the
+  Feature labels toggle. The live region says "Hubble frame grid shown" or "Hubble frame grid
+  hidden". A kiosk's attract loop turns it off. The Mode tabs carry no frame button.
 - **Grid.** Interior lines at k x sidePx from the image's corner, clipped to the image, locked
   to its pixels: one SVG path redrawn on every OpenSeadragon frame, only the lines crossing the
   view, snapped to whole device pixels (a pixel's middle at odd DPR, its edge at even DPR). White, 1 CSS px, opacity 0.30 (the hero's 0.22 was lost over bright nebulae at the

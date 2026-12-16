@@ -897,56 +897,6 @@ span.wideOnly {
   cursor: default;
 }
 
-/* The Hubble frames toggle after the modes (grid spec addendum): a mode tab's height, radius and
-   type, its icon at every width, "Frames" on a phone; pressed, the amber fill. */
-.frames button {
-  gap: var(--space-2);
-}
-
-.frames button svg {
-  display: block;
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-}
-
-.frames button[aria-pressed="true"] {
-  cursor: pointer;
-}
-
-.framesShort {
-  display: none;
-}
-
-/* Below 80rem the tabs set icon over label; this one keeps one line, its label smaller. */
-@media (max-width: 79.99rem) {
-  .frames button {
-    flex-direction: row;
-    gap: var(--space-1);
-    padding-inline: var(--space-2);
-  }
-}
-
-/* Up to 44rem the canvas beside the Story rail is about 270 px wide, so the label shortens there
-   as on a phone. */
-@media (max-width: 44rem) {
-  .framesLong {
-    display: none;
-  }
-
-  .framesShort {
-    display: inline;
-  }
-}
-
-@media (forced-colors: active) {
-  .frames button[aria-pressed="true"] {
-    forced-color-adjust: none;
-    color: HighlightText;
-    background: Highlight;
-  }
-}
-
 /* Markers on the image: open brackets with a dark halo, so they never cover the feature. */
 .marks {
   position: absolute;

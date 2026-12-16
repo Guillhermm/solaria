@@ -1829,27 +1829,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         )}
         <div className={`${styles.bar} ${styles.glass} ${styles.fade}`}>
           {tabs.length > 1 && <ModeTabs tabs={tabs} mode={mode} links={links} onSwitch={journey ? (to) => (to === "story" ? toStory() : toExplore()) : switchMode} />}
-          {/* The Hubble frame toggle, a text button after the modes (grid spec addendum). */}
-          {frameMode && (
-            <>
-              <span className={styles.divider} aria-hidden />
-              <div className={`${styles.modes} ${styles.frames}`}>
-                <button
-                  type="button"
-                  onClick={toggleFrame}
-                  aria-label="Hubble frames"
-                  aria-pressed={frameOn}
-                  aria-keyshortcuts="H"
-                  title="Hubble frames (H)"
-                  data-testid="frame-toggle"
-                >
-                  <LuGrid3X3 aria-hidden />
-                  <span className={styles.framesLong}>Hubble frames</span>
-                  <span className={styles.framesShort}>Frames</span>
-                </button>
-              </div>
-            </>
-          )}
           <button
             ref={aboutRef}
             type="button"
@@ -1871,6 +1850,21 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           <span className={styles.wideOnly}>
             <ThemeSwitcher />
           </span>
+          {/* Story on a phone hides the view controls: the Hubble frames toggle comes up here. */}
+          {frameMode && story && (
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.labelsToggle} ${styles.phoneOnly}`}
+              onClick={toggleFrame}
+              aria-label="Hubble frames"
+              aria-pressed={frameOn}
+              aria-keyshortcuts="H"
+              title="Hubble frames (H)"
+              data-testid="frame-toggle"
+            >
+              <LuGrid3X3 aria-hidden />
+            </button>
+          )}
           {/* Phones: Search, Share and Theme fold into one menu so Back and every mode fit. */}
           <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={openInfo} />
         </div>
@@ -2056,6 +2050,21 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
               aria-pressed={labelsOn}
             >
               <LuTag aria-hidden />
+            </button>
+          )}
+          {/* The Hubble frame grid works in every mode that has it, so it sits with the view tools. */}
+          {frameMode && (
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.labelsToggle}`}
+              onClick={toggleFrame}
+              aria-label="Hubble frames"
+              aria-pressed={frameOn}
+              aria-keyshortcuts="H"
+              title="Hubble frames (H)"
+              data-testid="frame-toggle"
+            >
+              <LuGrid3X3 aria-hidden />
             </button>
           )}
           <button type="button" className={`${styles.iconButton} ${styles.spare}`} onClick={reset} aria-label="Reset view">
