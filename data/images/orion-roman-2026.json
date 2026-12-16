@@ -1,0 +1,122 @@
+{
+  "id": "orion-roman-2026",
+  "sourceId": "orion-roman-2026",
+  "title": "Orion Nebula, Roman 2026 (WFI)",
+  "target": {
+    "value": {
+      "name": "Orion Nebula",
+      "type": "star-forming region"
+    },
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Roman",
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "Wide Field Instrument (WFI)"
+    ],
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F062"
+      },
+      {
+        "id": "F106"
+      },
+      {
+        "id": "F146"
+      },
+      {
+        "id": "F213"
+      }
+    ],
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F062",
+          "color": "blue"
+        },
+        {
+          "bandId": "F106",
+          "color": "green"
+        },
+        {
+          "bandId": "F146",
+          "color": "luminosity"
+        },
+        {
+          "bandId": "F213",
+          "color": "red"
+        }
+      ]
+    },
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "releasedAt": {
+    "value": "2026-12-07",
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2026-10-08",
+      "end": "2026-10-08"
+    },
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "processing": {
+    "value": "Image processing: Joseph DePasquale, Robert Hurt, Alyssa Pagan, Dario Fadda, Maxime Rizzo",
+    "source": "https://science.nasa.gov/asset/roman/orion-nebula/",
+    "status": "verified"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 0.11,
+      "unit": "arcsec/px"
+    },
+    "source": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M912197P56F57W76FA1F75HH.jpg/jcr:content/renditions/100.jpeg",
+    "status": "verified"
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/orion.md, Validation."
+  },
+  "mock": false,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 55320,
+    "height": 57844,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 490,
+      "height": 512
+    },
+    "preview": {
+      "width": 1959,
+      "height": 2048
+    }
+  }
+}

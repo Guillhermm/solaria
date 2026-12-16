@@ -92,15 +92,15 @@ describe("the index of the real content", () => {
   const content = loadContent({ root: process.cwd(), mode: "production" });
   const index = buildSearchIndex(content);
 
-  it("holds 30 images, 4 labels and the 37 stops that land on one place (Q1)", () => {
+  it("holds 35 images, 4 labels and the 61 stops that land on one place (Q1)", () => {
     const count = (k: string) => index.entries.filter((e) => e.kind === k).length;
-    expect([count("image"), count("label"), count("stop")]).toEqual([30, 4, 37]);
+    expect([count("image"), count("label"), count("stop")]).toEqual([35, 4, 61]);
     expect(index.entries.some((e) => e.text === "Your turn" || e.text === "The Andromeda Galaxy" || e.text === "One Sun, seven bands")).toBe(false);
   });
 
   // In the page the index sits inside the RSC payload's string literal, escaped a second time.
-  it("serializes to 16 KB or less as inlined in the HTML (Q2)", () => {
-    expect(new TextEncoder().encode(JSON.stringify(JSON.stringify(index))).length).toBeLessThanOrEqual(16384);
+  it("serializes to 24 KB or less as inlined in the HTML (Q2)", () => {
+    expect(new TextEncoder().encode(JSON.stringify(JSON.stringify(index))).length).toBeLessThanOrEqual(24576);
   });
 
   it("links the four labels as Q3 lists them", () => {

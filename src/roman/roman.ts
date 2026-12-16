@@ -1,3 +1,4 @@
+import { newJourney } from "@/content/journey";
 import type { Content, ImageManifest, Source } from "@/content/types";
 import { frameCount, frameReadout, frameSidePx, hasHubbleFrame, type FrameReadout } from "@/viewer/hubble-frame";
 
@@ -11,15 +12,21 @@ export interface RomanTarget {
 // The six first images from Roman's Wide Field Instrument, in the order the /roman page lists them.
 export const ROMAN_TARGETS: readonly RomanTarget[] = [
   { title: "Carina Nebula Complex", journeySlug: "carina", imageId: "carina-roman-2026" },
-  { title: "Orion Nebula" },
-  { title: "Milky Way Core" },
-  { title: "Large Magellanic Cloud Core" },
-  { title: "Fornax A" },
-  { title: "Abell 3128" },
+  { title: "Orion Nebula", journeySlug: "orion", imageId: "orion-roman-2026" },
+  { title: "Milky Way Core", journeySlug: "milky-way-core", imageId: "milky-way-core-roman-2026" },
+  { title: "Large Magellanic Cloud Core", journeySlug: "lmc", imageId: "lmc-roman-2026" },
+  { title: "Fornax A", journeySlug: "fornax-a", imageId: "fornax-a-roman-2026" },
+  { title: "Abell 3128", journeySlug: "abell-3128", imageId: "abell-3128-roman-2026" },
 ];
 
 // Images that get the Hubble frame toggle in the viewer.
 export const ROMAN_IMAGE_IDS: readonly string[] = ROMAN_TARGETS.flatMap((t) => (t.imageId ? [t.imageId] : []));
+
+// Journeys of the collection: Home shows them in the Roman band, not in its Journeys list, and their
+// last stop links to /roman.
+export const ROMAN_JOURNEY_SLUGS: readonly string[] = ROMAN_TARGETS.flatMap((t) => (t.journeySlug ? [t.journeySlug] : []));
+
+export const isRomanJourney = (slug: string) => ROMAN_JOURNEY_SLUGS.includes(slug);
 
 // Release date of the first images (docs/science/carina.md).
 export const ROMAN_RELEASED_AT = "2026-12-07";
@@ -69,6 +76,12 @@ export const romanRows = (content: Content): RomanRow[] =>
     if (!(approved(journey) && approved(image) && journey!.imageId === t.imageId)) return { no, title: t.title, live: false };
     return { no, title: t.title, live: true, href: `/${t.journeySlug}/`, image, frame: frameGrid(image!) };
   });
+
+// The Home band's New tag: for NEW_WINDOW_DAYS from the latest live Roman Journey's publishedOn.
+export const romanIsNew = (content: Content, buildDate: string): boolean => {
+  const live = new Set(romanRows(content).flatMap((r, i) => (r.live ? [ROMAN_TARGETS[i].journeySlug] : [])));
+  return newJourney(content.journeys.filter((j) => live.has(j.slug)), buildDate) !== undefined;
+};
 
 export interface RomanHero {
   title: string;

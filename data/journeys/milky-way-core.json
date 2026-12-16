@@ -1,0 +1,157 @@
+{
+  "slug": "milky-way-core",
+  "imageId": "milky-way-core-roman-2026",
+  "title": "The heart of the Milky Way, through Roman's eyes",
+  "summary": "Six stops over Roman's first look toward the center of our galaxy, from the crowded core to a pair of eyes made of new stars.",
+  "publishedOn": "2026-12-16",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "Toward the heart of the Milky Way",
+      "body": "Roman stitched 28 fields into this view toward the center of our galaxy, about 26,000 light-years away, in October 2026, before its focus was fully tuned. It holds about 300 million stars. \n\nBlue comes from F062 (visible light) and F106, green from F158, red from F184 and F213 (infrared). Dust between us and the center dims blue light far more than red, so most stars here look orange: red often means more dust in front, not a redder star. The colors are assigned, not what your eye would see.",
+      "viewport": {
+        "x": 24376,
+        "y": 26955,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Galactic Center (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/galactic-center/"
+        },
+        {
+          "label": "NASA release, Roman reveals Milky Way's heart, home of a monster black hole",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-milky-way-heart-home-of-monster-black-hole/"
+        },
+        {
+          "label": "Roman WFI technical page",
+          "url": "https://roman.gsfc.nasa.gov/science/WFI_technical.html"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+      }
+    },
+    {
+      "id": "galactic-center",
+      "title": "The heart of the galaxy",
+      "body": "The bright orange glow at the center, a tiny speck in the full view, is the crowded core of the Milky Way, a sea of stars. Lurking unseen in the very center is a monster black hole.",
+      "viewport": {
+        "x": 19271,
+        "y": 33632,
+        "z": 11.92
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals Milky Way's heart, home of a monster black hole",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-milky-way-heart-home-of-monster-black-hole/"
+        },
+        {
+          "label": "SIMBAD, Sgr A*",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=Sgr+A*"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+      }
+    },
+    {
+      "id": "dust-strand",
+      "title": "Stars in a dust strand",
+      "body": "Near the middle of the image, new stars are buried in a tangled strand of dust.",
+      "viewport": {
+        "x": 15482,
+        "y": 28324,
+        "z": 35.75
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals Milky Way's heart, home of a monster black hole",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-milky-way-heart-home-of-monster-black-hole/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+      }
+    },
+    {
+      "id": "hb-5",
+      "title": "A planetary nebula",
+      "body": "In the upper left glows Hb 5, a planetary nebula: gas thrown off by a dying star.",
+      "viewport": {
+        "x": 9503,
+        "y": 18433,
+        "z": 59.58
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals Milky Way's heart, home of a monster black hole",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-milky-way-heart-home-of-monster-black-hole/"
+        },
+        {
+          "label": "SIMBAD, PN Hb 5",
+          "url": "https://simbad.harvard.edu/simbad/sim-id?Ident=PN+Hb+5"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+      }
+    },
+    {
+      "id": "pair-of-eyes",
+      "title": "A pair of eyes",
+      "body": "Swirls of stars glow like a pair of eyes. New stars are bursting to life in this star-forming region.",
+      "viewport": {
+        "x": 29280,
+        "y": 20307,
+        "z": 29.79
+      },
+      "sources": [
+        {
+          "label": "NASA release, Roman reveals Milky Way's heart, home of a monster black hole",
+          "url": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-reveals-milky-way-heart-home-of-monster-black-hole/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "Roman will return to part of this region again and again in its Galactic Bulge Time-Domain Survey, watching hundreds of millions of stars flicker. Remember: red here often means dust in front.",
+      "viewport": {
+        "x": 24376,
+        "y": 26955,
+        "z": 1.0
+      },
+      "sources": [
+        {
+          "label": "NASA, Galactic Center (Roman image page)",
+          "url": "https://science.nasa.gov/asset/roman/galactic-center/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-16",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/milky-way-core.md, Validation."
+  },
+  "mock": false
+}

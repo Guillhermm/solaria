@@ -11,7 +11,7 @@ import { HUBBLE_ACS_SIDE_ARCSEC } from "@/viewer/hubble-frame";
 import { formatInt } from "@/viewer/view";
 import styles from "./page.module.css";
 
-const TITLE = "Roman's first images";
+const TITLE = "Roman’s first images";
 const DESCRIPTION =
   "The first images from NASA's Roman Space Telescope, each cut into squares the size of one Hubble frame: a comparison of sky area only.";
 
@@ -121,12 +121,13 @@ const Roman = () => {
     <article className={styles.page}>
       <header className={styles.intro}>
         <div>
-          <p className={styles.eyebrow}>Collection · Nancy Grace Roman Space Telescope</p>
+          <p className={styles.eyebrow}>Collections</p>
           <h1 className={styles.title}>{TITLE}</h1>
         </div>
         <div>
           <p className={styles.lede}>
-            Six of the first images from Roman&rsquo;s Wide Field Instrument, one Journey planned for each. Every square on them is the
+            Six of the first images from NASA&rsquo;s Nancy Grace Roman Space Telescope, taken with its Wide Field Instrument, one
+            Journey for each. Every square on them is the
             patch of sky one Hubble ACS frame nominally covers (202″ × 202″). It compares sky area only: not detail, not sharpness, not color.
           </p>
           <dl className={styles.stats}>
@@ -158,12 +159,12 @@ const Roman = () => {
 
       <section className={styles.list} aria-labelledby="images-title">
         <h2 id="images-title" className={styles.section}>
-          The six images
+          The six journeys
         </h2>
         <div className={styles.head} aria-hidden>
           <span>No.</span>
           <span>Frame</span>
-          <span>Journey</span>
+          <span>Name</span>
           <span>Sky area</span>
           <span>Size</span>
           <span />

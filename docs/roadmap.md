@@ -167,7 +167,7 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | J-04 | Deep field Journey: one field seen by Hubble and by Webb (for example SMACS 0723), a band comparison in the Pillars pattern, with lensed galaxies; sources and terms not yet checked | planned |
 | J-05 | Jupiter Journey: the Great Red Spot shrinking across years in Hubble's OPAL (Outer Planets Atmospheres Legacy) maps, as a Compare across dates. Built as ten maps from 2015 to 2025 rolled to put the spot at the center, in a new Timeline mode, with a 2015 and 2025 Compare (`docs/science/jupiter-grs.md`); its tiles reach R2 when the sync workflow is run | done |
 | J-07 | Carina Nebula complex Journey from Roman's Wide Field Instrument (1.3 Gpx print TIFF, cut by the native libvips path), seven stops (`docs/science/carina.md`); its tiles reach R2 when the sync workflow is run | done |
-| J-08 | Journeys for the other five first Roman images (Orion Nebula, Milky Way Core, Large Magellanic Cloud Core, Fornax A, Abell 3128), listed as Planned on `/roman/` | planned |
+| J-08 | Journeys for the other five first Roman images (Orion Nebula, Milky Way Core, Large Magellanic Cloud Core, Fornax A, Abell 3128; `docs/science/<slug>.md`), live on `/roman/` | done |
 | J-06 | Mars dust storm Journey: the 2018 global dust storm, before and during, as a Compare; needs a pair with comparable geometry; sources and terms not yet checked | planned |
 | F-01 | Kiosk mode: attract loop, idle reset, no links out | done |
 | F-02 | Detail of the week, rotated at build time (rebuilt weekly by W-01) | done |

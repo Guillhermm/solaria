@@ -20,6 +20,8 @@ const field = <T>(label: string, claim: Claim<T> | undefined, values: (v: T) => 
   return list.length ? [{ label, values: list, draft: claim.status === "unverified" }] : [];
 };
 
+const LUMINOSITY = "luminosity";
+
 const filters = (image: ImageManifest): InfoField[] => {
   const mapping = image.colorMapping.value;
   const colorOf = (bandId: string) =>
@@ -27,6 +29,8 @@ const filters = (image: ImageManifest): InfoField[] => {
   const draft = image.bands.status === "unverified" || image.colorMapping.status === "unverified";
   const bands = image.bands.value.map((b) => {
     const color = colorOf(b.id);
+    // "luminosity" is a layer, not a hue (NASA's term for Roman's F146): never "shown as" a color.
+    if (color === LUMINOSITY) return `${b.id}: luminosity (brightness layer)`;
     return color ? `${b.id} shown as ${color}` : b.id;
   });
   const whole =

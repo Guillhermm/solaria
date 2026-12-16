@@ -26,6 +26,7 @@ import {
   LuPlus,
   LuRotateCcw,
   LuShare,
+  LuGrid3X3,
   LuSquareDashed,
   LuTag,
   LuX,
@@ -63,8 +64,8 @@ import { fitScale, formatInt, zoomCaps, formatZoom, homeView, osdFromView, type 
 import { DWELL_MS, storySearch1 } from "@/kiosk/kiosk";
 import { useAttract, useKiosk } from "@/kiosk/useKiosk";
 import { labelView, parseLabelsParam } from "@/viewer/labels";
-import { frameSidePx, hasHubbleFrame } from "@/viewer/hubble-frame";
-import { ROMAN_IMAGE_IDS } from "@/roman/roman";
+import { type FrameState, frameSidePx, hasHubbleFrame, nextFrameState } from "@/viewer/hubble-frame";
+import { isRomanJourney, ROMAN_IMAGE_IDS } from "@/roman/roman";
 import { drawRuler } from "./drawRuler";
 import FeatureLabels, { type LabelPainter } from "./FeatureLabels";
 import { type FramePainter, HubbleBox, HubbleGrip, HubbleReadout, useHubbleFrame } from "./HubbleFrame";
@@ -231,6 +232,9 @@ const BLINK_MS = 800;
 
 const NO_INDEX: SearchIndex = { entries: [], places: [], example: "" };
 
+// The last stop of a Roman Journey leads to the whole collection.
+const ROMAN_COLLECTION = { href: "/roman/", label: "See all of Roman\u2019s first images" };
+
 const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets = NO_SETS, labels = NO_LABELS, labelStops = NO_STOPS, nextJourney, search = NO_INDEX, compareFrom, storySlug, stopPairs = NO_PAIRS }: ExploreProps) => {
   const rootRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -373,7 +377,10 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
   // movable in Explore, absent from the other modes. Off until asked for.
   const hasFrame = hasHubbleFrame(image, ROMAN_IMAGE_IDS);
   const frameMode = hasFrame && (story || mode === "explore");
-  const [frameOn, setFrameOn] = useState(false);
+  // off -> square -> grid -> off, on the one toggle and H (grid spec, 2026-12-16).
+  const [frameState, setFrameState] = useState<FrameState>("off");
+  const frameOn = frameState !== "off";
+  const frameGrid = frameState === "grid";
   const frameShown = frameMode && frameOn && viewerReady;
   const framePainterRef = useRef<FramePainter | null>(null);
   const frame = useHubbleFrame({
@@ -381,6 +388,8 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     height: image.tiles.height,
     sidePx: hasFrame ? frameSidePx(image.pixelScale!.value.value) : 1,
     movable: !story,
+    grid: frameGrid,
+    hover: !kiosk,
   });
   const toggleFrameRef = useRef<() => void>(() => {});
 
@@ -778,6 +787,12 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             if (flying) fly(held, afterFlight ?? undefined, true);
             else fitImageBounds(viewBounds(held, size, viewerPx(), Infinity), 0);
           } else if (fitted) opened.viewport.goHome(true);
+          // New margins move the image on screen even where center and zoom keep their values
+          // (a readout card stacking under the credit reframes a Story stop at once).
+          // OpenSeadragon places its tiles only when those values change, so the tiles stayed put
+          // while the rulers and markers moved: have every image place its tiles again, and draw.
+          for (let i = 0; i < opened.world.getItemCount(); i++) (opened.world.getItemAt(i) as unknown as { _needsUpdate: boolean })._needsUpdate = true;
+          opened.forceRedraw();
         }
         schedule();
       };
@@ -1402,22 +1417,29 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     announce(on ? "Feature labels shown" : "Feature labels hidden");
   }, [labelsOn, writeLabelsUrl, announce]);
 
-  const { paint: paintFrame, reset: resetFrame, boxRef: frameBoxRef, gripRef: frameGripRef, readoutRef: frameReadoutRef, gripHandlers: frameGripHandlers } = frame;
+  const { paint: paintFrame, reset: resetFrame, boxRef: frameBoxRef, gridRef: frameGridRef, dimRef: frameDimRef, cellRef: frameCellRef, gripRef: frameGripRef, readoutRef: frameReadoutRef, gripHandlers: frameGripHandlers } = frame;
   const toggleFrame = useCallback(() => {
     if (!frameMode) return;
-    const on = !frameOn;
-    setFrameOn(on);
-    announce(on ? "Hubble frame shown" : "Hubble frame hidden");
-  }, [frameMode, frameOn, announce]);
+    const next = nextFrameState(frameState);
+    setFrameState(next);
+    announce(next === "square" ? "Hubble frame shown" : next === "grid" ? "Hubble frame grid shown" : "Hubble frame hidden");
+  }, [frameMode, frameState, announce]);
+  // A kiosk's attract loop starts every visitor with the frame off (set while rendering, the
+  // React pattern for state that follows a changed value).
+  const [attractSeen, setAttractSeen] = useState(attract);
+  if (attract !== attractSeen) {
+    setAttractSeen(attract);
+    if (attract) setFrameState("off");
+  }
   useLayoutEffect(() => {
     toggleFrameRef.current = toggleFrame;
   });
-  // Shown, it paints from the next frame on; hidden, it opens centered in the view next time.
+  // Shown, it paints from the next frame on (the square or the grid, whichever just mounted).
   useEffect(() => {
     framePainterRef.current = frameShown ? paintFrame : null;
     if (frameShown) cameraRef.current?.schedule();
     else resetFrame();
-  }, [frameShown, paintFrame, resetFrame]);
+  }, [frameShown, frameGrid, paintFrame, resetFrame]);
 
   // The readout card stacked under the credit is a margin of Story's view: its size, its move to
   // the top right and its leaving all frame the stop again.
@@ -1759,7 +1781,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
       )}
 
       {/* The Hubble frame sits under the stop markers, so a stop's chip stays readable over its edge. */}
-      {frameShown && <HubbleBox boxRef={frameBoxRef} />}
+      {frameShown && <HubbleBox boxRef={frameBoxRef} gridRef={frameGridRef} dimRef={frameDimRef} cellRef={frameCellRef} grid={frameGrid} />}
 
       {/* Placed every frame by paint(); they never take a gesture from the image. */}
       {story && journey && (
@@ -1814,6 +1836,28 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         )}
         <div className={`${styles.bar} ${styles.glass} ${styles.fade}`}>
           {tabs.length > 1 && <ModeTabs tabs={tabs} mode={mode} links={links} onSwitch={journey ? (to) => (to === "story" ? toStory() : toExplore()) : switchMode} />}
+          {/* The Hubble frame toggle, a text button after the modes (grid spec addendum). */}
+          {frameMode && (
+            <>
+              <span className={styles.divider} aria-hidden />
+              <div className={`${styles.modes} ${styles.frames}`}>
+                <button
+                  type="button"
+                  onClick={toggleFrame}
+                  aria-label={`Hubble frames: ${frameState}`}
+                  data-on={frameOn || undefined}
+                  aria-keyshortcuts="H"
+                  title={`Hubble frames: ${frameState} (H)`}
+                  data-testid="frame-toggle"
+                >
+                  {frameGrid ? <LuGrid3X3 aria-hidden /> : <LuSquareDashed aria-hidden />}
+                  <span className={styles.framesLong}>Hubble frames</span>
+                  <span className={styles.framesShort}>Frames</span>
+                  {frameOn && <span className={styles.framesState}>· {frameGrid ? "Grid" : "Square"}</span>}
+                </button>
+              </div>
+            </>
+          )}
           <button
             ref={aboutRef}
             type="button"
@@ -1835,20 +1879,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           <span className={styles.wideOnly}>
             <ThemeSwitcher />
           </span>
-          {/* Story on a phone hides the view controls: the Hubble frame toggle comes up here. */}
-          {frameMode && story && (
-            <button
-              type="button"
-              className={`${styles.iconButton} ${styles.labelsToggle} ${styles.phoneOnly}`}
-              onClick={toggleFrame}
-              aria-label="Hubble frame"
-              aria-pressed={frameOn}
-              aria-keyshortcuts="H"
-              title="Hubble frame (H)"
-            >
-              <LuSquareDashed aria-hidden />
-            </button>
-          )}
           {/* Phones: Search, Share and Theme fold into one menu so Back and every mode fit. */}
           <MoreMenu onSearch={(opener) => searchOpenRef.current?.(opener)} onShare={kiosk ? undefined : share} onAbout={openInfo} />
         </div>
@@ -1937,7 +1967,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             {info.credit}
           </p>
         )}
-        {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="card" className={styles.glass} />}
+        {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="card" className={styles.glass} grid={frameGrid} />}
         <div className={styles.toasts} role="status" data-testid="toasts">
           {toast && (
             <div className={`${styles.toast} ${styles.glass}`}>
@@ -1984,7 +2014,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             </button>
           )}
           {/* Phones: the Hubble frame readout rides in the header row. */}
-          {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="grip" />}
+          {frameShown && <HubbleReadout readoutRef={frameReadoutRef} variant="grip" grid={frameGrid} />}
           {/* Timeline on a phone: "What differs?" rides in the header row, in every sheet state. */}
           {timeRail && !story && lightShown && lightShown.set.whatDiffers.trim() !== "" && (
             <span className={styles.gripDiffers}>
@@ -2036,19 +2066,6 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
               <LuTag aria-hidden />
             </button>
           )}
-          {frameMode && (
-            <button
-              type="button"
-              className={`${styles.iconButton} ${styles.labelsToggle}`}
-              onClick={toggleFrame}
-              aria-label="Hubble frame"
-              aria-pressed={frameOn}
-              aria-keyshortcuts="H"
-              title="Hubble frame (H)"
-            >
-              <LuSquareDashed aria-hidden />
-            </button>
-          )}
           <button type="button" className={`${styles.iconButton} ${styles.spare}`} onClick={reset} aria-label="Reset view">
             <LuRotateCcw aria-hidden />
           </button>
@@ -2079,7 +2096,14 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           )}
         </div>
 
-        <div ref={overviewRef} className={`${styles.overview} ${styles.glass} ${styles.fade}`} data-testid="overview">
+        {/* Story on a stop that fits the whole image: the mini-map repeats the view, so the
+            desktop card steps aside (it came over the image's core on tall images at 1024). */}
+        <div
+          ref={overviewRef}
+          className={`${styles.overview} ${styles.glass} ${styles.fade}`}
+          data-testid="overview"
+          data-fit-stop={(story && !paused && journey && journey.stops[stop]?.viewport.z <= 1) || undefined}
+        >
           <p className={styles.overviewHead}>
             <span>Overview</span>
             <span className={styles.size}>
@@ -2110,6 +2134,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
           <div id={storyId} className={styles.story}>
             <StoryPanel journey={journey} index={stop} seen={seen} mission={mission} onGo={goTo} onExplore={toExplore} collapsed={sheet === "min"}
               compare={compareFrom && { href: compareHref(journey.imageId, compareFrom.pair, journey.stops[stop].viewport), label: `Compare ${compareFrom.headline}`, onFollow: followCompare }}
+              collection={isRomanJourney(journey.slug) ? ROMAN_COLLECTION : undefined}
             />
           </div>
         )}
@@ -2166,7 +2191,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
         />
       )}
 
-      {frameShown && !story && <HubbleGrip gripRef={frameGripRef} handlers={frameGripHandlers} />}
+      {frameShown && !story && !frameGrid && <HubbleGrip gripRef={frameGripRef} handlers={frameGripHandlers} />}
 
       <div className={styles.progress} aria-hidden />
 

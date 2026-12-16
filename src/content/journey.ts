@@ -22,6 +22,11 @@ export const newJourney = <J extends Dated>(journeys: readonly J[], buildDate: s
 export const isNew = (journey: Dated, journeys: readonly Dated[], buildDate: string) =>
   newJourney(journeys, buildDate)?.slug === journey.slug;
 
+// Home's Journeys list leaves out the Journeys Home shows elsewhere (the Roman band, design.md 16).
+// The New Journey is chosen among the listed ones only: pass this list to newJourney, isNew and homeOrder.
+export const listedOnHome = <J extends { slug: string }>(ordered: readonly J[], shownElsewhere: readonly string[]): J[] =>
+  ordered.filter((j) => !shownElsewhere.includes(j.slug));
+
 // Home's order: the New Journey first, the rest in the order given.
 export const homeOrder = <J extends Dated>(ordered: readonly J[], buildDate: string): J[] => {
   const fresh = newJourney(ordered, buildDate);

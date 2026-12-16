@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { Content } from "@/content/types";
 import { frameSidePx } from "@/viewer/hubble-frame";
 import { carinaImage, carinaJourney, romanContent } from "./__fixtures__/roman";
-import { ROMAN_IMAGE_IDS, ROMAN_TARGETS, frameGrid, romanHero, romanRows } from "./roman";
+import { ROMAN_IMAGE_IDS, ROMAN_TARGETS, frameGrid, romanHero, romanIsNew, romanRows } from "./roman";
 
 const inReview = { status: "in-review", date: null, notes: "" } as const;
 
 describe("ROMAN_TARGETS", () => {
-  it("lists the six first images in order, with only Carina wired to a Journey and an image", () => {
+  it("lists the six first images in order, each wired to a Journey and an image", () => {
     expect(ROMAN_TARGETS.map((t) => t.title)).toEqual([
       "Carina Nebula Complex",
       "Orion Nebula",
@@ -17,8 +17,30 @@ describe("ROMAN_TARGETS", () => {
       "Abell 3128",
     ]);
     expect(ROMAN_TARGETS[0]).toEqual({ title: "Carina Nebula Complex", journeySlug: "carina", imageId: "carina-roman-2026" });
-    expect(ROMAN_TARGETS.slice(1).every((t) => !t.journeySlug && !t.imageId)).toBe(true);
-    expect(ROMAN_IMAGE_IDS).toEqual(["carina-roman-2026"]);
+    expect(ROMAN_TARGETS.map((t) => [t.journeySlug, t.imageId])).toEqual([
+      ["carina", "carina-roman-2026"],
+      ["orion", "orion-roman-2026"],
+      ["milky-way-core", "milky-way-core-roman-2026"],
+      ["lmc", "lmc-roman-2026"],
+      ["fornax-a", "fornax-a-roman-2026"],
+      ["abell-3128", "abell-3128-roman-2026"],
+    ]);
+    expect(ROMAN_IMAGE_IDS).toHaveLength(6);
+  });
+});
+
+describe("romanIsNew", () => {
+  it("is New from the latest live Roman Journey's publishedOn through day 30, then not", () => {
+    const content = romanContent({ journeys: [carinaJourney({ publishedOn: "2026-12-16" })] });
+    expect(romanIsNew(content, "2026-12-16")).toBe(true);
+    expect(romanIsNew(content, "2027-01-15")).toBe(true);
+    expect(romanIsNew(content, "2027-01-16")).toBe(false);
+    expect(romanIsNew(content, "2026-12-15")).toBe(false);
+  });
+
+  it("ignores a Journey that is not live, and one without a date", () => {
+    expect(romanIsNew(romanContent({ journeys: [carinaJourney({ publishedOn: "2026-12-16", validation: inReview })] }), "2026-12-16")).toBe(false);
+    expect(romanIsNew(romanContent({ journeys: [carinaJourney({ publishedOn: undefined })] }), "2026-12-16")).toBe(false);
   });
 });
 

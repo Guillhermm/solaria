@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { frameSidePx } from "@/viewer/hubble-frame";
-import { type FrameProjection, HubbleBox, HubbleGrip, HubbleReadout, readoutSentence, readoutUnit, useHubbleFrame } from "./HubbleFrame";
+import { coveredArea, type FrameProjection, HubbleBox, pickPlace, HubbleGrip, HubbleReadout, readoutSentence, readoutUnit, useHubbleFrame } from "./HubbleFrame";
 
 // Carina: 45 680 x 28 406 px at 0.110 arcsec/px, so one frame is 1 836 px on a side.
 const W = 45680;
@@ -17,17 +17,17 @@ const projection = (view: FrameProjection["view"], scale: number): FrameProjecti
 });
 
 const painter: { paint?: (p: FrameProjection) => void } = {};
-const Harness = ({ movable }: { movable: boolean }) => {
-  const { paint, boxRef, gripRef, readoutRef, gripHandlers } = useHubbleFrame({ width: W, height: H, sidePx: SIDE, movable });
+const Harness = ({ movable, grid = false }: { movable: boolean; grid?: boolean }) => {
+  const { paint, boxRef, gridRef, gripRef, readoutRef, gripHandlers } = useHubbleFrame({ width: W, height: H, sidePx: SIDE, movable, grid });
   useEffect(() => {
     painter.paint = paint;
   }, [paint]);
   return (
     <main>
-      <HubbleBox boxRef={boxRef} />
-      <HubbleReadout readoutRef={readoutRef} variant="card" />
-      <HubbleReadout readoutRef={readoutRef} variant="grip" />
-      {movable && <HubbleGrip gripRef={gripRef} handlers={gripHandlers} />}
+      <HubbleBox boxRef={boxRef} gridRef={gridRef} grid={grid} />
+      <HubbleReadout readoutRef={readoutRef} variant="card" grid={grid} />
+      <HubbleReadout readoutRef={readoutRef} variant="grip" grid={grid} />
+      {movable && !grid && <HubbleGrip gripRef={gripRef} handlers={gripHandlers} />}
     </main>
   );
 };
@@ -47,6 +47,10 @@ describe("readout copy", () => {
     expect(readoutSentence({ value: "7.2", singular: false })).toBe("This view covers the sky area of about 7.2 Hubble (ACS) frames.");
     expect(readoutSentence({ value: "1", singular: true })).toBe("This view covers the sky area of about 1 Hubble (ACS) frame.");
     expect(readoutSentence({ value: "1/4", singular: true })).toBe("This view covers the sky area of about 1/4 of a Hubble frame.");
+    expect(readoutSentence({ value: "380", singular: false }, true)).toBe(
+      "This view covers the sky area of about 380 Hubble (ACS) frames (incl. black edges).",
+    );
+    expect(readoutSentence({ value: "1/4", singular: true }, true)).toBe("This view covers the sky area of about 1/4 of a Hubble frame (incl. black edges).");
     expect(readoutUnit({ value: "2.9", singular: false }, true)).toBe("Hubble frames");
     expect(readoutUnit({ value: "1/4", singular: true }, true)).toBe("of a Hubble frame");
   });
@@ -87,6 +91,31 @@ describe("HubbleFrame", () => {
     // Half of this view hangs off the left edge.
     paint(projection({ x: -2500, y: 0, width: 5000, height: 3000 }, 0.1));
     expect(card().dataset.value).toBe("2.2");
+  });
+
+  it("qualifies the count with the black edges only while the view reaches the image's outer edge", () => {
+    render(<Harness movable />);
+    const grip = screen.getByTestId("hubble-readout-grip");
+    const edges = grip.querySelector<HTMLElement>("[data-part=edges]")!;
+    const live = card().querySelector("[aria-live=polite]")!;
+    paint(projection(view, 0.1));
+    expect(card().querySelector("[data-part=sentence]")!.textContent).not.toContain("black edges");
+    expect(edges.hidden).toBe(true);
+    expect(card().hasAttribute("data-edges")).toBe(false);
+    // The whole image, with margins around it.
+    paint(projection({ x: -1000, y: -1000, width: W + 2000, height: H + 2000 }, 0.02));
+    expect(card().querySelector("[data-part=sentence]")!.textContent).toBe(
+      "This view covers the sky area of about 380 Hubble (ACS) frames (incl. black edges).",
+    );
+    expect(edges.hidden).toBe(false);
+    expect(grip.textContent).toContain("Hubble frames (incl. black edges)");
+    act(() => vi.advanceTimersByTime(700));
+    expect(live.textContent).toBe("This view covers the sky area of about 380 Hubble (ACS) frames (incl. black edges).");
+    // Touching one edge is enough; a view wholly off the image counts nothing to qualify.
+    paint(projection({ x: W - 5000, y: 10000, width: 5000, height: 3000 }, 0.1));
+    expect(card().hasAttribute("data-edges")).toBe(true);
+    paint(projection({ x: W + 10, y: 0, width: 5000, height: 3000 }, 0.1));
+    expect(card().hasAttribute("data-edges")).toBe(false);
   });
 
   it("reads a fraction of a frame and says when the view is inside it", () => {
@@ -133,5 +162,59 @@ describe("HubbleFrame", () => {
     paint({ ...projection(view, 0.1), anchor: { x: 12000, y: 12000 } });
     expect(box().dataset.cx).toBe("12000");
     expect(box().dataset.cy).toBe("12000");
+  });
+});
+
+describe("HubbleFrame grid", () => {
+  it("draws the image's grid as one path, no square, tag or grip, and the legend in the card", () => {
+    render(<Harness movable grid />);
+    // 1 836 px cells at 0.02 screen px per image px are 37 px on screen: full opacity.
+    paint(projection({ x: 0, y: 0, width: W, height: H }, 0.02));
+    expect(screen.queryByTestId("hubble-frame")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Move the Hubble frame" })).toBeNull();
+    const path = screen.getByTestId("hubble-grid-lines");
+    // 45 680 / 1 836.4 = 24.9: 24 vertical lines; 28 406 / 1 836.4 = 15.5: 15 horizontal ones.
+    expect(path.getAttribute("d")!.match(/V/g)).toHaveLength(24);
+    expect(path.getAttribute("d")!.match(/H/g)).toHaveLength(15);
+    expect(path.style.strokeOpacity).toBe("0.3");
+    expect(screen.getByTestId("hubble-legend").textContent).toBe("= 1 Hubble (ACS) frame");
+    expect(screen.getByTestId("hubble-cell-glyph")).toBeTruthy();
+    // The count is the same as the square's.
+    expect(card().dataset.value).toBe("380");
+  });
+
+  it("fades out where a cell is 12 px or less on screen, and hides the square's inside note", () => {
+    render(<Harness movable grid />);
+    paint(projection({ x: 0, y: 0, width: W, height: H }, 0.006));
+    expect(screen.getByTestId("hubble-grid-lines").style.strokeOpacity).toBe("0");
+    paint(projection({ x: 12000, y: 11000, width: 500, height: 300 }, 2));
+    expect(card().querySelector<HTMLElement>("[data-part=inside]")!.hidden).toBe(true);
+  });
+
+  it("has no legend or glyph in the square state", () => {
+    render(<Harness movable />);
+    expect(screen.queryByTestId("hubble-legend")).toBeNull();
+    expect(screen.queryByTestId("hubble-cell-glyph")).toBeNull();
+    expect(screen.queryByTestId("hubble-grid")).toBeNull();
+  });
+});
+
+describe("readout card placement", () => {
+  const box = (left: number, top: number, w: number, h: number) => ({ left, top, right: left + w, bottom: top + h });
+  it("counts the area within 8 px of each obstacle", () => {
+    expect(coveredArea(box(0, 0, 100, 100), [box(200, 0, 50, 50)])).toBe(0);
+    expect(coveredArea(box(0, 0, 100, 100), [box(104, 0, 50, 50)])).toBe(4 * 58);
+  });
+
+  it("takes the first place clear of every obstacle, else the least covered", () => {
+    const aside = box(600, 80, 272, 120);
+    const stacked = box(12, 150, 272, 120);
+    const controls = box(800, 190, 44, 220);
+    const overview = box(12, 260, 300, 120);
+    expect(pickPlace([aside, stacked], [])).toBe(0);
+    expect(pickPlace([aside, stacked], [controls])).toBe(1);
+    expect(pickPlace([aside, stacked], [overview])).toBe(0);
+    // Both covered: the stacked card covers 20 x 272 px of the overview, the aside 72 x 30.
+    expect(pickPlace([aside, stacked], [controls, box(12, 262, 300, 120)])).toBe(0);
   });
 });

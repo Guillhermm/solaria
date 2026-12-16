@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import HomeHero from "@/components/home/HomeHero";
 import InstrumentKey from "@/components/home/InstrumentKey";
 import JourneyIndex, { type JourneyEntry } from "@/components/home/JourneyIndex";
+import RomanBand from "@/components/home/RomanBand";
 import WeeklyDetail from "@/components/home/WeeklyDetail";
-import { HERO_SLUG, homeOrder, isNew } from "@/content/journey";
+import { HERO_SLUG, homeOrder, isNew, listedOnHome } from "@/content/journey";
 import { getContent } from "@/content/load";
 import { resolveTileBase } from "@/content/tiles";
 import { orderJourneys } from "@/kiosk/kiosk";
 import { aimableStops, lensField } from "@/home/lens";
 import { homeCard } from "@/seo/home-card";
+import { ROMAN_JOURNEY_SLUGS, romanIsNew, romanRows } from "@/roman/roman";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/seo/seo";
 import { weeklyCard } from "@/weekly/card";
 import { buildDate } from "@/weekly/pick";
@@ -20,12 +22,14 @@ const entries = (): JourneyEntry[] => {
   const { journeys, images, sources, bandSets } = getContent();
   const today = buildDate(process.env, new Date());
   const ordered = orderJourneys(journeys, images);
+  // The Roman Journeys are in the Roman band and on /roman, not in the list, and never New here.
+  const listed = listedOnHome(ordered, ROMAN_JOURNEY_SLUGS);
   return ordered.flatMap((journey) => {
     // A Journey through a band set shows the band it opens on.
     const image = images.find((i) => i.id === (journey.stops[0]?.band ?? journey.imageId));
     const source = image && sources.find((s) => s.id === image.sourceId);
     const timeline = bandSets.find((b) => b.id === journey.bandSetId)?.axis === "date";
-    return image && source ? [{ journey, image, source, timeline, isNew: isNew(journey, ordered, today) }] : [];
+    return image && source ? [{ journey, image, source, timeline, isNew: isNew(journey, listed, today) }] : [];
   });
 };
 
@@ -38,7 +42,8 @@ const Home = () => {
   // The hero stays on Andromeda (HERO_SLUG), else the first Journey; the index leads with the New one.
   const first = list.find((e) => e.journey.slug === HERO_SLUG) ?? list[0];
   const today = buildDate(process.env, new Date());
-  const indexed = homeOrder(list.map((e) => e.journey), today).map((j) => list.find((e) => e.journey === j)!);
+  const listed = listedOnHome(list.map((e) => e.journey), ROMAN_JOURNEY_SLUGS);
+  const indexed = homeOrder(listed, today).map((j) => list.find((e) => e.journey === j)!);
   const aimable = first ? aimableStops(first.journey.stops) : [];
   // design.md 15.3, W3: the week of the build; the card changes only when the site is rebuilt.
   const weekly = weeklyCard(getContent(), today);
@@ -57,6 +62,7 @@ const Home = () => {
       ) : (
         <h1 className={styles.plainTitle}>Fly into one giant image.</h1>
       )}
+      <RomanBand rows={romanRows(getContent())} tileBaseUrl={tileBaseUrl} isNew={romanIsNew(getContent(), today)} />
       <JourneyIndex entries={indexed} tileBaseUrl={tileBaseUrl} />
       {weekly && <WeeklyDetail card={weekly} tileBaseUrl={tileBaseUrl} />}
       {first && aimable.length > 0 && (

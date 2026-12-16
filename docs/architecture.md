@@ -145,6 +145,8 @@ export const getContent = (): Content; // root = process.cwd(), mode from NODE_E
   tested in `src/home/lens.ts`: the field is the stop's own zoom (side = fit side / z, so the
   readout zoom equals the Journey's), the level is the coarsest with 680 device pixels
   across, and tiles are placed in percent, so the first stop's lens is in the static HTML.
+  Under the hero, the Roman band (`RomanBand.tsx`) while a Roman Journey is live, then the
+  Journeys index without the Roman Journeys.
 - Route groups: `src/app/(site)/` holds Home with the site header and footer;
   `src/app/(viewer)/[slug]/` is the full-bleed viewer page with neither.
 
@@ -760,8 +762,10 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
   0 to 30 days after it (`NEW_WINDOW_DAYS`, inclusive; the first in the list wins a tie). When a
   newer Journey appears the previous one loses the tag at once. `newJourney`, `isNew` and
   `homeOrder` in `src/content/journey.ts` decide it, at build time, not in the browser, so the tag
-  can linger up to one weekly rebuild past day 30. Home lists the New Journey first and the rest in
-  the usual order (`orderJourneys`); the kiosk order is unchanged.
+  can linger up to one weekly rebuild past day 30. Home's index leaves out the Roman Journeys
+  (`listedOnHome` with `ROMAN_JOURNEY_SLUGS`; they show in the Roman band instead), and the New
+  Journey is chosen among the listed ones only. It lists the New Journey first and the rest in
+  the usual order (`orderJourneys`); the kiosk order, search and the sitemap are unchanged.
 
 - A stop may carry `related: { label, url, note }`: a link to a companion app, drawn by
   `StoryPanel` as a card under the stop's sources (an `OutLink`, so it opens in a new tab and is
@@ -982,12 +986,12 @@ the libvips `dzsave` docs and source (`libvips/foreign/dzsave.c`, master) and pa
   levels 0, 1 and 4 (heights 155, 309, 2468 against 154, 308, 2467).
 - Disk on the runner: 1.0 GB PNG + 5.0 GB `.v` + at most 1.25 GB level file + 0.9 GB tiles, about
   8.2 GB, under 14 GB, so CI cuts it whole; the piecewise step 4 only applies on this Mac.
+  (Superseded 2026-12-16 for originals in a sequential format: section 12 reads them without
+  the `.v` copy.)
 - Tests: a pure function that builds the `vips` argument lists per level (unit, no vips); the
   CLI behind an injected runner, as `decode` is in `build-tiles`; one integration test, skipped
   when `vips` is absent, cutting a small odd-sized PNG (e.g. 1001 x 237, levels where round and
   ceil differ) and checking every tile's size against `levelSize` and `tileCount` with the
-  (Superseded 2026-12-16 for originals in a sequential format: section 12 reads them without
-  the `.v` copy.)
   existing tile-tree check. Pixels may differ slightly from wasm-vips (different libvips
   version); sizes may not.
 
@@ -1199,15 +1203,33 @@ the ones in the repository today.
   `build-tiles -- carina-roman-2026 --write-manifest`; the original is over 200 Mpx and has no
   `crop`, so `tileImage` cuts it with the native libvips path (section 12), and "Sync tiles to R2"
   offers it. Pixel scale 0.110 arcsec/px comes from the AVM WCS in the TIFF's XMP
-  (Spatial.Scale 3.0556e-5 deg/px), read by the mathematician. Being the largest Journey image,
-  it leads Home's order (K5): the Journeys index and the kiosk loop start on it, while the
-  Home hero and the search example stay on Andromeda (`HERO_SLUG` in `src/content/journey.ts`).
+  (Spatial.Scale 3.0556e-5 deg/px), read by the mathematician. The Roman images are the largest
+  Journey images, so they lead Home's order (K5, Orion first since the six Roman Journeys went
+  live): the kiosk loop starts on them, while the Home hero and the search
+  example stay on Andromeda (`HERO_SLUG` in `src/content/journey.ts`). Roman Journeys are in Home's
+  Roman band, not in the Journeys index, and never take the New tag: New is the latest among
+  the listed (non-Roman) Journeys.
 - Hubble frame (`src/viewer/hubble-frame.ts`, `src/components/explore/HubbleFrame.tsx`): on a
   Roman image with an angular pixel scale, the frame button (or `H` with the viewer focused)
   draws one Hubble ACS/WFC field (202 arcsec a side) to scale and a readout of the view's sky
   area in those frames. Explore lets the user move it (grip, drag or arrow keys); Story holds it
-  on the stop. It compares sky area only.
+  on the stop. It compares sky area only. The count is of the image rectangle, so whenever the
+  view reaches the image's outer edge (`reachesEdge`) it includes the mosaics' black no-data
+  blocks and the readout says "(incl. black edges)".
+  The toggle and `H` cycle off, square, grid (`nextFrameState`); the grid is one SVG path
+  (`gridPath`, faded by `gridOpacity`) redrawn by the same painter, with the desktop hover
+  (`cellAt`, `hoverOn`) on a passive `pointermove`; the toggle sits after the Mode tabs; the
+  readout card's place comes from `pickPlace`, design.md 16.1. In Story the
+  desktop overview card hides on fit stops (`data-fit-stop`).
+- Info panel filters (`src/viewer/info.ts`): a band mapped to a color reads "F475W shown as
+  blue"; a band whose mapping color is `luminosity` (Roman's F146, a luminosity layer, not a
+  hue) reads "F146: luminosity (brightness layer)". No UI draws a mapping color as a swatch.
+- The other five Roman Journeys (`orion`, `milky-way-core`, `lmc`, `fornax-a`, `abell-3128`; images `<slug>-roman-2026`, `docs/science/<slug>.md`) went live on 2026-12-16 after the science gate, with the same record shape as Carina; the Milky Way file is NASA's 50% version (0.22"/px). Their ids are in the Sync tiles to R2 workflow options.
 - `/roman/` (`src/app/(site)/roman/`, `src/roman/roman.ts`): the six first Roman images, each
-  row live once its approved Journey and image are in the content, else "Planned" (only
-  Carina is live); a hero gridded in Hubble frames, and the yardstick explained. It is in the
+  row live once its approved Journey and image are in the content, else "Planned" (all six
+  are live since 2026-12-16); a hero gridded in Hubble frames, and the yardstick explained. It is in the
   sitemap.
+- Roman band on Home (`src/components/home/RomanBand.tsx`, `docs/design.md` section 16): a
+  card per target from `romanRows`, rendered while at least one is live, linking `/roman/`.
+  The header nav links `/roman/` ("Nancy Grace Roman's Collection"), the band's New tag comes from `romanIsNew`, and `StoryPanel` shows "See all of Roman's first images" on
+  the last stop of a Journey in `ROMAN_JOURNEY_SLUGS` (its `collection` prop, set by `Explore`).

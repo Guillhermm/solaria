@@ -45,3 +45,26 @@ describe("StoryPanel related link", () => {
     expect(screen.getByText(related.note)).toBeTruthy();
   });
 });
+
+describe("StoryPanel collection link", () => {
+  const collection = { href: "/roman/", label: "See all of Roman’s first images" };
+  const drawAt = (index: number, withCollection = true) => {
+    const journey = fx.journey();
+    render(
+      <StoryPanel journey={journey} index={index} seen={new Set()} mission={[]} onGo={vi.fn()} onExplore={vi.fn()} collapsed={false} collection={withCollection ? collection : undefined} />,
+    );
+  };
+
+  it("links the last stop to the collection", () => {
+    drawAt(fx.journey().stops.length - 1);
+    expect(screen.getByRole("link", { name: collection.label }).getAttribute("href")).toMatch(/^\/roman\/?$/);
+  });
+
+  it("shows it on no other stop, and not for a Journey outside a collection", () => {
+    drawAt(0);
+    expect(screen.queryByRole("link", { name: collection.label })).toBeNull();
+    cleanup();
+    drawAt(fx.journey().stops.length - 1, false);
+    expect(screen.queryByRole("link", { name: collection.label })).toBeNull();
+  });
+});

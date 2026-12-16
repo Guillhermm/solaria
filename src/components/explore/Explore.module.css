@@ -897,6 +897,74 @@ span.wideOnly {
   cursor: default;
 }
 
+/* The Hubble frames toggle after the modes (grid spec addendum): a mode tab's height, radius and
+   type, its icon at every width, "Frames" on a phone, the state word in mono, muted. */
+.frames button {
+  gap: var(--space-2);
+}
+
+.frames button svg {
+  display: block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.frames button[data-on] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.framesShort {
+  display: none;
+}
+
+.framesState {
+  font-family: var(--font-mono);
+  opacity: 0.72;
+}
+
+/* Below 80rem the tabs set icon over label; this one keeps one line, its label smaller. */
+@media (max-width: 79.99rem) {
+  .frames button {
+    flex-direction: row;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Up to 44rem the canvas beside the Story rail is about 270 px wide: "Hubble frames · Square"
+   pushed the bar past the screen edge at 641 px, so the label shortens there as on a phone. */
+@media (max-width: 44rem) {
+  .framesLong {
+    display: none;
+  }
+
+  .framesShort {
+    display: inline;
+  }
+}
+
+/* Beside the Story rail at 641-704 px even "Frames · Square" overflows by 18 px: when on, the
+   state word carries the state, so the icon goes and the padding tightens. */
+@media (min-width: 40.0625rem) and (max-width: 44rem) {
+  .frames button[data-on] {
+    padding-inline: var(--space-1);
+  }
+
+  .frames button[data-on] svg {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .frames button[data-on] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
 /* Markers on the image: open brackets with a dark halo, so they never cover the feature. */
 .marks {
   position: absolute;
@@ -1436,6 +1504,14 @@ span.wideOnly {
 /* A rail above leaves too little room for the image and the card (Explore measures it). */
 .root[data-overview-hidden] .overview {
   display: none;
+}
+
+/* Story on a fit stop (the view is the whole image): the desktop card is redundant and hides.
+   The phone keeps the overview in its sheet, whose height frames the view. */
+@media (min-width: 40.0625rem) {
+  .overview[data-fit-stop] {
+    display: none;
+  }
 }
 
 /* Notes open under the rail, never over its handle. */

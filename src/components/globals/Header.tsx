@@ -14,8 +14,15 @@ const Header = () => (
     </Link>
     <nav aria-label="Main" className={styles.nav}>
       <Search variant="header" index={buildSearchIndex(getContent())} />
-      <AnchorLink href="/#journeys">Journeys</AnchorLink>
-      <Link href="/about/">About</Link>
+      {/* Phones: this row scrolls sideways (Search and the theme switch stay put); tablets: the
+          collection's long name takes two lines. */}
+      <div className={styles.links}>
+        <AnchorLink href="/#journeys">Journeys</AnchorLink>
+        <Link href="/roman/" className={styles.long}>
+          Nancy Grace Roman&rsquo;s Collection
+        </Link>
+        <Link href="/about/">About</Link>
+      </div>
       <ThemeSwitcher />
     </nav>
   </header>

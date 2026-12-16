@@ -14,7 +14,9 @@ on:
           - pillars-*
           - rondonia-*
           - sun-sdo-2024-05-10-*
+          - abell-3128-roman-2026
           - carina-roman-2026
+          - fornax-a-roman-2026
           - jupiter-opal-2015a
           - jupiter-opal-2016a
           - jupiter-opal-2017a
@@ -25,10 +27,13 @@ on:
           - jupiter-opal-2022b
           - jupiter-opal-2024c
           - jupiter-opal-2025a
+          - lmc-roman-2026
+          - milky-way-core-roman-2026
           - moon-apollo-11-lroc-nac-2011-11-05
           - moon-apollo-11-lroc-nac-ortho-2011-01-22
           - nili-patera-hirise-2007-06-30
           - nili-patera-hirise-2007-10-13
+          - orion-roman-2026
           - pillars-hubble-1995
           - pillars-hubble-2014
           - pillars-webb-2022-nircam

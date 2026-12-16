@@ -22,10 +22,53 @@
     inset 0 0 0 1px var(--halo);
 }
 
+/* The grid state: the image's Hubble frame grid, one path redrawn every frame in screen pixels.
+   White hairlines at 0.30 (GRID_OPACITY), faded by the cell's size on screen (gridOpacity). */
+.grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lines {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1px;
+}
+
+/* Grid hover (desktop pointer): the rest of the image dims, fading in over 120 ms and out over
+   200 ms; the cell under the pointer takes the hero's tagged cell, 2 px white at 0.9, jumping
+   from cell to cell. */
+.dim {
+  fill: rgb(0 0 0 / 0.18);
+  stroke: none;
+  opacity: 0;
+}
+
+.hoverCell {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2px;
+  stroke-opacity: 0.9;
+  visibility: hidden;
+}
+
+.grid[data-hover] .dim {
+  opacity: 1;
+}
+
+.grid[data-hover] .hoverCell {
+  visibility: visible;
+}
+
 .corner {
   position: absolute;
-  width: 0.75rem;
-  height: 0.75rem;
+  /* At most a third of the side: on a small square (Milky Way core at phone fit, ~8 px) full-size
+     corners crossed into a "#" glyph. */
+  width: min(0.75rem, 33%);
+  height: min(0.75rem, 33%);
   border: 0 solid var(--marker);
   filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.9));
 }
@@ -149,7 +192,8 @@
 
 .card[data-aside] {
   position: fixed;
-  top: var(--below-bar);
+  /* --card-top: placed under the credit's foot at the right (HubbleFrame.tsx, cardAside). */
+  top: var(--card-top, var(--below-bar));
   right: var(--edge);
 }
 
@@ -188,6 +232,73 @@
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--text-muted);
+}
+
+.sentence {
+  text-wrap: pretty;
+}
+
+.unitEdges {
+  display: none;
+}
+
+/* Short screens (phone landscape, 600 px tall windows): the card keeps the figure, its unit and
+   the qualifier, and the legend; the eyebrow and the sentence go, so it clears the overview. */
+@media (max-height: 40rem) {
+  .card {
+    width: 16rem;
+    padding-block: var(--space-2);
+  }
+
+  .card .eyebrow,
+  .card .sentence {
+    display: none;
+  }
+
+  .card .big {
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  .card .big .n {
+    font-size: 1.25rem;
+  }
+
+  .unitEdges:not([hidden]) {
+    display: block;
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+}
+
+/* The grid's legend, as on the Home band: a cell glyph in the card's text color. */
+.legend {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.legend i,
+.cell {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  outline: 1px solid var(--text);
+}
+
+.cell {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.05em;
 }
 
 .sentence:empty {
@@ -232,6 +343,19 @@
     color: var(--text-muted);
   }
 
+  /* The black-edges qualifier takes a second line, so the sheet's title keeps its room; the
+     two lines sit low in the row, clear of the sheet's drag bar. */
+  .gripReadout[data-edges] {
+    align-self: flex-end;
+    padding-block-end: 0.125rem;
+    line-height: 1.1;
+  }
+
+  .gripEdges:not([hidden]) {
+    display: block;
+    font-size: 0.6875rem;
+  }
+
   .wide {
     display: none;
   }
@@ -248,15 +372,39 @@
     transition: opacity var(--dur-base) var(--ease-standard);
   }
 
+  /* A state change to the grid fades it in over 160 ms. */
+  .grid {
+    transition: opacity 160ms ease-out;
+  }
+
+  .dim {
+    transition: opacity 200ms ease-out;
+  }
+
+  .grid[data-hover] .dim {
+    transition-duration: 120ms;
+  }
+
   @starting-style {
     .box,
-    .card {
+    .card,
+    .grid {
       opacity: 0;
     }
   }
 }
 
 @media (forced-colors: active) {
+  .lines,
+  .hoverCell {
+    stroke: CanvasText;
+  }
+
+  .legend i,
+  .cell {
+    outline-color: CanvasText;
+  }
+
   .box {
     outline-color: CanvasText;
     box-shadow: none;

@@ -23,10 +23,14 @@ const rows = () => within(screen.getByRole("list")).getAllByRole("listitem");
 describe("/roman", () => {
   it("names the page, its release date and what the squares compare", () => {
     show(romanContent());
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Roman's first images");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Roman’s first images");
     expect(screen.getByText("2026-12-07").getAttribute("datetime")).toBe("2026-12-07");
     expect(screen.getByText(/It compares sky area only: not detail, not sharpness, not color\./)).toBeTruthy();
-    expect(metadata.title).toBe("Roman's first images | Solaria");
+    expect(screen.getByText(/^Six of the first images from NASA’s Nancy Grace Roman Space Telescope, .* one Journey for each\./)).toBeTruthy();
+    expect(screen.getByText("Collections")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "The six journeys" })).toBeTruthy();
+    expect(screen.getByText("Name", { selector: "span" })).toBeTruthy();
+    expect(metadata.title).toBe("Roman’s first images | Solaria");
     expect(metadata.alternates?.canonical).toBe("https://solaria.zenus.systems/roman/");
   });
 

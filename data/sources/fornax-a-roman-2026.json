@@ -1,0 +1,27 @@
+{
+  "id": "fornax-a-roman-2026",
+  "title": "Fornax A, Roman Wide Field Instrument, STScI-01M90ZZTSTZEH4SZN6SVCJZVN4 (print TIFF)",
+  "pageUrl": "https://science.nasa.gov/asset/roman/fornax-a/",
+  "fileUrl": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M90ZZTSTZEH4SZN6SVCJZVN4.jpg/jcr:content/renditions/Full-Res-For-Print.tif",
+  "releaseId": "STScI-01M90ZZTSTZEH4SZN6SVCJZVN4",
+  "releasedAt": "2026-12-07",
+  "credit": "NASA, STScI, Caltech/IPAC; image processing: Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)",
+  "terms": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "retrievedAt": "2026-12-16",
+  "file": {
+    "format": "tif",
+    "bytes": 1134078538,
+    "sha256": "cfede162afffca6099d3f99d67bc70a457bcb8341c3597ebeecd8242762c8731",
+    "width": 30237,
+    "height": 19976
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-16",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/fornax-a.md, Validation."
+  },
+  "mock": false
+}
