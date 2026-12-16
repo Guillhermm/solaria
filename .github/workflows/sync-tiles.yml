@@ -63,6 +63,8 @@ jobs:
       - run: npm ci
       - name: Install OpenJPEG for the JP2 originals
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libopenjp2-tools
+      - name: Install libvips for originals too big for wasm-vips
+        run: sudo apt-get install -y --no-install-recommends libvips-tools
       - name: Cut tiles from the NASA originals
         run: npm run build-tiles -- "$IMAGES"
         env:

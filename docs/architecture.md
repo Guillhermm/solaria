@@ -657,6 +657,14 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   committed `tiles` block and the same pixels, but their JPEG files are not byte-identical to the
   committed ones (8 bytes differ in each tile's EXIF header, cause not yet found), so a sync would
   upload all of their tiles again as `changed`.
+- Originals over 200 Mpx (the Carina Roman TIFF, 1.3 Gpx): wasm-vips cannot hold them, so
+  `tileImage` hands an uncropped one to `scripts/native-tiles.ts`, which runs the libvips CLI
+  (`brew install vips`, or `libvips-tools` on Ubuntu, installed by the workflow): `vips copy` to a
+  `.v` file, then per level `vips resize` (the same call as the wasm path, size checked with
+  `vipsheader`) and `vips dzsave --layout dz --depth one`, whose `<x>_<y>.jpg` tiles move to
+  `<level>/<x>/<y>.jpg`; preview and thumbnail are resized from the same `.v`. Smaller images keep
+  wasm-vips, so `ci.yml` and the site build need no vips. An alpha channel, a `crop` or `rollX` on
+  such an image is not handled natively (alpha and `rollX` throw; a crop is cut by wasm-vips).
 - No dependency: R2's S3 API is called with `fetch`, signed with AWS Signature Version 4
   (`node:crypto`, `signRequest`, about 30 lines) against `https://<account>.r2.cloudflarestorage.com/<bucket>`,
   region `auto`. A unit test reproduces two signatures published in the AWS documentation
@@ -943,7 +951,7 @@ shifts colors and bands faint regions (`docs/science/andromeda.md`, "Half-resolu
   43 MB `Reduced Res 2` PNG from the same page first; reopen the input per level if needed.
 - The palette plus `tRNS` gives an alpha channel; flatten it onto black before JPEG.
 
-**Decision (2026-11-17, planned): native libvips CLI, one level at a time.** Checked against
+**Decision (2026-11-17): native libvips CLI, one level at a time. Built for originals over 200 Mpx (see section 12, the Carina TIFF); the Andromeda half file itself stays unbuilt (H-01 is blocked).** Checked against
 the libvips `dzsave` docs and source (`libvips/foreign/dzsave.c`, master) and packages.ubuntu.com.
 
 - Install `libvips-tools` from apt (8.15.1 on Ubuntu 24.04), next to `libopenjp2-tools`: 64-bit,

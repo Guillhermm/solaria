@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Vips from "wasm-vips";
 import { contentFile } from "../src/content/load";
+import { cutPyramidNative } from "./native-tiles";
 import { assertGrid, levelSize, posterLevel, tileCount } from "../src/content/pyramid";
 import type { ImageManifest, TilePyramid } from "../src/content/types";
 
@@ -182,6 +183,17 @@ export const tileImage = async (
   opts: { input: string; outDir: string; crop: ImageManifest["crop"]; rollX?: number; noPyramid?: boolean },
 ) => {
   const { input, outDir, crop, rollX } = opts;
+  // Over the wasm limit the libvips CLI cuts the whole file; wasm-vips only stitches the poster.
+  const header = vips.Image.newFromFile(input);
+  if (!opts.noPyramid && header.width * header.height > RANDOM_ACCESS_PIXELS && !crop) {
+    if (rollX) throw new Error(`${input}: rollX is not supported by the native cutter`);
+    const size = await cutPyramidNative(input, outDir, {
+      tileSize: TILE_SIZE, maxLevel: MAX_LEVEL, work: join(outDir, ".work"),
+      sidesOf: (s) => ({ thumbnail: longSide(s, THUMBNAIL_SIDE), preview: longSide(s, PREVIEW_SIDE) }),
+    });
+    const tiles = tilesBlock(size.width, size.height, TILE_SIZE, MAX_LEVEL, size);
+    return { tiles, poster: await stitchPoster(vips, outDir, tiles) };
+  }
   const image = openForCutting(vips, input, crop, undefined, rollX);
   let maxLevel = MAX_LEVEL;
   if (opts.noPyramid) maxLevel = await levelsOnDisk(outDir);

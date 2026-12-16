@@ -53,7 +53,7 @@ instead, run `npm run build && npm start` (same port).
 
 Other scripts: `npm run validate` checks the content and the production gate,
 `npm run fetch-source`, `npm run generate-tiles`, `npm run build-tiles` and `npm run generate-mock` prepare images,
-and `npm run sync-r2` uploads tiles.
+and `npm run sync-r2` uploads tiles. Cutting an original over 200 Mpx needs the libvips CLI (`brew install vips`); smaller ones do not.
 
 ## Tiles and content
 
