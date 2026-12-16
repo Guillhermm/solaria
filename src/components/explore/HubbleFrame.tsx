@@ -3,6 +3,7 @@
 import { type Ref, useCallback, useEffect, useRef } from "react";
 import { type FrameReadout, type Rect, cellAt, frameCount, frameReadout, gridOpacity, gridPath, hoverOn, reachesEdge, visibleAreaPx } from "@/viewer/hubble-frame";
 import type { Projection } from "./FeatureLabels";
+import { type Coverage, dataAreaPx, loadCoverage } from "@/viewer/coverage";
 import styles from "./HubbleFrame.module.css";
 
 // The Hubble frame grid (Roman mockup, section 01): the image cut into ACS/WFC fields drawn to
@@ -17,13 +18,18 @@ export type FramePainter = (p: FrameProjection) => void;
 
 const isFraction = (r: FrameReadout) => r.value.includes("/");
 
-// Validated qualifier (as on /roman and Home): the count includes the mosaics' no-data blocks.
+// Validated qualifier, only for the fallback count of the full rectangle (coverage.png missing):
+// it then includes the mosaics' no-data blocks.
 export const EDGES = "(incl. black edges)";
 
-// Copy fixed by the mathematician (mockup notes): two figures, "about 1/k of a Hubble frame" below one.
+// Copy fixed by the mathematician (mockup notes): "about 1/k of a Hubble frame" below one; three
+// figures above (frameReadout).
 // edges: the view reaches the image's outer edge, so the count includes the black no-data blocks.
+// A view with no sky data (all no-data blocks, or off the image) says so instead of "about 0".
 export const readoutSentence = (r: FrameReadout, edges = false) =>
-  `This view covers the sky area of about ${r.value} ${isFraction(r) ? "of a Hubble frame" : `Hubble (ACS) ${r.singular ? "frame" : "frames"}`}${edges ? ` ${EDGES}` : ""}.`;
+  r.value === "0"
+    ? "This view covers no sky area with data."
+    : `This view covers the sky area of about ${r.value} ${isFraction(r) ? "of a Hubble frame" : `Hubble (ACS) ${r.singular ? "frame" : "frames"}`}${edges ? ` ${EDGES}` : ""}.`;
 
 export const readoutUnit = (r: FrameReadout, short = false) =>
   isFraction(r) ? "of a Hubble frame" : `Hubble${short ? "" : " (ACS)"} ${r.singular ? "frame" : "frames"}`;
@@ -91,6 +97,10 @@ interface Options {
   sidePx: number; // one frame's side in image pixels
   shown?: boolean; // the grid is on screen
   hover?: boolean; // grid hover for a desktop pointer (never in a kiosk)
+  // The image's coverage.png: fetched the first time the grid shows, so the count leaves out the
+  // black areas with no data. Until it loads, or if it fails, the full rectangle is counted.
+  coverageUrl?: string;
+  load?: typeof loadCoverage;
 }
 
 interface Pointer {
@@ -104,7 +114,7 @@ interface Pointer {
 const rectPath = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   `M${a.x.toFixed(1)} ${a.y.toFixed(1)}H${b.x.toFixed(1)}V${b.y.toFixed(1)}H${a.x.toFixed(1)}Z`;
 
-export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = false }: Options) => {
+export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = false, coverageUrl, load = loadCoverage }: Options) => {
   const gridRef = useRef<SVGPathElement>(null);
   const dimRef = useRef<SVGPathElement>(null);
   const cellRef = useRef<SVGPathElement>(null);
@@ -114,6 +124,8 @@ export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = f
   const last = useRef<FrameProjection | null>(null);
   const spoken = useRef("");
   const liveTimer = useRef(0);
+  // The loaded map, keyed by its URL; null when it failed.
+  const coverage = useRef<{ url: string; cov: Coverage | null } | null>(null);
   useEffect(() => () => window.clearTimeout(liveTimer.current), []);
 
   // Grid hover: the cell under the pointer gets the tagged cell's outline, the rest of the image
@@ -216,8 +228,9 @@ export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = f
         lines.setAttribute("d", gridPath(view, width, height, sidePx, p.toScreen, window.devicePixelRatio || 1));
         lines.style.strokeOpacity = gridOpacity(sidePx * scale).toFixed(3);
       }
-      const fr = frameReadout(frameCount(visibleAreaPx(view, width, height), sidePx));
-      const edges = reachesEdge(view, width, height);
+      const cov = coverage.current && coverage.current.url === coverageUrl ? coverage.current.cov : null;
+      const fr = frameReadout(frameCount(cov ? dataAreaPx(view, width, height, cov) : visibleAreaPx(view, width, height), sidePx));
+      const edges = !cov && fr.value !== "0" && reachesEdge(view, width, height);
       const sentence = readoutSentence(fr, edges);
       for (const el of readouts.current) {
         const short = el.dataset.variant === "grip";
@@ -225,11 +238,12 @@ export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = f
         const unit = el.querySelector<HTMLElement>("[data-part=unit]");
         const text = el.querySelector<HTMLElement>("[data-part=sentence]");
         if (text) text.textContent = sentence;
-        if (n) n.textContent = `≈ ${fr.value}`;
+        if (n) n.textContent = fr.value === "0" ? "0" : `≈ ${fr.value}`;
         if (unit) unit.textContent = readoutUnit(fr, short);
         const qualifier = el.querySelector<HTMLElement>("[data-part=edges]");
         if (qualifier) qualifier.hidden = !edges;
         el.toggleAttribute("data-edges", edges);
+        el.dataset.count = cov ? "data" : "rectangle";
         el.dataset.value = fr.value;
         const at = aside.get(el);
         if (at) {
@@ -251,8 +265,30 @@ export const useHubbleFrame = ({ width, height, sidePx, shown = false, hover = f
       }
       if (lines) paintHover(p, hoverRect);
     },
-    [width, height, sidePx, paintHover],
+    [width, height, sidePx, paintHover, coverageUrl],
   );
+
+  // First showing of an image's grid: fetch its coverage once, then repaint from the last view.
+  useEffect(() => {
+    if (!shown || !coverageUrl || coverage.current?.url === coverageUrl) return;
+    let live = true;
+    coverage.current = { url: coverageUrl, cov: null };
+    load(coverageUrl, width, height).then(
+      (cov) => {
+        if (!live || coverage.current?.url !== coverageUrl) return;
+        coverage.current = { url: coverageUrl, cov };
+        if (last.current) paint(last.current);
+      },
+      () => {
+        // Stays null: the full rectangle with its qualifier.
+      },
+    );
+    return () => {
+      live = false;
+      // Unmounted or switched before it arrived: the next showing asks again.
+      if (coverage.current?.url === coverageUrl && coverage.current.cov === null) coverage.current = null;
+    };
+  }, [shown, coverageUrl, width, height, load, paint]);
 
   // Hidden: the next showing speaks again.
   const reset = useCallback(() => {

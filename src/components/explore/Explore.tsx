@@ -385,6 +385,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     sidePx: hasFrame ? frameSidePx(image.pixelScale!.value.value) : 1,
     shown: frameShown,
     hover: !kiosk,
+    coverageUrl: hasFrame ? `${tileBaseUrl}/${image.id}/coverage.png` : undefined,
   });
   const toggleFrameRef = useRef<() => void>(() => {});
 

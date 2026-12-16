@@ -30,22 +30,23 @@ export const reachesEdge = (view: Rect, imageW: number, imageH: number) =>
 export const frameCount = (areaPx: number, sidePx: number) => areaPx / (sidePx * sidePx);
 
 export interface FrameReadout {
-  // "7.2", "390", "1 100" (U+202F grouping), or "1/4" when the view is smaller than a frame.
+  // "7.24", "385", "2 940" (U+202F grouping), or "1/4" when the view is smaller than a frame.
   value: string;
   // True when it reads "about 1" or "about 1/k of a": the sentence takes the singular "frame".
   singular: boolean;
 }
 
-// Two significant figures. Below one frame: "1/k", k = round(1/n); k = 1 reads "1".
+// Three significant figures (science revalidation, 2026-12-16: two turned Fornax's 153 and
+// Abell's 155 into 150 and 160; the data mask is good to better than 0.5%). Below one frame: "1/k", k = round(1/n); k = 1 reads "1".
 export const frameReadout = (n: number): FrameReadout => {
-  if (!(n > 0)) return { value: "0", singular: true };
+  if (!(n > 0)) return { value: "0", singular: false };
   if (n < 1) {
     const k = Math.round(1 / n);
     return k <= 1 ? { value: "1", singular: true } : { value: `1/${formatInt(k)}`, singular: true };
   }
-  const p = Number(n.toPrecision(2));
+  const p = Number(n.toPrecision(3));
   if (p === 1) return { value: "1", singular: true };
-  const text = p < 10 ? String(p) : formatInt(p);
+  const text = p < 100 ? String(p) : formatInt(p);
   return { value: text, singular: false };
 };
 

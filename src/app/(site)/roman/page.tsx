@@ -85,7 +85,7 @@ const Hero = ({ hero, live, tileBaseUrl }: { hero: RomanHero; live?: RomanRow; t
         <div>
           <p className={styles.eyebrow}>{hero.title} · middle band shown</p>
           <p className={styles.count}>
-            <span className={styles.n}>≈ {grid.frames.value}</span> Hubble (ACS) {grid.frames.singular ? "frame" : "frames"} of sky area in the whole image (full rectangle, including black edges)
+            <span className={styles.n}>≈ {grid.frames.value}</span> Hubble (ACS) {grid.frames.singular ? "frame" : "frames"} of sky area in the whole image
           </p>
           <p className={styles.credit} data-credit>
             Image: {source.credit}
@@ -195,7 +195,7 @@ const Roman = () => {
                   </p>
                 )}
               </div>
-              <span className={styles.area}>{row.frame && `≈ ${row.frame.frames.value} Hubble frames (incl. black edges)`}</span>
+              <span className={styles.area}>{row.frame && `≈ ${row.frame.frames.value} Hubble frames`}</span>
               <span className={styles.size}>
                 {row.image && `${formatInt(row.image.tiles.width)} × ${formatInt(row.image.tiles.height)} px`}
               </span>
@@ -230,7 +230,7 @@ const Roman = () => {
             <p className={styles.eyebrow}>How it is counted</p>
             <p className={styles.big}>area ÷ {formatInt(hero.grid.sidePx)}²</p>
             <p>
-              Image pixels divided by one frame&rsquo;s pixels at {hero.title.split(" ")[0]}&rsquo;s{" "}
+              Image pixels that hold sky (the black areas with no data left out) divided by one frame&rsquo;s pixels at {hero.title.split(" ")[0]}&rsquo;s{" "}
               {hero.image.pixelScale.value.value}″ per pixel.
             </p>
           </div>

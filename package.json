@@ -13,6 +13,7 @@
     "fetch-source": "tsx scripts/fetch-source.ts",
     "generate-tiles": "tsx scripts/generate-tiles.ts",
     "build-tiles": "tsx scripts/build-tiles.ts",
+    "coverage": "tsx scripts/coverage.ts",
     "generate-mock": "tsx scripts/generate-mock.ts",
     "sync-r2": "tsx --env-file-if-exists=.env scripts/sync-r2.ts",
     "test": "vitest run",

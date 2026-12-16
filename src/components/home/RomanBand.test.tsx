@@ -59,7 +59,8 @@ describe("RomanBand", () => {
     expect(thumb.style.aspectRatio).toBe("45680 / 28406");
     const square = within(carina).getByTestId("hubble-square");
     expect(parseFloat(square.style.width)).toBeCloseTo((1836.36 / 45680) * 100, 2);
-    expect(carina.textContent).toContain("≈ 380 Hubble frames (incl. black edges)");
+    expect(carina.textContent).toContain("≈ 357 Hubble frames");
+    expect(carina.textContent).not.toContain("black edges");
   });
 
   it("keeps planned cards to the title and a Planned mark: no image, number or action", () => {

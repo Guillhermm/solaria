@@ -22,6 +22,7 @@ scripts/                  pipeline, Node only, never imported by the app
   fetch-source.ts         download an original into .cache/sources/, check sha256
   generate-tiles.ts       pyramid, thumbnail, preview, `tiles` block
   build-tiles.ts          fetches originals and cuts tiles for the sync workflow (R-03)
+  coverage.ts             writes coverage.png, where a Roman mosaic has data, from its tiles
   validate-content.ts     same checks the build runs, for fast feedback and CI
   generate-mock.ts        writes the synthetic mock images, tiles, pair and band set (D-09)
   strip-mock-tiles.ts     postbuild: removes mock and staged tile trees from the production output
@@ -631,7 +632,10 @@ npm run sync-r2 -- [--dir public/tiles] [--apply]
   `data/images/` (staged images are skipped), `fetchSource` downloads the original named by
   `sourceId` into `.cache/sources` (size and sha256 checked), `tileImage` (the same function
   `generate-tiles` uses) cuts it into `.cache/tiles-build/<id>`, and the cut `tiles` block must
-  equal the one committed in the manifest. Only then is the tree moved to `public/tiles/<id>`.
+  equal the one committed in the manifest. A Roman image (`needsCoverage`) also gets its
+  `coverage.png` (`scripts/coverage.ts`) in the cut. Only then is the tree moved to
+  `public/tiles/<id>`, so `sync-r2`, which uploads every file of the tree, sends the map with
+  the tiles.
   A failed fetch, hash, cut or mismatch is reported per id, leaves nothing for that id, and the
   exit code is 1 so the sync step does not run. The workflow cannot commit, so a mismatch is
   how CI catches a drifted manifest.
@@ -1212,9 +1216,19 @@ the ones in the repository today.
 - Hubble frame (`src/viewer/hubble-frame.ts`, `src/components/explore/HubbleFrame.tsx`): on a
   Roman image with an angular pixel scale, the frame button (or `H` with the viewer focused)
   turns on a grid of Hubble ACS/WFC fields (202 arcsec a side) drawn to scale and a readout of
-  the view's sky area in those frames. It compares sky area only. The count is of the image rectangle, so whenever the
-  view reaches the image's outer edge (`reachesEdge`) it includes the mosaics' black no-data
-  blocks and the readout says "(incl. black edges)".
+  the view's sky area in those frames. It compares sky area only, and counts only sky with
+  data: `public/tiles/<id>/coverage.png` holds, per 256 x 256 full-resolution block, the share
+  of pixels that hold sky (0 to 255; `src/viewer/coverage.ts`), and the view's count is the
+  sum of share x overlap over one frame's area (`dataAreaPx`; 0.1% at p95, 1.6% at worst against
+  the exact mask). `scripts/coverage.ts` writes it with the mathematician's method (2026-12-16):
+  at a quarter of full resolution, no-data is a brightest channel of at most 1, after a binary
+  opening with a 4 px disk, kept only where connected to the image border. `npm run coverage
+  -- <id ...>` rebuilds it from local tiles; `build-tiles` writes it in the cut. The readout
+  fetches the map the first time the grid shows; until it arrives, or if it fails, it counts the
+  full image rectangle and, whenever the view reaches the image's outer edge (`reachesEdge`),
+  says "(incl. black edges)". A view with no sky data reads "0" and "This view covers no sky
+  area with data." `/roman` and the Home band show each image's whole count of sky
+  with data from `dataFrames` in `src/roman/roman.ts` (the build has no tiles).
   The toggle (`aria-pressed`) and `H` turn the grid on and off; it is one SVG path
   (`gridPath`, faded by `gridOpacity`) redrawn by the same painter, with the desktop hover
   (`cellAt`, `hoverOn`) on a passive `pointermove`; the toggle sits in the view controls (the phone Story bar, where those are hidden); the

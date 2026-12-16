@@ -28,24 +28,27 @@ describe("hubble frame", () => {
     expect(reachesEdge({ x: 120, y: 0, width: 10, height: 10 }, 100, 100)).toBe(false);
   });
 
-  it("counts the whole Carina image as about 380 frames (384.8 to 2 figures)", () => {
+  it("counts the whole Carina rectangle as about 385 frames (384.8 to 3 figures)", () => {
     const n = frameCount(visibleAreaPx({ x: 0, y: 0, width: 45680, height: 28406 }, 45680, 28406), side);
     expect(n).toBeGreaterThan(384);
     expect(n).toBeLessThan(386);
-    expect(frameReadout(n)).toEqual({ value: "380", singular: false });
+    expect(frameReadout(n)).toEqual({ value: "385", singular: false });
   });
 
-  it("rounds to two significant figures", () => {
-    expect(frameReadout(7.24)).toEqual({ value: "7.2", singular: false });
-    expect(frameReadout(1.96)).toEqual({ value: "2", singular: false });
-    expect(frameReadout(10.4)).toEqual({ value: "10", singular: false });
-    expect(frameReadout(386)).toEqual({ value: "390", singular: false });
-    expect(frameReadout(1140)).toEqual({ value: `1${NB}100`, singular: false });
+  it("rounds to three significant figures", () => {
+    expect(frameReadout(7.244)).toEqual({ value: "7.24", singular: false });
+    expect(frameReadout(1.996)).toEqual({ value: "2", singular: false });
+    expect(frameReadout(10.44)).toEqual({ value: "10.4", singular: false });
+    expect(frameReadout(153.4)).toEqual({ value: "153", singular: false });
+    expect(frameReadout(155.3)).toEqual({ value: "155", singular: false });
+    expect(frameReadout(880.65)).toEqual({ value: "881", singular: false });
+    expect(frameReadout(2941.9)).toEqual({ value: `2${NB}940`, singular: false });
   });
 
   it("reads 'about 1' near one frame", () => {
     expect(frameReadout(1)).toEqual({ value: "1", singular: true });
-    expect(frameReadout(1.04)).toEqual({ value: "1", singular: true });
+    expect(frameReadout(1.004)).toEqual({ value: "1", singular: true });
+    expect(frameReadout(1.04)).toEqual({ value: "1.04", singular: false });
     expect(frameReadout(0.99)).toEqual({ value: "1", singular: true });
     expect(frameReadout(0.7)).toEqual({ value: "1", singular: true }); // k = round(1.43) = 1
   });
@@ -57,7 +60,7 @@ describe("hubble frame", () => {
   });
 
   it("is zero when nothing is visible", () => {
-    expect(frameReadout(0)).toEqual({ value: "0", singular: true });
+    expect(frameReadout(0)).toEqual({ value: "0", singular: false });
   });
 
   it("applies only to Roman-list images scaled in arcsec/px", () => {

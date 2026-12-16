@@ -60,15 +60,16 @@ test.describe("desktop", () => {
     expect(d.match(/V/g)).toHaveLength(24);
     expect(d.match(/H/g)).toHaveLength(15);
 
-    // The whole image in view: 45 680 x 28 406 px over 1 836² px a frame, 385 to two figures,
-    // black no-data edges included, and the readout says so.
+    // The whole image in view: its sky with data (coverage.png) is 357 frames to three figures;
+    // the black areas with no data are left out, so no note.
     const readout = page.getByTestId("hubble-readout");
-    await expect(readout).toHaveAttribute("data-value", "380");
-    await expect(readout).toHaveAttribute("data-edges", "");
-    await expect(readout.locator("[aria-live=polite]")).toHaveText("This view covers the sky area of about 380 Hubble (ACS) frames (incl. black edges).");
+    await expect(readout).toHaveAttribute("data-count", "data");
+    await expect(readout).toHaveAttribute("data-value", "357");
+    await expect(readout).not.toHaveAttribute("data-edges");
+    await expect(readout.locator("[aria-live=polite]")).toHaveText("This view covers the sky area of about 357 Hubble (ACS) frames.");
     await expect(readout.getByTestId("hubble-legend")).toHaveText("= 1 Hubble (ACS) frame");
 
-    // Zoomed in, the cells keep their sky size and the count drops to two figures, unqualified.
+    // Zoomed in, the cells keep their sky size and the count has three figures, unqualified.
     const s = await scale(page);
     await pressOnCanvas(page, "+");
     await pressOnCanvas(page, "+");
@@ -77,7 +78,7 @@ test.describe("desktop", () => {
     const d2 = (await page.getByTestId("hubble-grid-lines").getAttribute("d"))!;
     const xs = [...d2.matchAll(/M([\d.-]+) [\d.-]+V/g)].map((m) => Number(m[1]));
     if (xs.length > 1) expect(Math.abs(xs[1] - xs[0] - SIDE * s2)).toBeLessThan(1.5);
-    await expect(readout).toHaveAttribute("data-value", /^\d+(\.\d)?$/);
+    await expect(readout).toHaveAttribute("data-value", /^(\d{3}|\d{2}\.\d|\d\.\d\d?|\d)$/);
     await expect(readout).not.toHaveAttribute("data-edges");
 
     await toggle(page).click();
@@ -85,6 +86,23 @@ test.describe("desktop", () => {
     await expect(page.locator("main > p[aria-live]")).toHaveText("Hubble frame grid hidden");
     await expect(grid(page)).toHaveCount(0);
     await expect(readout).toHaveCount(0);
+  });
+
+  test("without coverage.png the readout counts the full rectangle and says it includes the black edges", async ({ page }) => {
+    await page.route("**/coverage.png", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto(PAGE);
+    await ready(page);
+    const asked = page.waitForRequest("**/coverage.png");
+    await toggle(page).click();
+    await asked;
+    const readout = page.getByTestId("hubble-readout");
+    await expect(readout).toHaveAttribute("data-value", "385");
+    await expect(readout).toHaveAttribute("data-count", "rectangle");
+    await expect(readout).toHaveAttribute("data-edges", "");
+    // A short screen keeps the validated qualifier with the unit when the sentence goes.
+    await expect(readout.locator("[data-part=sentence]")).toBeHidden();
+    await expect(readout).toContainText("(incl. black edges)");
   });
 
   test("in Story the overview card hides on a stop that fits the whole image, and shows on a zoomed one", async ({ page }) => {
@@ -159,7 +177,10 @@ test.describe("phone", () => {
     await expect(page.getByTestId("hubble-readout")).toBeHidden();
     const grip = page.getByTestId("hubble-readout-grip");
     await expect(grip).toBeVisible();
-    await expect(grip).toContainText(/≈ \d+ Hubble frames \(incl\. black edges\)/);
+    await expect(grip).toHaveAttribute("data-count", "data");
+    await expect(grip).toContainText(/≈ \d+ Hubble frames/);
+    // The qualifier stays in the DOM, hidden: what shows has no note.
+    await expect(grip).not.toContainText("black edges", { useInnerText: true });
     await expect(grip.getByTestId("hubble-cell-glyph")).toBeVisible();
     // Inside the sheet's header row, above the sheet's body.
     const row = (await page.getByTestId("sheet-grip").boundingBox())!;
@@ -183,18 +204,15 @@ for (const [width, height] of [[844, 390], [740, 360], [667, 375], [932, 430], [
       await toggle(page).click();
       await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
       const card = page.getByTestId("hubble-readout");
-      await expect(card).toHaveAttribute("data-value", /\d/);
+      await expect(card).toHaveAttribute("data-count", "data");
       await page.waitForTimeout(300);
       const c = (await card.boundingBox())!;
       for (const other of [page.getByTestId("credit"), page.getByTestId("overview"), page.getByRole("group", { name: "View controls" })]) {
         if (!(await other.isVisible())) continue;
         expect(clearOf(c, (await other.boundingBox())!), id).toBe(true);
       }
-      // Short screens keep the validated qualifier with the unit when the sentence goes.
-      if (height <= 640) {
-        await expect(card.locator("[data-part=sentence]")).toBeHidden();
-        await expect(card).toContainText("(incl. black edges)");
-      }
+      // Short screens drop the sentence; the count has no black-edges note to keep.
+      if (height <= 640) await expect(card.locator("[data-part=sentence]")).toBeHidden();
     }
   });
 }

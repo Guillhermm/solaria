@@ -33,7 +33,7 @@ is where development continues.
 - Roman's first images (`/roman/`): the six first images from the Roman Space Telescope, each
   gridded in squares the sky area of one Hubble frame; all six are live. On a Roman image the
   Hubble frames button (or `H`) turns on and off a grid of Hubble ACS fields drawn to scale,
-  and counts how many frames the view covers.
+  and counts how many frames of sky with data the view covers (the black areas with no data left out).
 - Labels: draw the validated feature labels on the image, each with a description.
 - Search: find images, features and Journey stops by name, or go to a pixel by typing two
   numbers. Press `/` to open it. Sky coordinates are deferred (F-09).
@@ -108,7 +108,9 @@ headers.
 Tiles are built and uploaded to R2 by the "Sync tiles to R2" workflow
 (`.github/workflows/sync-tiles.yml`), which runs on demand only: an `images` dropdown (`all`, a
 group such as `jupiter-opal-*`, or one image) and an "apply" checkbox (unchecked is a dry run). It
-downloads the NASA originals, cuts the tiles (`npm run build-tiles`) and syncs them. New tiles are not committed (`public/tiles/` is
+downloads the NASA originals, cuts the tiles (`npm run build-tiles`, which also writes
+`coverage.png`, the map of where a Roman mosaic has data, into each Roman image's tree) and syncs them.
+`npm run coverage -- <id ...>` writes that map from tiles already on disk. New tiles are not committed (`public/tiles/` is
 ignored except the mock trees). It reads four repository secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and
 `R2_BUCKET`. To run the sync from your machine, copy `.env.example` to `.env`, fill it in, and
 run `npm run sync-r2` (add `--apply` to upload).

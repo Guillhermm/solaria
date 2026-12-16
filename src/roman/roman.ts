@@ -1,22 +1,26 @@
 import { newJourney } from "@/content/journey";
 import type { Content, ImageManifest, Source } from "@/content/types";
-import { frameCount, frameReadout, frameSidePx, hasHubbleFrame, type FrameReadout } from "@/viewer/hubble-frame";
+import { frameReadout, frameSidePx, hasHubbleFrame, type FrameReadout } from "@/viewer/hubble-frame";
 
 export interface RomanTarget {
   title: string;
   // Set once the target has a Journey and an image record; planned targets carry the title only.
   journeySlug?: string;
   imageId?: string;
+  // Sky area with data of the whole image, in Hubble frames: the black no-data blocks of the
+  // mosaic's edge left out (mathematician, 2026-12-16; scripts/coverage.ts agrees within 0.2).
+  // The build has no tiles, so the count is kept here, not read from coverage.png.
+  dataFrames?: number;
 }
 
 // The six first images from Roman's Wide Field Instrument, in the order the /roman page lists them.
 export const ROMAN_TARGETS: readonly RomanTarget[] = [
-  { title: "Carina Nebula Complex", journeySlug: "carina", imageId: "carina-roman-2026" },
-  { title: "Orion Nebula", journeySlug: "orion", imageId: "orion-roman-2026" },
-  { title: "Milky Way Core", journeySlug: "milky-way-core", imageId: "milky-way-core-roman-2026" },
-  { title: "Large Magellanic Cloud Core", journeySlug: "lmc", imageId: "lmc-roman-2026" },
-  { title: "Fornax A", journeySlug: "fornax-a", imageId: "fornax-a-roman-2026" },
-  { title: "Abell 3128", journeySlug: "abell-3128", imageId: "abell-3128-roman-2026" },
+  { title: "Carina Nebula Complex", journeySlug: "carina", imageId: "carina-roman-2026", dataFrames: 357.0 },
+  { title: "Orion Nebula", journeySlug: "orion", imageId: "orion-roman-2026", dataFrames: 880.65 },
+  { title: "Milky Way Core", journeySlug: "milky-way-core", imageId: "milky-way-core-roman-2026", dataFrames: 2941.9 },
+  { title: "Large Magellanic Cloud Core", journeySlug: "lmc", imageId: "lmc-roman-2026", dataFrames: 401.7 },
+  { title: "Fornax A", journeySlug: "fornax-a", imageId: "fornax-a-roman-2026", dataFrames: 153.4 },
+  { title: "Abell 3128", journeySlug: "abell-3128", imageId: "abell-3128-roman-2026", dataFrames: 155.3 },
 ];
 
 // Images that get the Hubble frame toggle in the viewer.
@@ -49,7 +53,7 @@ export interface FrameGrid {
   columns: number;
   rows: number;
   sidePx: number;
-  // Sky area of the whole image in Hubble frames.
+  // Sky area with data of the whole image in Hubble frames.
   frames: FrameReadout;
 }
 
@@ -57,12 +61,14 @@ export const frameGrid = (image: ImageManifest): FrameGrid | undefined => {
   if (!image.pixelScale || !hasHubbleFrame(image, ROMAN_IMAGE_IDS)) return undefined;
   const { width, height } = image.tiles;
   const side = frameSidePx(image.pixelScale.value.value);
+  const data = ROMAN_TARGETS.find((t) => t.imageId === image.id)?.dataFrames;
+  if (data === undefined) return undefined;
   return {
     cell: { u: side / width, v: side / height },
     columns: Math.ceil(width / side),
     rows: Math.ceil(height / side),
     sidePx: side,
-    frames: frameReadout(frameCount(width * height, side)),
+    frames: frameReadout(data),
   };
 };
 

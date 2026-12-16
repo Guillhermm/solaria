@@ -6,7 +6,9 @@ import Vips from "wasm-vips";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as fx from "../src/content/__fixtures__/content";
 import { loadContent } from "../src/content/load";
+import type { ImageManifest } from "../src/content/types";
 import { type BuildDeps, buildImage, expectedTiles, groupPatterns, imageIds, parseTargets, run, runIsolated, targetIds, writeExpected } from "./build-tiles";
+import { writeCoverage } from "./coverage";
 import { tileImage } from "./generate-tiles";
 
 describe("expectedTiles", () => {
@@ -110,6 +112,21 @@ describe("buildImage", () => {
     await buildImage("demo", deps());
     expect(readdirSync(target()).sort()).toEqual(["0", "1", "2", "3", "4", "5", "6", "poster.jpg", "preview.jpg", "thumbnail.jpg"]);
     expect(existsSync(join(root, ".cache", "tiles-build", "demo"))).toBe(false);
+  }, 60_000);
+
+  it("writes coverage.png into the cut of a Hubble frame image only", async () => {
+    const coverage = vi.fn((dir: string, manifest: ImageManifest) => writeCoverage(dir, manifest.tiles));
+    await buildImage("demo", deps({ coverage }));
+    expect(coverage).not.toHaveBeenCalled();
+    const manifest = JSON.parse(readFileSync(join(root, "data/images/demo.json"), "utf8"));
+    const id = "carina-roman-2026";
+    const scale = { value: { value: 0.11, unit: "arcsec/px" }, source: "x", status: "verified" };
+    writeFileSync(join(root, `data/images/${id}.json`), JSON.stringify({ ...manifest, id, pixelScale: scale }));
+    await buildImage(id, deps({ coverage }));
+    expect(coverage).toHaveBeenCalledOnce();
+    // 600 x 200 px of mid gray: three blocks across, one down, all sky.
+    const out = await vips.Image.newFromFile(join(root, "public", "tiles", id, "coverage.png"));
+    expect([out.width, out.height, out.bands, out.min()]).toEqual([3, 1, 1, 255]);
   }, 60_000);
 
   it("hands the manifest's rollX to the cutter", async () => {

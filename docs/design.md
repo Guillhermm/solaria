@@ -515,12 +515,14 @@ A readout states only what the app computes from the image file and the viewport
   corner of the image file, integers.
 - **View** (viewer) or **Field** (loupe): image pixels across and down.
 - **Size**: the pixel size of the file, only as verified in `docs/science/sources.md`.
-- **Hubble frames** (Roman images with an angular scale, frame on): the part of the view
-  inside the image divided by one ACS/WFC field (202 arcsec a side), two figures, "about
-  1/k of a Hubble frame" below one. Whenever the view reaches the image's outer edge, where
-  a mosaic's black no-data blocks lie, the count includes them and the card's sentence, its
-  live region and the phone sheet's readout add "(incl. black edges)", as `/roman/` and the
-  Home band do.
+- **Hubble frames** (Roman images with an angular scale, frame on): the sky with data in the
+  view (a mosaic's black areas with no data left out) divided by one ACS/WFC field (202 arcsec a
+  side), three significant figures ("7.24", "17.8", "357", "2 940"; two hid a 1.2% gap between
+  Fornax A and Abell 3128 as 150 against 160), "about 1/k of a Hubble frame" below one; a view with no sky data reads
+  "0" and "This view covers no sky area with data." Only if the image's coverage
+  map fails to load does it count the full rectangle; then, whenever the view reaches the
+  image's outer edge, the card's sentence, its live region and the phone sheet's readout add
+  "(incl. black edges)".
 
 Not shown until the science review validates the transform and the claim: sky
 coordinates, physical scale bars, distances, and any date other than the verified
@@ -1515,7 +1517,7 @@ Roman Journey, not two.
 - **Cards.** A 16:10 frame on `--viewer-canvas` holds the thumbnail at its true aspect with
   one Hubble frame drawn to scale in its corner (`frameGrid` in `src/roman/roman.ts`). A live
   card's title is the link to its Journey and covers the card (focus ring round the card);
-  "Begin →" and "≈ N Hubble frames (incl. black edges)" follow. A planned card has a hatched
+  "Begin →" and "≈ N Hubble frames" (sky with data) follow. A planned card has a hatched
   frame, its title and a "Planned" mark: no image, number or action.
 - **Hover grid.** A nod to the viewer's frame grid (16.1): hovering a live card with a mouse or
   pen (`(hover: hover)`), or focusing its link from the keyboard, tiles its image with the
@@ -1538,7 +1540,7 @@ Roman Journey, not two.
   390). Image, grid and the "1 Hubble (ACS) frame" tag sit on one canvas of the whole image at
   its true aspect, which the band crops, so the grid stays registered to the image. The readout
   says what is cropped: eyebrow "Carina Nebula Complex · middle band shown", then "≈ N Hubble
-  (ACS) frames of sky area in the whole image (full rectangle, including black edges)"; the
+  (ACS) frames of sky area in the whole image" (sky with data, the black areas with no data left out); the
   alt text begins "The middle band of".
 - **Kiosk.** The band's foot keeps the "Touch to explore" chip's height clear (K7), so the
   last row of cards is never under it when the band is scrolled to its end.
@@ -1570,13 +1572,15 @@ Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans; its s
   `pointermove` on the viewer; nothing takes a hit, so pan, zoom and clicks work as before. The
   outline jumps; the dim fades in over 120 ms and out over 200 ms, at once under reduced
   motion. Nothing on touch or in a kiosk; the readout does not react.
-- **Readout.** Count, sentence and the black-edges rule unchanged. The desktop card ends with
+- **Readout.** Count and sentence as in 6.3 "Hubble frames": sky with data only, from the
+  image's `coverage.png`, fetched when the grid first shows. The desktop card ends with
   the legend "□ = 1 Hubble (ACS) frame"; the phone row puts a cell glyph before the figure.
 - **Card placement.** The desktop card stands at the top right, else in the top-left stack
   under the credit, else at the right under the credit's foot, whichever first keeps 8 px from
   the credit, the overview card and the view controls; where none does, the one that covers least (`pickPlace`). Under 40rem of height
-  (phone landscape, 600 px windows) the card drops its eyebrow and sentence and the unit carries
-  "(incl. black edges)" when it applies, so the validated wording stays on screen.
+  (phone landscape, 600 px windows) the card drops its eyebrow and sentence; in the fallback
+  count the unit carries "(incl. black edges)" when it applies, so the validated wording stays on
+  screen.
 - **Overview card on fit stops.** In Story (not paused), on a stop whose viewport fits the whole
   image (z 1 or less), the desktop overview card is hidden: it repeats the view, and on tall
   images at 1024 x 768 it covered the image's core (Milky Way core stop 1, Carina). Zoomed

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Content } from "@/content/types";
-import { frameSidePx } from "@/viewer/hubble-frame";
+import { frameReadout, frameSidePx } from "@/viewer/hubble-frame";
 import { carinaImage, carinaJourney, romanContent } from "./__fixtures__/roman";
 import { ROMAN_IMAGE_IDS, ROMAN_TARGETS, frameGrid, romanHero, romanIsNew, romanRows } from "./roman";
 
@@ -16,7 +16,7 @@ describe("ROMAN_TARGETS", () => {
       "Fornax A",
       "Abell 3128",
     ]);
-    expect(ROMAN_TARGETS[0]).toEqual({ title: "Carina Nebula Complex", journeySlug: "carina", imageId: "carina-roman-2026" });
+    expect(ROMAN_TARGETS[0]).toEqual({ title: "Carina Nebula Complex", journeySlug: "carina", imageId: "carina-roman-2026", dataFrames: 357.0 });
     expect(ROMAN_TARGETS.map((t) => [t.journeySlug, t.imageId])).toEqual([
       ["carina", "carina-roman-2026"],
       ["orion", "orion-roman-2026"],
@@ -49,7 +49,7 @@ describe("romanRows", () => {
     const rows = romanRows(romanContent());
     expect(rows.map((r) => [r.no, r.live])).toEqual([["01", true], ["02", false], ["03", false], ["04", false], ["05", false], ["06", false]]);
     expect(rows[0]).toMatchObject({ href: "/carina/", image: { id: "carina-roman-2026" } });
-    expect(rows[0].frame?.frames.value).toBe("380");
+    expect(rows[0].frame?.frames.value).toBe("357");
   });
 
   it("keeps planned rows to the title alone", () => {
@@ -75,7 +75,13 @@ describe("frameGrid", () => {
     expect(g.cell.u).toBeCloseTo(1836.36 / 45680, 6);
     expect(g.cell.v).toBeCloseTo(1836.36 / 28406, 6);
     expect([g.columns, g.rows]).toEqual([25, 16]);
-    expect(g.frames).toEqual({ value: "380", singular: false });
+    // Sky with data only: 357.0 frames, not the full rectangle's 384.8.
+    expect(g.frames).toEqual({ value: "357", singular: false });
+  });
+
+  it("counts every Roman image's sky with data, three figures", () => {
+    const shown = ROMAN_TARGETS.map((t) => frameReadout(t.dataFrames!).value);
+    expect(shown).toEqual(["357", "881", "2\u202f940", "402", "153", "155"]);
   });
 
   it("draws no grid without an angular scale or outside the Roman list", () => {

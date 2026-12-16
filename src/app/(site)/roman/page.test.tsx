@@ -46,7 +46,7 @@ describe("/roman", () => {
       "Abell 3128",
     ]);
     expect(within(list[0]).getByRole("link", { name: "Begin the Carina Nebula Complex Journey" }).getAttribute("href")).toMatch(/^\/carina\/?$/); // next.config's trailing slash is not loaded here
-    expect(list[0].textContent).toContain("≈ 380 Hubble frames");
+    expect(list[0].textContent).toContain("≈ 357 Hubble frames");
     expect(list[0].textContent).toContain("45\u202f680 × 28\u202f406 px");
     for (const row of list.slice(1)) {
       expect(row.dataset.status).toBe("planned");
@@ -74,7 +74,8 @@ describe("/roman", () => {
     expect(h).toBeCloseTo(6.5 * (202 / 0.11), 0);
     expect(Number(band.style.getPropertyValue("--band"))).toBeCloseTo(45680 / (6.5 * (202 / 0.11)), 6);
     expect(screen.getByText("Carina Nebula Complex · middle band shown")).toBeTruthy();
-    expect(screen.getByText(/frames of sky area in the whole image \(full rectangle, including black edges\)/)).toBeTruthy();
+    expect(screen.getByText(/frames of sky area in the whole image$/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("black edges)");
     expect(screen.getByRole("link", { name: "Begin the Carina Journey" }).getAttribute("href")).toMatch(/^\/carina\/?$/);
   });
 

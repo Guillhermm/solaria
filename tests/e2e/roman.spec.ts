@@ -31,6 +31,9 @@ for (const scheme of ["dark", "light"] as const) {
         await expect(rows.nth(i).getByRole("link", { name: `Begin the ${t.title} Journey` })).toHaveAttribute("href", `/${t.journeySlug}/`);
       }
       await expect(page.getByTestId("hubble-grid")).toHaveCount(1);
+      // Counts of sky with data only: no black-edges note anywhere.
+      await expect(rows.nth(0)).toContainText("≈ 357 Hubble frames");
+      await expect(page.locator("main")).not.toContainText("incl. black edges");
 
       // No sideways scroll at either width.
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
@@ -77,6 +80,8 @@ test.describe("ways into /roman", () => {
         await expect(cards.nth(i).getByRole("link")).toHaveAttribute("href", `/${t.journeySlug}/`);
         await expect(cards.nth(i).getByTestId("hubble-square")).toBeVisible();
       }
+      await expect(cards.nth(0)).toContainText("≈ 357 Hubble frames");
+      await expect(band).not.toContainText("black edges");
       // The band sits between the hero and the Journeys list, and the list holds no Roman Journey.
       const journeys = page.getByRole("region", { name: "Journeys" });
       expect((await band.boundingBox())!.y).toBeLessThan((await journeys.boundingBox())!.y);

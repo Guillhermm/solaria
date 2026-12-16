@@ -83,7 +83,7 @@ const RomanBand = ({ rows, tileBaseUrl, isNew = false }: { rows: RomanRow[]; til
               </div>
               {row.frame && (
                 <p className={styles.area}>
-                  ≈ {row.frame.frames.value} Hubble frames (incl. black edges)
+                  ≈ {row.frame.frames.value} Hubble frames
                 </p>
               )}
             </>
