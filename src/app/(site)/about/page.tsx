@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import OutLink from "@/components/OutLink";
 import { getContent } from "@/content/load";
 import { homeCard } from "@/seo/home-card";
-import { pageMetadata, SITE_DESCRIPTION } from "@/seo/seo";
+import JsonLd from "@/seo/JsonLd";
+import { MAKERS, pageMetadata, SITE_DESCRIPTION, websiteJsonLd } from "@/seo/seo";
 import { formatInt } from "@/viewer/view";
 import styles from "./page.module.css";
 
@@ -51,6 +52,7 @@ const About = () => {
   const m31 = andromeda();
   return (
     <article className={styles.page}>
+      <JsonLd data={websiteJsonLd()} />
       <h1 className={styles.title}>About Solaria</h1>
 
       <section aria-labelledby="what">
@@ -75,7 +77,7 @@ const About = () => {
       <section aria-labelledby="team">
         <h2 id="team">Who made it</h2>
         <p>
-          Solaria was made by Kauê Melo and Guilherme Almeida Zeni. It began as their entry in the NASA Space Apps
+          Solaria was made by {MAKERS.join(" and ")}. It began as their entry in the NASA Space Apps
           Challenge 2025, in the challenge &ldquo;Embiggen Your Eyes!&rdquo;, and they kept working on it after the event.
         </p>
         <p>

@@ -1705,6 +1705,7 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
     : [];
   const lightDraft = !!lightShown && (lightShown.set.validation.status !== "approved" || lightShown.bands[band].image.validation.status !== "approved");
   const pageTitle = lightActive ? lightActive.set.title : image.title;
+  const TopTitle = story ? "p" : "h1";
   const layouts: Layout[] = desktop ? ["wipe", "side", "blink"] : ["wipe"];
 
   const mission = info.fields
@@ -1813,12 +1814,14 @@ const Explore = ({ image, info, tileBaseUrl, journey, pairs = NO_PAIRS, bandSets
             Solaria
           </Link>
           <span className={styles.divider} aria-hidden />
-          <h1 className={styles.title}>
+          {/* One h1 per page: in Story the column's Journey title is the h1, and this bar (hidden
+              there on both widths) keeps the image title as plain text. */}
+          <TopTitle className={styles.title}>
             <span className={styles.longTitle}>{pageTitle}</span>
             <span className={styles.shortTitle} aria-hidden>
               {shortTitle(pageTitle)}
             </span>
-          </h1>
+          </TopTitle>
           {!journey && !storySlug && !pairs.length && !bandSets.length && <span className={styles.mode}>Explore</span>}
         </div>
         {/* Desktop: the pill takes the place of the title bar, which Story leaves to the column. */}

@@ -1045,8 +1045,27 @@ Next's metadata conventions, all exported as static files or head tags under `ou
   Home's cards) on a Journey page, and the first Journey's on Home and About.
 - **Descriptions** reuse validated text only: a Journey's summary on its page, and the site
   description everywhere else.
-- **Tests.** `src/seo/seo.test.ts` and `src/app/sitemap.test.ts`; `tests/e2e/seo.spec.ts`
-  checks the served files and the head of a viewer page and of Home.
+- **Structured data.** One schema.org JSON-LD script per page, built at build time by pure
+  functions in `src/seo/seo.ts` from content records only. Home and About carry a `WebSite`
+  (name, URL, site description, the makers as `Person` creators, as About names them from
+  `MAKERS`); no `SearchAction`, since search is a dialog with no URL. A viewer page carries an
+  `ImageObject` for the image its card shows: name (Journey title or image title), description
+  (the Journey's summary; none on an image page), `contentUrl` (`preview.jpg`), `thumbnailUrl`
+  (the card's `thumbnail.jpg`), `creditText` (the source's credit line), `license` (the
+  source's terms URL), `isBasedOn` (the source page) and `datePublished` (the Journey's
+  `publishedOn`, or the image's `releasedAt`; left out when the record has none). The credit
+  line is not offered as a `copyrightNotice`. `src/seo/JsonLd.tsx` renders it as the string child
+  of `<script type="application/ld+json">`: React 19 writes such a string verbatim, and every
+  `<` is serialized as `\u003c`, so no `dangerouslySetInnerHTML` is needed and no data can close
+  the script.
+- **One `h1` per page.** Home (the hero or the fallback title), About and the 404 page each have
+  one. On a viewer page the top bar's title is the `h1` in Explore, Compare and Light; in Story
+  the column's Journey title is the `h1`, its stop titles are `h2`, and the top bar (hidden on
+  both widths in Story) keeps the image title as a `<p>`.
+- **Tests.** `src/seo/seo.test.ts`, `src/seo/JsonLd.test.tsx` and `src/app/sitemap.test.ts`;
+  `tests/e2e/seo.spec.ts` checks the served files, the head of a viewer page and of Home, the
+  JSON-LD of Home and a Journey page, and the single `h1` of a Journey page in Story and
+  Explore.
 
 ## 17. What is built, by feature
 

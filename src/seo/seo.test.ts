@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as fx from "@/content/__fixtures__/content";
 import type { Content } from "@/content/types";
-import { canonicalUrl, pageMetadata, robotsFor, sitemapEntries, thumbnailFor } from "./seo";
+import { canonicalUrl, MAKERS, pageMetadata, robotsFor, serializeJsonLd, sitemapEntries, thumbnailFor, viewerJsonLd, websiteJsonLd } from "./seo";
 
 const content = (over: Partial<Content> = {}) =>
   ({ sources: [fx.source()], images: [fx.image()], journeys: [{ ...fx.journey(), slug: "demo-journey" }], pairs: [], bandSets: [], labels: [], ...over }) as unknown as Content;
@@ -57,5 +57,77 @@ describe("sitemapEntries", () => {
     const urls = sitemapEntries(content({ images: [undated, mock] as Content["images"], journeys: [] }));
     expect(urls.at(-1)).toEqual({ url: "https://solaria.zenus.systems/undated/" });
     expect(urls.map((u) => u.url)).not.toContain("https://solaria.zenus.systems/mock-x/");
+  });
+});
+
+describe("websiteJsonLd", () => {
+  it("is a schema.org WebSite with the makers as Person creators and no SearchAction", () => {
+    expect(websiteJsonLd()).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://solaria.zenus.systems/#website",
+      name: "Solaria",
+      url: "https://solaria.zenus.systems/",
+      description: "Explore very large NASA images in the browser, one guided zoom at a time.",
+      creator: MAKERS.map((name) => ({ "@type": "Person", name })),
+    });
+  });
+});
+
+describe("viewerJsonLd", () => {
+  const journey = () => ({ ...fx.journey(), slug: "demo-journey", publishedOn: "2026-11-29" }) as Content["journeys"][number];
+
+  it("describes a Journey page's image with the Journey's title, summary and publication day", () => {
+    expect(viewerJsonLd(content(), { image: fx.image(), journey: journey() }, "/tiles")).toEqual({
+      "@context": "https://schema.org",
+      "@type": "ImageObject",
+      url: "https://solaria.zenus.systems/demo-journey/",
+      name: "Demo journey",
+      description: "Summary.",
+      contentUrl: "https://solaria.zenus.systems/tiles/demo/preview.jpg",
+      thumbnailUrl: "https://solaria.zenus.systems/tiles/demo/thumbnail.jpg",
+      creditText: "Demo credit",
+      license: "https://example.org/terms",
+      isBasedOn: "https://example.org/demo",
+      datePublished: "2026-11-29",
+      isPartOf: { "@id": "https://solaria.zenus.systems/#website" },
+    });
+  });
+
+  it("leaves datePublished out of a Journey with no publication day, never borrowing the image's", () => {
+    const ld = viewerJsonLd(content(), { image: fx.image(), journey: { ...journey(), publishedOn: undefined } }, "/tiles")!;
+    expect(ld).not.toHaveProperty("datePublished");
+  });
+
+  it("uses the band a Journey opens on, as the card does", () => {
+    const band = { ...fx.image(), id: "band-b", title: "Band B" };
+    const j = { ...journey(), stops: [{ ...journey().stops[0], band: "band-b" }] };
+    const ld = viewerJsonLd(content({ images: [fx.image(), band] }), { image: fx.image(), journey: j }, "/tiles")!;
+    expect(ld.thumbnailUrl).toBe("https://solaria.zenus.systems/tiles/band-b/thumbnail.jpg");
+  });
+
+  it("gives an image page its title and release date, and no description", () => {
+    const ld = viewerJsonLd(content(), { image: fx.image() }, "https://tiles.example.com")!;
+    expect(ld).toMatchObject({ url: "https://solaria.zenus.systems/demo/", name: "Demo image", datePublished: "2025-01-16" });
+    expect(ld.contentUrl).toBe("https://tiles.example.com/demo/preview.jpg");
+    expect(ld).not.toHaveProperty("description");
+  });
+
+  it("leaves datePublished out of an image with no release date", () => {
+    const undated = { ...fx.image(), releasedAt: undefined };
+    expect(viewerJsonLd(content(), { image: undated }, "/tiles")).not.toHaveProperty("datePublished");
+  });
+
+  it("returns nothing when the image's source record is missing", () => {
+    expect(viewerJsonLd(content({ sources: [] }), { image: fx.image() }, "/tiles")).toBeUndefined();
+  });
+});
+
+describe("serializeJsonLd", () => {
+  it("escapes every < so data cannot close the script, and parses back to the same object", () => {
+    const data = { name: "</script><script>alert(1)</script> <!--" };
+    const text = serializeJsonLd(data);
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text)).toEqual(data);
   });
 });

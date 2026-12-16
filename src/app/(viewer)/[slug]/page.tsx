@@ -8,7 +8,8 @@ import type { ComparePair } from "@/content/types";
 import { resolveTileBase } from "@/content/tiles";
 import { journeyOrder, nextJourney } from "@/kiosk/kiosk";
 import { buildSearchIndex } from "@/search/build";
-import { journeyImage, pageMetadata, SITE_DESCRIPTION, thumbnailFor } from "@/seo/seo";
+import JsonLd from "@/seo/JsonLd";
+import { journeyImage, pageMetadata, SITE_DESCRIPTION, thumbnailFor, viewerJsonLd } from "@/seo/seo";
 import { infoFor } from "@/viewer/info";
 import { setFocus } from "@/viewer/timeline";
 
@@ -90,22 +91,28 @@ const ViewerPage = async ({ params }: Params) => {
   const labels = content.labels.find((l) => l.imageIds.includes(image.id))?.labels;
   const labelStops = content.journeys.filter((j) => j.imageId === image.id).flatMap((j) => j.stops);
 
+  const tileBaseUrl = resolveTileBase(process.env.TILE_BASE_URL);
+  const jsonLd = viewerJsonLd(content, page, tileBaseUrl);
+
   return (
-    <Explore
-      image={image}
-      info={infoFor(image, source)}
-      tileBaseUrl={resolveTileBase(process.env.TILE_BASE_URL)}
-      journey={journey}
-      pairs={pairs}
-      bandSets={bandSets}
-      labels={labels}
-      labelStops={labelStops}
-      nextJourney={journey ? nextJourney(journeyOrder(content.journeys, content.images), journey.slug) : undefined}
-      search={buildSearchIndex(content)}
-      compareFrom={journeyPair ? { pair: journeyPair.id, headline: journeyPair.headline } : undefined}
-      storySlug={journey ? undefined : content.journeys.find((j) => j.imageId === image.id)?.slug}
-      stopPairs={stopPairs}
-    />
+    <>
+      {jsonLd && <JsonLd data={jsonLd} />}
+      <Explore
+        image={image}
+        info={infoFor(image, source)}
+        tileBaseUrl={tileBaseUrl}
+        journey={journey}
+        pairs={pairs}
+        bandSets={bandSets}
+        labels={labels}
+        labelStops={labelStops}
+        nextJourney={journey ? nextJourney(journeyOrder(content.journeys, content.images), journey.slug) : undefined}
+        search={buildSearchIndex(content)}
+        compareFrom={journeyPair ? { pair: journeyPair.id, headline: journeyPair.headline } : undefined}
+        storySlug={journey ? undefined : content.journeys.find((j) => j.imageId === image.id)?.slug}
+        stopPairs={stopPairs}
+      />
+    </>
   );
 };
 

@@ -11,7 +11,8 @@ import { orderJourneys } from "@/kiosk/kiosk";
 import { aimableStops, lensField } from "@/home/lens";
 import { homeCard } from "@/seo/home-card";
 import { ROMAN_JOURNEY_SLUGS, romanIsNew, romanRows } from "@/roman/roman";
-import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/seo/seo";
+import JsonLd from "@/seo/JsonLd";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, websiteJsonLd } from "@/seo/seo";
 import { weeklyCard } from "@/weekly/card";
 import { buildDate } from "@/weekly/pick";
 import styles from "./page.module.css";
@@ -50,6 +51,7 @@ const Home = () => {
 
   return (
     <>
+      <JsonLd data={websiteJsonLd()} />
       {first && aimable.length > 0 ? (
         <HomeHero
           eyebrow={`${shortTitle(first.journey.title)} · ${first.image.observatory.value} · ${first.journey.stops.length} stops`}
