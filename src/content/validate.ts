@@ -421,14 +421,14 @@ const stop = (c: Ctx, v: unknown, path: string) => {
 
 export const validateJourney = (raw: unknown, file: string): Result<Journey> => {
   const c = newCtx(file);
-  const o = object(c, raw, "", ["slug", "imageId", "title", "summary", "stops", "validation", "mock"], ["bandSetId", "newUntil"]);
+  const o = object(c, raw, "", ["slug", "imageId", "title", "summary", "stops", "validation", "mock"], ["bandSetId", "publishedOn"]);
   if (!o) return bad(c);
   const n = c.errors.length;
   const value = finish<Journey>(c, n, {
     slug: str(c, o.slug, "slug"),
     imageId: str(c, o.imageId, "imageId"),
     bandSetId: "bandSetId" in o ? str(c, o.bandSetId, "bandSetId") : undefined,
-    newUntil: "newUntil" in o ? isoDate(c, o.newUntil, "newUntil") : undefined,
+    publishedOn: "publishedOn" in o ? isoDate(c, o.publishedOn, "publishedOn") : undefined,
     title: str(c, o.title, "title"),
     summary: str(c, o.summary, "summary"),
     stops: arrayOf(c, o.stops, "stops", (s, p) => stop(c, s, p)),
@@ -436,7 +436,7 @@ export const validateJourney = (raw: unknown, file: string): Result<Journey> => 
     mock: bool(c, o.mock, "mock"),
   });
   if (value && value.bandSetId === undefined) delete value.bandSetId;
-  if (value && value.newUntil === undefined) delete value.newUntil;
+  if (value && value.publishedOn === undefined) delete value.publishedOn;
   if (value && !value.bandSetId) {
     value.stops.forEach((s, i) => {
       if (s.band !== undefined) c.errors.push(`${file}: stops[${i}].band: a stop can pick a band only in a Journey with a bandSetId`);

@@ -1,3 +1,4 @@
+import { homeOrder } from "../../src/content/journey";
 import { orderJourneys } from "../../src/kiosk/kiosk";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
@@ -15,3 +16,6 @@ export const readContent = (kind: string) =>
 
 // The Journeys in Home's order (K5), as the app derives it from their images.
 export const homeJourneys = () => orderJourneys(readContent("journeys"), readContent("images"));
+
+// The Journeys as Home lists them: the New one first (src/content/journey.ts), then the K5 order.
+export const homePageJourneys = (today: string) => homeOrder(homeJourneys(), today);

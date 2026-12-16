@@ -278,7 +278,7 @@ export interface Journey {
   slug: string; // file name and URL segment
   imageId: string;
   bandSetId?: string; // Sprint 8: a band set whose first image is imageId
-  newUntil?: IsoDate; // Home tags the Journey "New" while the build date is on or before this day
+  publishedOn?: IsoDate; // the day it went live; Home tags the latest one "New" for 30 days
   title: string;
   summary: string;
   stops: Stop[];
@@ -735,10 +735,13 @@ Light reuses the Compare layer pattern (`docs/architecture-compare.md`, sections
 
 ### New Journeys
 
-- `newUntil` (optional, `YYYY-MM-DD`, validated as a real date) marks a Journey as new.
-  `isNew(journey, buildDate)` in `src/content/journey.ts` is true while the build's UTC date is on
-  or before it. It is judged at build time, not in the browser, so the tag can linger up to one
-  weekly rebuild past the date.
+- `publishedOn` (optional, `YYYY-MM-DD`, validated as a real date) is the day a Journey went live.
+  Only one Journey is New: the one with the latest `publishedOn`, while the build's UTC date is
+  0 to 30 days after it (`NEW_WINDOW_DAYS`, inclusive; the first in the list wins a tie). When a
+  newer Journey appears the previous one loses the tag at once. `newJourney`, `isNew` and
+  `homeOrder` in `src/content/journey.ts` decide it, at build time, not in the browser, so the tag
+  can linger up to one weekly rebuild past day 30. Home lists the New Journey first and the rest in
+  the usual order (`orderJourneys`); the kiosk order is unchanged.
 
 - A stop may carry `related: { label, url, note }`: a link to a companion app, drawn by
   `StoryPanel` as a card under the stop's sources (an `OutLink`, so it opens in a new tab and is

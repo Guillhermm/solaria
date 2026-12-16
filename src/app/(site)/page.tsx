@@ -3,7 +3,7 @@ import HomeHero from "@/components/home/HomeHero";
 import InstrumentKey from "@/components/home/InstrumentKey";
 import JourneyIndex, { type JourneyEntry } from "@/components/home/JourneyIndex";
 import WeeklyDetail from "@/components/home/WeeklyDetail";
-import { isNew } from "@/content/journey";
+import { homeOrder, isNew } from "@/content/journey";
 import { getContent } from "@/content/load";
 import { resolveTileBase } from "@/content/tiles";
 import { orderJourneys } from "@/kiosk/kiosk";
@@ -19,12 +19,13 @@ export const metadata: Metadata = pageMetadata({ path: "/", title: SITE_NAME, de
 const entries = (): JourneyEntry[] => {
   const { journeys, images, sources, bandSets } = getContent();
   const today = buildDate(process.env, new Date());
-  return orderJourneys(journeys, images).flatMap((journey) => {
+  const ordered = orderJourneys(journeys, images);
+  return ordered.flatMap((journey) => {
     // A Journey through a band set shows the band it opens on.
     const image = images.find((i) => i.id === (journey.stops[0]?.band ?? journey.imageId));
     const source = image && sources.find((s) => s.id === image.sourceId);
     const timeline = bandSets.find((b) => b.id === journey.bandSetId)?.axis === "date";
-    return image && source ? [{ journey, image, source, timeline, isNew: isNew(journey, today) }] : [];
+    return image && source ? [{ journey, image, source, timeline, isNew: isNew(journey, ordered, today) }] : [];
   });
 };
 
@@ -34,10 +35,13 @@ const shortTitle = (title: string) => title.split(",")[0].trim();
 const Home = () => {
   const tileBaseUrl = resolveTileBase(process.env.TILE_BASE_URL);
   const list = entries();
+  // The hero stays on the first Journey of the usual order; only the index leads with the New one.
   const first = list[0];
+  const today = buildDate(process.env, new Date());
+  const indexed = homeOrder(list.map((e) => e.journey), today).map((j) => list.find((e) => e.journey === j)!);
   const aimable = first ? aimableStops(first.journey.stops) : [];
   // design.md 15.3, W3: the week of the build; the card changes only when the site is rebuilt.
-  const weekly = weeklyCard(getContent(), buildDate(process.env, new Date()));
+  const weekly = weeklyCard(getContent(), today);
 
   return (
     <>
@@ -53,7 +57,7 @@ const Home = () => {
       ) : (
         <h1 className={styles.plainTitle}>Fly into one giant image.</h1>
       )}
-      <JourneyIndex entries={list} tileBaseUrl={tileBaseUrl} />
+      <JourneyIndex entries={indexed} tileBaseUrl={tileBaseUrl} />
       {weekly && <WeeklyDetail card={weekly} tileBaseUrl={tileBaseUrl} />}
       {first && aimable.length > 0 && (
         <InstrumentKey sample={lensField(first.journey.stops[aimable[0]], first.image.tiles)} />

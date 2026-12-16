@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { isNew } from "../../src/content/journey";
 import { buildDate } from "../../src/weekly/pick";
-import { homeJourneys } from "./content";
+import { homePageJourneys } from "./content";
 
 // The build date the Home page used, by the same call (SOLARIA_BUILD_DATE or today).
 const TODAY = buildDate(process.env, new Date());
@@ -174,7 +174,10 @@ test.describe("desktop", () => {
     await page.goto("/");
     const index = page.getByRole("region", { name: "Journeys" });
     const rows = index.getByRole("listitem");
-    await expect(rows.getByRole("heading", { level: 3 })).toHaveText(homeJourneys().map((j) => j.title + (isNew(j, TODAY) ? "New" : "")));
+    const all = homePageJourneys(TODAY);
+    // The New Journey leads the index; the others keep the K5 order.
+    await expect(rows.first().getByRole("heading", { level: 3 })).toContainText(all[0].title);
+    await expect(rows.getByRole("heading", { level: 3 })).toHaveText(all.map((j) => j.title + (isNew(j, all, TODAY) ? "New" : "")));
     const mars = JSON.parse(readFileSync("data/journeys/nili-patera.json", "utf8"));
     const rowOf = (title: string) => rows.filter({ has: page.getByRole("heading", { level: 3, name: title, exact: true }) });
     const marsRow = rowOf(mars.title);
@@ -201,7 +204,7 @@ test.describe("desktop", () => {
     });
     expect(sunShape.drawn).toBeCloseTo(sunShape.file, 1);
     expect(sunShape.inside).toBe(true);
-    const row = rows.nth(0);
+    const row = rowOf(journey.title);
     await expect(row.getByRole("heading", { level: 3 })).toHaveText(journey.title);
     await expect(row).toContainText(journey.summary);
     await expect(row).toContainText("7 stops · Story, Explore · Hubble");
@@ -286,11 +289,11 @@ test.describe("Journey cards", () => {
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
       const rows = page.getByRole("region", { name: "Journeys" }).getByRole("listitem");
-      const journeys = homeJourneys();
-      test.skip(!journeys.some((j) => isNew(j, TODAY)), "no Journey is new at this build date");
+      const journeys = homePageJourneys(TODAY);
+      test.skip(!journeys.some((j) => isNew(j, journeys, TODAY)), "no Journey is new at this build date");
       for (const j of journeys) {
         const heading = rows.getByRole("heading", { level: 3 }).filter({ hasText: j.title });
-        if (isNew(j, TODAY)) {
+        if (isNew(j, journeys, TODAY)) {
           await expect(heading).toHaveAccessibleName(`${j.title}, New`);
           const tag = heading.getByTestId("new-tag");
           await expect(tag).toBeVisible();

@@ -497,7 +497,7 @@ them). Credits are text.
 | View box | 1px white rectangle with a 1px halo: the part of the image on screen, or in the loupe. |
 | Reticle | Amber bracket, 5.5rem, at the view center, with four white ticks outside it, a center dot and a "STOP 02" tag. Story only. |
 | Draft tag | 1px dashed border at 0.45, Label type. Every text not yet validated carries it. |
-| New tag | On a Home Journey card, inside its title after the text: a filled chip, `--accent` with `--on-accent` text (11.3:1 dark, 5.8:1 light), 1.25rem tall, Label type at weight 500, no border; Highlight with HighlightText in forced colors. Amber otherwise marks actions only; a new Journey is the one exception, chosen in review. Screen readers hear "Title, New". Shown while the Journey's `newUntil` date is on or after the build date. |
+| New tag | On a Home Journey card, inside its title after the text: a filled chip, `--accent` with `--on-accent` text (11.3:1 dark, 5.8:1 light), 1.25rem tall, Label type at weight 500, no border; Highlight with HighlightText in forced colors. Amber otherwise marks actions only; a new Journey is the one exception, chosen in review. Screen readers hear "Title, New". Shown on one Journey only: the one with the latest `publishedOn`, while the build date is within 30 days of it. Home lists that Journey first. |
 | Placeholder | Field hatched with 1px lines at 135 degrees, labeled "Placeholder". Mockups only. |
 
 ### 6.3 Readouts show computed values only
