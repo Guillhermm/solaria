@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as fx from "@/content/__fixtures__/content";
 import type { Content } from "@/content/types";
-import { canonicalUrl, MAKERS, pageMetadata, robotsFor, serializeJsonLd, sitemapEntries, thumbnailFor, viewerJsonLd, websiteJsonLd } from "./seo";
+import { canonicalUrl, collectionJsonLd, MAKERS, pageMetadata, robotsFor, serializeJsonLd, sitemapEntries, thumbnailFor, viewerJsonLd, websiteJsonLd } from "./seo";
 
 const content = (over: Partial<Content> = {}) =>
   ({ sources: [fx.source()], images: [fx.image()], journeys: [{ ...fx.journey(), slug: "demo-journey" }], pairs: [], bandSets: [], labels: [], ...over }) as unknown as Content;
@@ -71,6 +71,43 @@ describe("websiteJsonLd", () => {
       description: "Explore very large NASA images in the browser, one guided zoom at a time.",
       creator: MAKERS.map((name) => ({ "@type": "Person", name })),
     });
+  });
+});
+
+describe("collectionJsonLd", () => {
+  it("is a CollectionPage whose ItemList holds the given pages in order, with absolute canonical URLs", () => {
+    expect(
+      collectionJsonLd({
+        path: "/roman",
+        name: "Roman",
+        description: "Six images.",
+        items: [
+          { path: "/carina/", name: "Carina Nebula Complex" },
+          { path: "/orion", name: "Orion Nebula" },
+        ],
+      }),
+    ).toEqual({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      url: "https://solaria.zenus.systems/roman/",
+      name: "Roman",
+      description: "Six images.",
+      isPartOf: { "@id": "https://solaria.zenus.systems/#website" },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: 2,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, url: "https://solaria.zenus.systems/carina/", name: "Carina Nebula Complex" },
+          { "@type": "ListItem", position: 2, url: "https://solaria.zenus.systems/orion/", name: "Orion Nebula" },
+        ],
+      },
+    });
+  });
+
+  it("escapes a title that tries to close the script", () => {
+    const text = serializeJsonLd(collectionJsonLd({ path: "/roman/", name: "</script><b>", description: "", items: [] }));
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text).name).toBe("</script><b>");
   });
 });
 

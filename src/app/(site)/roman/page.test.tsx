@@ -93,4 +93,16 @@ describe("/roman", () => {
     expect(screen.queryByText(/Hubble frames|area ÷/)).toBeNull();
     expect(screen.getAllByText("No image yet")).toHaveLength(6);
   });
+
+  it("carries one CollectionPage listing only the live Journeys", () => {
+    const { container } = show(romanContent());
+    const scripts = container.querySelectorAll('script[type="application/ld+json"]');
+    expect(scripts).toHaveLength(1);
+    const data = JSON.parse(scripts[0].textContent!);
+    expect(data["@type"]).toBe("CollectionPage");
+    expect(data.url).toBe("https://solaria.zenus.systems/roman/");
+    expect(data.mainEntity.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, url: "https://solaria.zenus.systems/carina/", name: "Carina Nebula Complex" },
+    ]);
+  });
 });

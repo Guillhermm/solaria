@@ -115,6 +115,33 @@ export const imageJsonLd = (page: {
   };
 };
 
+// schema.org CollectionPage for a collection page (/roman): its name and description as the page
+// shows them, and an ItemList of the live Journeys it links, in page order. Planned entries have no
+// page, so they are left out.
+export const collectionJsonLd = (page: {
+  path: string;
+  name: string;
+  description: string;
+  items: readonly { path: string; name: string }[];
+}): JsonLd => ({
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  url: canonicalUrl(page.path),
+  name: page.name,
+  description: page.description,
+  isPartOf: { "@id": WEBSITE_ID },
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: page.items.length,
+    itemListElement: page.items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: canonicalUrl(item.path),
+      name: item.name,
+    })),
+  },
+});
+
 // The text of a JSON-LD script. Every "<" becomes <, so no data can close the script or
 // open a comment; JSON parsers read the escape back as "<".
 export const serializeJsonLd = (data: JsonLd) => JSON.stringify(data).replace(/</g, "\\u003c");

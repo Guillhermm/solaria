@@ -53,6 +53,15 @@ test("Home carries a WebSite and a Journey page an ImageObject from its records"
   });
 });
 
+test("/roman carries a CollectionPage that lists the six Roman Journeys in page order", async ({ page }) => {
+  await page.goto("/roman/");
+  const data = await jsonLd(page);
+  expect(data).toMatchObject({ "@type": "CollectionPage", url: "https://solaria.zenus.systems/roman/", mainEntity: { "@type": "ItemList", numberOfItems: 6 } });
+  const slugs = ["carina", "orion", "milky-way-core", "lmc", "fornax-a", "abell-3128"];
+  expect(data.mainEntity.itemListElement.map((i: { url: string }) => i.url)).toEqual(slugs.map((s) => `https://solaria.zenus.systems/${s}/`));
+  await expect(page.locator("h1")).toHaveCount(1);
+});
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },

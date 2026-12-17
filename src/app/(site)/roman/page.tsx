@@ -7,7 +7,8 @@ import { getContent } from "@/content/load";
 import { resolveTileBase } from "@/content/tiles";
 import { ROMAN_RELEASED_AT, ROMAN_TARGETS, romanHero, romanRows, type FrameGrid, type RomanHero, type RomanRow } from "@/roman/roman";
 import { homeCard } from "@/seo/home-card";
-import { pageMetadata } from "@/seo/seo";
+import JsonLd from "@/seo/JsonLd";
+import { collectionJsonLd, pageMetadata } from "@/seo/seo";
 import { HUBBLE_ACS_SIDE_ARCSEC } from "@/viewer/hubble-frame";
 import { formatInt } from "@/viewer/view";
 import styles from "./page.module.css";
@@ -132,6 +133,14 @@ const Roman = () => {
 
   return (
     <article className={styles.page}>
+      <JsonLd
+        data={collectionJsonLd({
+          path: "/roman/",
+          name: TITLE,
+          description: DESCRIPTION,
+          items: live.map((r) => ({ path: r.href!, name: r.title })),
+        })}
+      />
       <header className={styles.intro}>
         <div>
           <p className={styles.eyebrow}>Collections</p>
