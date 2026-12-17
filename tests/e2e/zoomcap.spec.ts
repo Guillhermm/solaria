@@ -61,7 +61,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     test.use({ viewport, hasTouch: phone });
 
     test("by hand the zoom stops at 1.1 screen pixels per image pixel on every image, or at its maxPixelRatio", async ({ page }) => {
-      test.setTimeout(300_000);
+      // About 10 s an image on the phone (pinch included); the budget grows with the content.
+      test.setTimeout(IMAGES.length * 15_000);
       for (const id of IMAGES) {
         const cap = capOf(id);
         await page.goto(`/${id}/`);
