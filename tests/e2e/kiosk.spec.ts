@@ -31,7 +31,17 @@ const ready = async (page: Page) => {
   await page.waitForFunction(() => document.querySelector('[data-testid="viewer"] .openseadragon-canvas canvas'));
 };
 // From here on the page's time moves only when the test runs the clock.
-const freeze = async (page: Page) => page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+// A busy runner can take more than the 250 ms margin between reading the time and pausing; then
+// the pause target is in the past, so read the time again and retry.
+const freeze = async (page: Page) => {
+  for (;;) {
+    try {
+      return await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+    } catch (e) {
+      if (!/fast-forward to the past/.test(String(e))) throw e;
+    }
+  }
+};
 const chip = (page: Page) => page.getByTestId("kiosk-chip");
 const countdown = (page: Page) => page.getByTestId("kiosk-countdown");
 const stopParam = (page: Page) => new URL(page.url()).searchParams.get("stop");
@@ -215,44 +225,45 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       for (const path of ["/", `/${andromeda.slug}/`, `/${sun.slug}/`]) {
         await page.goto(path);
         if (path !== "/") await ready(page);
-        const bad = await page.evaluate(() => {
-          // A target is what a finger can reach: on screen, its center not covered or scrolled
-          // away. The image itself (role=application) is the surface under every target.
-          const shown = (el: Element) => {
-            const r = el.getBoundingClientRect();
-            const s = getComputedStyle(el);
-            if (r.width === 0 || r.height === 0 || s.visibility === "hidden" || el.closest("[inert], [aria-hidden=true]")) return false;
-            const x = r.left + r.width / 2;
-            const y = r.top + r.height / 2;
-            if (y < 0 || y > innerHeight) return true;
-            const hit = document.elementFromPoint(x, y);
-            return !!hit && (hit === el || el.contains(hit));
-          };
-          const els = [...document.querySelectorAll("a[href], button, input, select, textarea, [role=slider], [tabindex]:not([tabindex='-1'])")]
-            .filter((el) => el.getAttribute("role") !== "application")
-            .filter(shown);
-          const boxes = els.map((el) => ({ el, r: el.getBoundingClientRect() }));
-          const name = (el: Element) => el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 30) ?? el.tagName;
-          const small = boxes.filter(({ r }) => r.width < 55.5 || r.height < 55.5).map(({ el, r }) => `${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
-          const close: string[] = [];
-          for (let i = 0; i < boxes.length; i++)
-            for (let j = i + 1; j < boxes.length; j++) {
-              const a = boxes[i];
-              const b = boxes[j];
-              if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-              const gx = Math.max(a.r.left - b.r.right, b.r.left - a.r.right);
-              const gy = Math.max(a.r.top - b.r.bottom, b.r.top - a.r.bottom);
-              if (Math.max(gx, gy) < 7.5) close.push(`${name(a.el)} / ${name(b.el)}`);
-            }
-          const body = [...document.querySelectorAll("[data-testid=story] [aria-current=step] p, main p[class*=promise], main p[class*=summary]")]
-            .filter(shown)
-            .map((p) => parseFloat(getComputedStyle(p).fontSize))
-            .filter((size) => size < 18);
-          return { small, close, body };
-        });
-        expect(bad.small, `${path}: targets under 56px`).toEqual([]);
-        expect(bad.close, `${path}: targets closer than 8px`).toEqual([]);
-        expect(bad.body, `${path}: body text under 1.125rem`).toEqual([]);
+        // Polled: the kiosk's narrow-screen rules (inert stop marks on Home) apply after hydration,
+        // and a slow runner can measure the static page before it.
+        const measure = () =>
+          page.evaluate(() => {
+            // A target is what a finger can reach: on screen, its center not covered or scrolled
+            // away. The image itself (role=application) is the surface under every target.
+            const shown = (el: Element) => {
+              const r = el.getBoundingClientRect();
+              const s = getComputedStyle(el);
+              if (r.width === 0 || r.height === 0 || s.visibility === "hidden" || el.closest("[inert], [aria-hidden=true]")) return false;
+              const x = r.left + r.width / 2;
+              const y = r.top + r.height / 2;
+              if (y < 0 || y > innerHeight) return true;
+              const hit = document.elementFromPoint(x, y);
+              return !!hit && (hit === el || el.contains(hit));
+            };
+            const els = [...document.querySelectorAll("a[href], button, input, select, textarea, [role=slider], [tabindex]:not([tabindex='-1'])")]
+              .filter((el) => el.getAttribute("role") !== "application")
+              .filter(shown);
+            const boxes = els.map((el) => ({ el, r: el.getBoundingClientRect() }));
+            const name = (el: Element) => el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 30) ?? el.tagName;
+            const small = boxes.filter(({ r }) => r.width < 55.5 || r.height < 55.5).map(({ el, r }) => `${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+            const close: string[] = [];
+            for (let i = 0; i < boxes.length; i++)
+              for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i];
+                const b = boxes[j];
+                if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+                const gx = Math.max(a.r.left - b.r.right, b.r.left - a.r.right);
+                const gy = Math.max(a.r.top - b.r.bottom, b.r.top - a.r.bottom);
+                if (Math.max(gx, gy) < 7.5) close.push(`${name(a.el)} / ${name(b.el)}`);
+              }
+            const body = [...document.querySelectorAll("[data-testid=story] [aria-current=step] p, main p[class*=promise], main p[class*=summary]")]
+              .filter(shown)
+              .map((p) => parseFloat(getComputedStyle(p).fontSize))
+              .filter((size) => size < 18);
+            return { small, close, body };
+          });
+        await expect.poll(measure, { message: `${path}: targets of 56px, 8px apart, body text of 1.125rem` }).toEqual({ small: [], close: [], body: [] });
         const menu = await page.evaluate(() => {
           const e = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
           document.querySelector("main")!.dispatchEvent(e);
