@@ -74,6 +74,8 @@ test("no card covers a control in Story or Explore, at any width with a floating
 
 for (const width of [320, 360, 390, 640, 641, 768, 1024, 1279, 1280, 1440]) {
   test(`at ${width} a Journey and its image's page offer the same modes, named and on screen`, async ({ page }) => {
+    // Two page loads per Journey; the budget grows with the content (13 Journeys since the Roman collection).
+    test.setTimeout(journeys.length * 2 * 5_000);
     await page.setViewportSize({ width, height: 844 });
     for (const j of journeys) {
       const read = async (url: string) => {

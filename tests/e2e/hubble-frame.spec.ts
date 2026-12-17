@@ -8,9 +8,17 @@ const record = JSON.parse(readFileSync(`data/images/${ID}.json`, "utf8"));
 const SIDE = 202 / record.pixelScale.value.value; // image pixels
 const PAGE = `/${ID}/`;
 
+// CI has no Carina tiles (they are cut from the NASA original and synced to R2, never committed),
+// so the spec serves its own: the coverage map the cut writes (scripts/coverage.ts, copied into
+// fixtures) and one opaque tracked tile for every pyramid tile, which is all the canvas checks need.
+const COVERAGE = readFileSync(`tests/e2e/fixtures/${ID}-coverage.png`);
+const TILE = readFileSync("public/tiles/mock-light-a/0/0/0.jpg");
+
 test.beforeEach(async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   await page.route((url) => url.origin !== origin, (route) => route.abort());
+  await page.route(`**/tiles/${ID}/coverage.png`, (route) => route.fulfill({ contentType: "image/png", body: COVERAGE }));
+  await page.route(new RegExp(`/tiles/${ID}/\\d+/\\d+/\\d+\\.jpg$`), (route) => route.fulfill({ contentType: "image/jpeg", body: TILE }));
 });
 
 const ready = async (page: Page) => {
