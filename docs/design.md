@@ -1586,3 +1586,20 @@ Spec `hubble-grid-spec.md` (designer, 2026-12-16), approved by the humans; its s
   images at 1024 x 768 it covered the image's core (Milky Way core stop 1, Carina). Zoomed
   stops keep it; on a phone it stays in the sheet.
 
+## 17. New Year band (as built)
+
+A seasonal band on Home for five years since Webb's launch, leading to the Journey `deep-field`.
+
+- **Rule.** Between the hero and the Roman band, on build dates 2026-12-27 to 2027-01-10
+  inclusive, while the Journey `deep-field` and its image `smacs-0723-webb-2022` are approved
+  (`newYearImage` in `src/home/new-year.ts`). Otherwise it leaves no DOM. The date is the
+  build's, so the band comes and goes only when the site is rebuilt.
+- **Look.** The page's ground under the hero's own bottom hairline (the band draws none), padding `--space-6` by
+  `--gutter`; the Roman band's eyebrow, lede (60ch) and link type, heading 1.75rem at every
+  width. No New chip, no filled button, no motion.
+- **Layout.** Below 48rem, a 6rem square image beside the eyebrow and heading, with the line and
+  link under both (286 px tall at 390). From 48rem, a 16 x 10rem image beside the text, centered
+  (227 px at 1440). The image is the lazy `thumbnail.jpg`, cropped to fill its fixed box, alt "".
+- **Kiosk.** The band's foot keeps the "Touch to explore" chip's height clear (K7), as in the
+  Roman band, which makes it 307 px tall at 1440.
+- **Copy.** The facts are in `docs/science/smacs-0723.md`.

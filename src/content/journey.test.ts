@@ -102,13 +102,13 @@ describe("published Journeys (real data)", () => {
     expect(all.find((j) => j.slug === "carina")!.stops).toHaveLength(7);
   });
 
-  it("tags New among the Journeys listed on Home only: Rondônia (2026-12-07), first there through day 30", () => {
+  it("tags New among the Journeys listed on Home only: the deep field (2026-12-27), first there through day 30", () => {
     const listed = listedOnHome(all, ROMAN_JOURNEY_SLUGS);
-    const published = Date.parse("2026-12-07");
+    const published = Date.parse("2026-12-27");
     const at = (offset: number) => new Date(published + offset * 86400000).toISOString().slice(0, 10);
     for (const d of [at(0), at(30)]) {
-      expect(listed.filter((j) => isNew(j, listed, d)).map((j) => j.slug)).toEqual(["rondonia"]);
-      expect(homeOrder(listed, d)[0].slug).toBe("rondonia");
+      expect(listed.filter((j) => isNew(j, listed, d)).map((j) => j.slug)).toEqual(["deep-field"]);
+      expect(homeOrder(listed, d)[0].slug).toBe("deep-field");
     }
     expect(newJourney(listed, at(31))).toBeUndefined();
   });

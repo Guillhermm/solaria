@@ -176,6 +176,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     });
 
     test("K5: after the last stop the loop goes on to the next Journey, and from the last back to the first", async ({ page }) => {
+      // Every Journey is opened once; the budget grows with the content.
+      test.setTimeout(order.length * 5_000);
       await page.clock.install();
       expect(first.slug).toBe("orion");
       // Every hop, the last one back to the first.

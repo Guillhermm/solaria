@@ -4,6 +4,8 @@ import { homeJourneys } from "./content";
 // The top bar holds one row at every width and item count: a kiosk's larger targets stay in the
 // kiosk, and Story below 64rem takes the compact bar (tabs and More) rather than run off screen.
 const journeys = homeJourneys() as { slug: string; title: string; imageId: string }[];
+// About 1.2 s a Journey alone on an M1; the budget grows with the content.
+const BUDGET_MS = journeys.length * 5_000;
 
 test.beforeEach(async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
@@ -27,6 +29,7 @@ const open = async (page: Page, slug: string, mode: "Story" | "Explore") => {
 
 for (const colorScheme of ["dark", "light"] as const) {
   test(`at 1440 the top bar has one height for every Journey and mode (${colorScheme})`, async ({ page }) => {
+    test.setTimeout(BUDGET_MS);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ colorScheme });
     const heights: string[] = [];
@@ -42,6 +45,7 @@ for (const colorScheme of ["dark", "light"] as const) {
 
 for (const width of [640, 768, 1024]) {
   test(`at ${width} the top bar stays on screen for every Journey in Story and Explore`, async ({ page }) => {
+    test.setTimeout(BUDGET_MS);
     await page.setViewportSize({ width, height: 900 });
     for (const j of journeys)
       for (const mode of ["Story", "Explore"] as const) {

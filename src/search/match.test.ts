@@ -54,14 +54,14 @@ describe("search vectors on Home (Q16)", () => {
     expect(search(index, "sun").live).toBe("7 results");
   });
 
-  it("the: 36 matches, 8 shown, with the overflow line", () => {
+  it("the: 38 matches, 8 shown, with the overflow line", () => {
     // Stops rank in Home's order (K5, largest image first), then labels, then images (Q15).
     expect(homeOrder).toEqual([
-      "orion", "milky-way-core", "lmc", "carina", "abell-3128", "fornax-a", "andromeda", "pillars", "rondonia", "nili-patera", "moon", "sun", "jupiter",
+      "orion", "milky-way-core", "lmc", "carina", "abell-3128", "fornax-a", "andromeda", "pillars", "rondonia", "nili-patera", "deep-field", "moon", "sun", "jupiter",
     ]);
     expect(names("the")).toEqual(["The bowl", "The Trapezium", "The heart of the galaxy", "The S-shaped nebula", "The Cosmic Cliffs", "The cluster", "The dusty core", "The bright center"]);
-    expect(lines("the")).toEqual(["Showing 8 of 36. Type more to narrow."]);
-    expect(search(index, "the").live).toBe("36 results");
+    expect(lines("the")).toEqual(["Showing 8 of 38. Type more to narrow."]);
+    expect(search(index, "the").live).toBe("38 results");
   });
 
   it("pillars", () =>
@@ -167,6 +167,7 @@ describe("points on Home (Q24)", () => {
       ["point", "Go to 2048, 2048", "Pillars of Creation, Hubble 2014 (WFC3)", "/pillars-hubble-2014/?mode=explore&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Central Rondônia from Landsat and Sentinel-2, 1986 to 2024", "/rondonia-weld-1986/?mode=timeline&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Nili Patera dunes, HiRISE, 2007-06-30", "/nili-patera-hirise-2007-06-30/?mode=explore&x=2048&y=2048&z=4"],
+      ["point", "Go to 2048, 2048", "SMACS 0723, Webb 2022 (NIRCam)", "/smacs-0723-webb-2022/?mode=explore&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Apollo 11 landing site, LROC NAC, 2011-11-05", "/moon-apollo-11-lroc-nac-2011-11-05/?mode=explore&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "The Sun in seven SDO channels, 2024-05-10 12:00 UTC", "/sun-sdo-2024-05-10-aia-94/?mode=light&x=2048&y=2048&z=4"],
       ["point", "Go to 2048, 2048", "Apollo 11 landing site, LROC NAC orthophoto, 2011-01-22", "/moon-apollo-11-lroc-nac-ortho-2011-01-22/?mode=explore&x=2048&y=2048&z=4"],

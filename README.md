@@ -18,7 +18,8 @@ is where development continues.
   there. Published: Andromeda, the Sun, Mars (Nili Patera), the Pillars of Creation (Hubble
   with Webb), the Moon (the Apollo 11 landing site), Jupiter (the Great Red Spot over a
   decade of Hubble OPAL maps), Rondônia (forest and fire in the Brazilian Amazon, linked
-  to its fire history in Prime Radiant), and the six first Roman images (Carina, Orion,
+  to its fire history in Prime Radiant), Webb's First Deep Field (the galaxy cluster SMACS
+  0723 and the galaxies it magnifies), and the six first Roman images (Carina, Orion,
   Milky Way core, Large Magellanic Cloud, Fornax A, Abell 3128), one Journey each.
 - Explore: pan and zoom a full-window image with rulers in image pixels, an overview, and a
   share button. The URL holds the view, so a shared link reopens it.

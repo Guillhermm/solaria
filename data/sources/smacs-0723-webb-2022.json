@@ -1,0 +1,27 @@
+{
+  "id": "smacs-0723-webb-2022",
+  "title": "Webb's First Deep Field (NIRCam image), weic2209a (full-size original)",
+  "pageUrl": "https://esawebb.org/images/weic2209a/",
+  "fileUrl": "https://esawebb.org/media/archives/images/original/weic2209a.tif",
+  "releaseId": "weic2209a",
+  "releasedAt": "2022-07-12",
+  "credit": "NASA, ESA, CSA, and STScI",
+  "terms": {
+    "name": "Usage of ESA/Hubble/Webb Images and Videos (CC BY 4.0)",
+    "url": "https://esawebb.org/copyright/"
+  },
+  "retrievedAt": "2026-12-27",
+  "file": {
+    "format": "tif",
+    "bytes": 40570814,
+    "sha256": "c5786e1c00b6289c242cbafc87449364204cbda373dd15507c10f89f709fc262",
+    "width": 4537,
+    "height": 4630
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-27",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+  },
+  "mock": false
+}
