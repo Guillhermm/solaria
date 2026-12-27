@@ -92,9 +92,9 @@ describe("the index of the real content", () => {
   const content = loadContent({ root: process.cwd(), mode: "production" });
   const index = buildSearchIndex(content);
 
-  it("holds 35 images, 4 labels and the 61 stops that land on one place (Q1)", () => {
+  it("holds 36 images, 4 labels and the 65 stops that land on one place (Q1)", () => {
     const count = (k: string) => index.entries.filter((e) => e.kind === k).length;
-    expect([count("image"), count("label"), count("stop")]).toEqual([35, 4, 61]);
+    expect([count("image"), count("label"), count("stop")]).toEqual([36, 4, 65]);
     expect(index.entries.some((e) => e.text === "Your turn" || e.text === "The Andromeda Galaxy" || e.text === "One Sun, seven bands")).toBe(false);
   });
 

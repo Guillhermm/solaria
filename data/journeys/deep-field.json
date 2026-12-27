@@ -1,0 +1,183 @@
+{
+  "slug": "deep-field",
+  "imageId": "smacs-0723-webb-2022",
+  "title": "Webb's First Deep Field, a cluster that bends light",
+  "summary": "Six stops through Webb's first deep field, from a star in the foreground to a galaxy whose light traveled for more than 13 billion years.",
+  "publishedOn": "2026-12-27",
+  "stops": [
+    {
+      "id": "whole",
+      "title": "Webb's First Deep Field",
+      "body": "Webb launched on 25 December 2021 and took this picture on 7 June 2022. Nearly everything in it is a galaxy.\n\nThe colors are assigned, not what your eye would see: six near-infrared filters, blue for the shortest wavelengths, red for the longest.",
+      "viewport": {
+        "x": 2268,
+        "y": 2315,
+        "z": 1
+      },
+      "sources": [
+        {
+          "label": "NASA, Webb's First Deep Field (NIRCam image)",
+          "url": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image"
+        },
+        {
+          "label": "ESA/Webb, Webb's First Deep Field (NIRCam image)",
+          "url": "https://esawebb.org/images/weic2209a/"
+        },
+        {
+          "label": "NASA, Webb launch",
+          "url": "https://science.nasa.gov/mission/webb/launch/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-27",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+      }
+    },
+    {
+      "id": "star",
+      "title": "A star in the way",
+      "body": "The objects with long, bright spikes are stars, far in front of the galaxies. The spikes come from Webb's mirror and the struts that hold its secondary mirror, not from the stars.",
+      "viewport": {
+        "x": 1953,
+        "y": 1772,
+        "z": 2.9
+      },
+      "sources": [
+        {
+          "label": "NASA, Webb's First Deep Field (NIRCam image)",
+          "url": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image"
+        },
+        {
+          "label": "NASA, Webb's diffraction spikes",
+          "url": "https://science.nasa.gov/asset/webb/webbs-diffraction-spikes/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-27",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+      }
+    },
+    {
+      "id": "cluster",
+      "title": "The cluster",
+      "body": "The large pale galaxy and many of the smaller ones around it belong to the cluster SMACS 0723. Their light traveled for more than 4 billion years to reach Webb.",
+      "viewport": {
+        "x": 2350,
+        "y": 2380,
+        "z": 3.5
+      },
+      "sources": [
+        {
+          "label": "ESA/Webb, Webb's First Deep Field (NIRCam image)",
+          "url": "https://esawebb.org/images/weic2209a/"
+        },
+        {
+          "label": "NASA, Webb's First Deep Field (NIRCam image)",
+          "url": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image"
+        },
+        {
+          "label": "Mahler et al., cluster members and lens model (arXiv 2207.07101)",
+          "url": "https://arxiv.org/abs/2207.07101"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-27",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+      }
+    },
+    {
+      "id": "arc",
+      "title": "One galaxy, seen twice",
+      "body": "The cluster's gravity bends light from galaxies far behind it. This long arc shows one galaxy twice, mirrored: look for its two bright cores.",
+      "viewport": {
+        "x": 2960,
+        "y": 2080,
+        "z": 5.2
+      },
+      "marker": {
+        "x": 3057,
+        "y": 2149,
+        "r": 250
+      },
+      "sources": [
+        {
+          "label": "ESA/Webb, Webb's First Deep Field (NIRCam image)",
+          "url": "https://esawebb.org/images/weic2209a/"
+        },
+        {
+          "label": "Pascale et al., lensed images 4.1 and 4.2 (arXiv 2207.07102)",
+          "url": "https://arxiv.org/abs/2207.07102"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-27",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+      }
+    },
+    {
+      "id": "distant",
+      "title": "A small red smudge",
+      "body": "This small red smudge is a galaxy whose light traveled for more than 13 billion years. The picture alone cannot tell us that: Webb's NIRSpec instrument measured it by splitting the light into a spectrum.",
+      "viewport": {
+        "x": 1060,
+        "y": 2467,
+        "z": 18
+      },
+      "marker": {
+        "x": 1060,
+        "y": 2467,
+        "r": 14
+      },
+      "sources": [
+        {
+          "label": "Carnall et al., galaxy 4590 at redshift 8.498 (arXiv 2207.08778)",
+          "url": "https://arxiv.org/abs/2207.08778"
+        },
+        {
+          "label": "NASA, Webb's First Deep Field (NIRSpec spectrum)",
+          "url": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nirspec-emission-spectrum"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-27",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+      }
+    },
+    {
+      "id": "back-out",
+      "title": "Back out",
+      "body": "The light of these galaxies set out billions of years before anyone counted years. Webb caught it in June 2022.",
+      "viewport": {
+        "x": 2268,
+        "y": 2315,
+        "z": 1
+      },
+      "sources": [
+        {
+          "label": "NASA, Webb's First Deep Field (NIRCam image)",
+          "url": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image"
+        },
+        {
+          "label": "ESA/Webb, Webb's First Deep Field (NIRCam image)",
+          "url": "https://esawebb.org/images/weic2209a/"
+        }
+      ],
+      "validation": {
+        "status": "approved",
+        "date": "2026-12-27",
+        "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+      }
+    }
+  ],
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-27",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+  },
+  "mock": false
+}

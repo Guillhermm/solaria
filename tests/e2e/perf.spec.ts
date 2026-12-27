@@ -26,7 +26,8 @@ const ready = async (page: Page) => {
 };
 
 test("every viewer page draws with the canvas drawer and keeps 500 tiles", async ({ page }) => {
-  test.slow();
+  // About 0.8 s a page alone on an M1; the budget grows with the content.
+  test.setTimeout(pages.length * 3_000);
   for (const path of pages) {
     await page.goto(path);
     await ready(page);

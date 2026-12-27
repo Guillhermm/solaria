@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import HomeHero from "@/components/home/HomeHero";
 import InstrumentKey from "@/components/home/InstrumentKey";
 import JourneyIndex, { type JourneyEntry } from "@/components/home/JourneyIndex";
+import NewYearBand from "@/components/home/NewYearBand";
 import RomanBand from "@/components/home/RomanBand";
 import WeeklyDetail from "@/components/home/WeeklyDetail";
 import { HERO_SLUG, homeOrder, isNew, listedOnHome } from "@/content/journey";
@@ -9,6 +10,7 @@ import { getContent } from "@/content/load";
 import { resolveTileBase } from "@/content/tiles";
 import { orderJourneys } from "@/kiosk/kiosk";
 import { aimableStops, lensField } from "@/home/lens";
+import { newYearImage } from "@/home/new-year";
 import { homeCard } from "@/seo/home-card";
 import { ROMAN_JOURNEY_SLUGS, romanIsNew, romanRows } from "@/roman/roman";
 import JsonLd from "@/seo/JsonLd";
@@ -64,6 +66,7 @@ const Home = () => {
       ) : (
         <h1 className={styles.plainTitle}>Fly into one giant image.</h1>
       )}
+      <NewYearBand image={newYearImage(getContent(), today)} tileBaseUrl={tileBaseUrl} />
       <RomanBand rows={romanRows(getContent())} tileBaseUrl={tileBaseUrl} isNew={romanIsNew(getContent(), today)} />
       <JourneyIndex entries={indexed} tileBaseUrl={tileBaseUrl} />
       {weekly && <WeeklyDetail card={weekly} tileBaseUrl={tileBaseUrl} />}

@@ -1,0 +1,147 @@
+{
+  "id": "smacs-0723-webb-2022",
+  "sourceId": "smacs-0723-webb-2022",
+  "title": "SMACS 0723, Webb 2022 (NIRCam)",
+  "target": {
+    "value": {
+      "name": "SMACS 0723",
+      "type": "galaxy cluster"
+    },
+    "source": "https://esawebb.org/images/weic2209a/",
+    "status": "verified"
+  },
+  "observatory": {
+    "value": "Webb",
+    "source": "https://esawebb.org/images/weic2209a/",
+    "status": "verified"
+  },
+  "instruments": {
+    "value": [
+      "Near-Infrared Camera (NIRCam)"
+    ],
+    "source": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image",
+    "status": "verified"
+  },
+  "bands": {
+    "value": [
+      {
+        "id": "F090W"
+      },
+      {
+        "id": "F150W"
+      },
+      {
+        "id": "F200W"
+      },
+      {
+        "id": "F277W"
+      },
+      {
+        "id": "F356W"
+      },
+      {
+        "id": "F444W"
+      }
+    ],
+    "source": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image",
+    "status": "verified"
+  },
+  "colorMapping": {
+    "value": {
+      "kind": "per-band",
+      "entries": [
+        {
+          "bandId": "F090W",
+          "color": "blue"
+        },
+        {
+          "bandId": "F150W",
+          "color": "blue"
+        },
+        {
+          "bandId": "F200W",
+          "color": "green"
+        },
+        {
+          "bandId": "F277W",
+          "color": "green"
+        },
+        {
+          "bandId": "F356W",
+          "color": "orange"
+        },
+        {
+          "bandId": "F444W",
+          "color": "red"
+        }
+      ]
+    },
+    "source": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image",
+    "status": "verified"
+  },
+  "releasedAt": {
+    "value": "2022-07-12",
+    "source": "https://esawebb.org/images/weic2209a/",
+    "status": "verified"
+  },
+  "productType": {
+    "value": "mosaic",
+    "source": "docs/science/smacs-0723.md",
+    "status": "supported"
+  },
+  "observedAt": {
+    "value": {
+      "start": "2022-06-07",
+      "end": "2022-06-07"
+    },
+    "source": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image",
+    "status": "verified"
+  },
+  "pixelScale": {
+    "value": {
+      "value": 0.03,
+      "unit": "arcsec/px"
+    },
+    "source": "docs/science/smacs-0723.md",
+    "status": "verified"
+  },
+  "fieldOfView": {
+    "value": "2.27 x 2.31 arcmin",
+    "source": "https://esawebb.org/images/weic2209a/",
+    "status": "verified"
+  },
+  "orientation": {
+    "value": "North is 35.0 degrees left of vertical",
+    "source": "https://esawebb.org/images/weic2209a/",
+    "status": "verified"
+  },
+  "caveats": [
+    "Colors are assigned, not seen by eye: six near-infrared filters, from blue for the shortest wavelengths to red for the longest.",
+    "Times are how long the light traveled. They are not today's distances, because the universe expanded on the way.",
+    "The long spikes around bright stars come from Webb's mirror and the struts that hold its secondary mirror, not from the stars."
+  ],
+  "maxPixelRatio": 4,
+  "tiles": {
+    "format": "jpg",
+    "tileSize": 256,
+    "overlap": 0,
+    "width": 4537,
+    "height": 4630,
+    "minLevel": 0,
+    "maxLevel": 6,
+    "thumbnail": {
+      "width": 502,
+      "height": 512
+    },
+    "preview": {
+      "width": 2007,
+      "height": 2048
+    }
+  },
+  "validation": {
+    "status": "approved",
+    "date": "2026-12-27",
+    "notes": "Accepted with caveats by science review (reviewer, mathematician, physicist); fixes applied. docs/science/smacs-0723.md, Validation."
+  },
+  "mock": false
+}

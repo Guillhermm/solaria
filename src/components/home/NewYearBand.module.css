@@ -1,0 +1,114 @@
+/* The New Year band on Home (design.md 17): the page's ground under the hero's hairline, type as in the
+   Roman band. Phone: a square image beside the heading, the line and link under both. */
+
+.band {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-6) var(--gutter);
+}
+
+/* A fixed box, so the lazy image never shifts the page. */
+.frame {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  overflow: hidden;
+  background: var(--viewer-canvas);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Phone: head and body are cells of the band's grid. */
+.text {
+  display: contents;
+}
+
+.body {
+  grid-column: 1 / -1;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.heading {
+  margin: var(--space-2) 0 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+.all {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--target);
+  /* The focus ring (2px, 2px off) clears the line above. */
+  margin-top: var(--space-1);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.all:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.all svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+@media (min-width: 48rem) {
+  .band {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .frame {
+    width: 16rem;
+    height: 10rem;
+  }
+
+  .text {
+    display: block;
+  }
+
+  .body {
+    margin-top: var(--space-3);
+  }
+
+  .lede {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Kiosk (K7), as in the Roman band: scrolled to the band's end, the link stays clear of the fixed
+   "Touch to explore" chip (3.5rem, 0.75rem off the foot). */
+:global(:root[data-kiosk]) .band {
+  padding-block-end: calc(3.5rem + 0.75rem + var(--space-6));
+}
