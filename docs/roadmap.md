@@ -29,7 +29,7 @@ Sprints run back to back. Each one ends with a short report, and the next starts
 | 14 | Jupiter Journey and Timeline mode | J-05 | done |
 | 15 | Rondônia Journey, forest and fire, linked to Prime Radiant | J-02, F-10 | done |
 | 16 | Roman's first images: Carina Journey, Hubble frame, `/roman/` page | J-07, F-12, L-09 | done |
-| 17 | New Year special: Webb's First Deep Field Journey, seasonal band on Home | J-04 | done |
+| 17 | New Year special: Webb's First Deep Field Journey | J-04 | done |
 
 Deferred on 2026-11-17, not needed for now: sky coordinates in search (F-09)
 and offline support (F-08).
@@ -165,7 +165,7 @@ C-05 waited for R2, which now exists: the Webb frame is about 2,566 tiles and 11
 | J-01 | Moon Journey: the Apollo 11 landing site from LRO's Narrow Angle Camera, from Mare Tranquillitatis down to the lander and the astronauts' tracks; a Compare of the same site under different sunlight if the science review finds a matching pair. Built with the 22 Jan 2011 orthophoto as the pair, sun from opposite sides (`docs/science/moon-apollo-11.md`) | done |
 | J-02 | Earth Journey: deforestation and fire in central Rondônia, Brazil. Built as a Timeline of four maps on one grid from NASA GIBS (Landsat Global WELD annual composites for 1986 and 2000, HLS Sentinel-2 days on 28 Jul and 6 Sep 2024), a 1986 and 2024 Compare, and a smoke stop linked to the same box in Prime Radiant (`docs/science/rondonia.md`); its tiles reach R2 when the sync workflow is run | done |
 | J-03 | Moon south pole Journey: a permanently shadowed crater seen by LROC NAC (dark) and by ShadowCam (inside the shadow), as a Compare; sources and terms not yet checked | planned |
-| J-04 | Deep field Journey: Webb's First Deep Field (galaxy cluster SMACS 0723, NIRCam), six stops (`docs/science/smacs-0723.md`), moved ahead of J-03 for the New Year, with a band on Home for five years since Webb's launch, on builds from 2026-12-27 to 2027-01-10 (`docs/design.md` section 17); its tiles reach R2 when the sync workflow is run | done |
+| J-04 | Deep field Journey: Webb's First Deep Field (galaxy cluster SMACS 0723, NIRCam), six stops (`docs/science/smacs-0723.md`), moved ahead of J-03 for the New Year; its band on Home was removed on 2026-12-27, since the Journeys list already leads with it; its tiles reach R2 when the sync workflow is run | done |
 | J-09 | Compare the deep field with Hubble's RELICS color image, in the Pillars pattern; needs registration and its own science review (`docs/science/smacs-0723.md`) | planned |
 | J-05 | Jupiter Journey: the Great Red Spot shrinking across years in Hubble's OPAL (Outer Planets Atmospheres Legacy) maps, as a Compare across dates. Built as ten maps from 2015 to 2025 rolled to put the spot at the center, in a new Timeline mode, with a 2015 and 2025 Compare (`docs/science/jupiter-grs.md`); its tiles reach R2 when the sync workflow is run | done |
 | J-07 | Carina Nebula complex Journey from Roman's Wide Field Instrument (1.3 Gpx print TIFF, cut by the native libvips path), seven stops (`docs/science/carina.md`); its tiles reach R2 when the sync workflow is run | done |
