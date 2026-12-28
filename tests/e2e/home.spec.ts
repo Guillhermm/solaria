@@ -195,15 +195,6 @@ test.describe("desktop", () => {
     await expect(second.locator("img")).toHaveAttribute("src", new RegExp(`/${sun.stops[0].band}/thumbnail\\.jpg$`));
     await expect(second).toContainText("4 096 × 4 096 px");
     await expect(second.getByRole("link", { name: `Begin ${sun.title}` })).toHaveAttribute("href", "/sun/");
-    // A square thumbnail is contained in the wide slot, whole.
-    const sunShape = await second.locator("img").evaluate((el) => {
-      const img = el as HTMLImageElement;
-      const box = img.getBoundingClientRect();
-      const frame = img.parentElement!.getBoundingClientRect();
-      return { drawn: box.width / box.height, file: img.naturalWidth / img.naturalHeight, inside: box.top >= frame.top - 0.5 && box.bottom <= frame.bottom + 0.5 };
-    });
-    expect(sunShape.drawn).toBeCloseTo(sunShape.file, 1);
-    expect(sunShape.inside).toBe(true);
     const row = rowOf(journey.title);
     await expect(row.getByRole("heading", { level: 3 })).toHaveText(journey.title);
     await expect(row).toContainText(journey.summary);
@@ -212,13 +203,6 @@ test.describe("desktop", () => {
     await expect(row.getByRole("link", { name: `Begin ${journey.title}` })).toHaveAttribute("href", "/andromeda/");
     await expect(index.getByRole("heading", { name: "More journeys will appear here" })).toHaveCount(0);
     await expect(index.getByText(/Planned/)).toHaveCount(0);
-    // design.md 6.4: the thumbnail keeps its true shape inside the slot.
-    const shape = await row.locator("img").evaluate((el) => {
-      const img = el as HTMLImageElement;
-      const box = img.getBoundingClientRect();
-      return { drawn: box.width / box.height, file: img.naturalWidth / img.naturalHeight };
-    });
-    expect(shape.drawn).toBeCloseTo(shape.file, 1);
   });
 
   test("the unlabeled comparison slider and the unvalidated gallery stay gone", async ({ page }) => {
@@ -261,6 +245,81 @@ test.describe("phone", () => {
 });
 
 test.describe("Journey cards", () => {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+    // design.md 6.4 and D15: the slot is 10.5 by 4 everywhere, and every image covers it undistorted.
+    test(`every image covers its slot at its true proportions (${viewport.width})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      if (viewport.width < 768) expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      const rows = page.getByRole("region", { name: "Journeys" }).getByRole("listitem");
+      const count = await rows.count();
+      expect(count).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        const row = rows.nth(i);
+        const img = row.locator("img");
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)).toBe(true);
+        const shape = await img.evaluate((el) => {
+          const file = el as HTMLImageElement;
+          const box = file.getBoundingClientRect();
+          const slot = file.parentElement!;
+          const f = slot.getBoundingClientRect();
+          const edge = slot.clientLeft;
+          return {
+            fit: getComputedStyle(file).objectFit,
+            covers: box.left <= f.left + edge + 0.5 && box.top <= f.top + edge + 0.5 && box.right >= f.right - edge - 0.5 && box.bottom >= f.bottom - edge - 0.5,
+            slot: f.width / f.height,
+            width: f.width,
+          };
+        });
+        expect(shape.fit).toBe("cover");
+        expect(shape.covers).toBe(true);
+        expect(shape.slot).toBeCloseTo(10.5 / 4, 1);
+        if (viewport.width >= 768) expect(shape.width).toBeCloseTo(168, 0);
+        else {
+          // The frame, the text, the size and Begin share both edges with the row.
+          const edges = await row.evaluate((el) => {
+            const parts = [el, el.querySelector("img")!.parentElement!, el.querySelector("h3")!.parentElement!, el.querySelector(":scope > p")!, el.querySelector(":scope > a")!];
+            return parts.map((p) => [Math.round(p.getBoundingClientRect().left), Math.round(p.getBoundingClientRect().right)].join());
+          });
+          expect(new Set(edges)).toEqual(new Set([`16,${viewport.width - 16}`]));
+          // The number is flush in the frame's top left corner and takes no room of its own.
+          const n = (await row.locator("> span").first().boundingBox())!;
+          const f = (await img.locator("..").boundingBox())!;
+          expect(n.x).toBeCloseTo(f.x, 1);
+          expect(n.y).toBeCloseTo(f.y, 1);
+          expect(n.height).toBeLessThan(f.height / 2);
+        }
+      }
+    });
+  }
+
+  test("the number's tag looks the same in both themes", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const looks: string[] = [];
+    for (const colorScheme of ["dark", "light"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      const tag = page.getByRole("region", { name: "Journeys" }).getByRole("listitem").first().locator("> span").first();
+      looks.push(await tag.evaluate((el) => `${getComputedStyle(el).color} on ${getComputedStyle(el).backgroundColor}`));
+    }
+    expect(looks).toEqual(["rgb(255, 255, 255) on rgb(7, 9, 13)", "rgb(255, 255, 255) on rgb(7, 9, 13)"]);
+  });
+
+  for (const [name, viewport, deviceScaleFactor, file] of [
+    ["a phone at 3x", { width: 390, height: 844 }, 3, "preview"],
+    ["a 1x desktop", { width: 1440, height: 900 }, 1, "thumbnail"],
+  ] as const) {
+    test(`${name} loads ${file}.jpg for the frames`, async ({ browser, baseURL }) => {
+      const page = await browser.newPage({ viewport, deviceScaleFactor, baseURL });
+      await page.goto("/");
+      const img = page.getByRole("region", { name: "Journeys" }).getByRole("listitem").first().locator("img");
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).currentSrc)).toMatch(new RegExp(`/${file}\\.jpg$`));
+      await page.close();
+    });
+  }
+
   for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1016, height: 800 }, { width: 1440, height: 900 }]) {
     test(`Begin spans the content below 48rem and keeps its size from there (${viewport.width})`, async ({ page }) => {
       await page.setViewportSize(viewport);

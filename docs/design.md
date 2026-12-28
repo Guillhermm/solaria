@@ -141,8 +141,8 @@ No separate "tools" pages. Removing them is the main structural change.
   share one grid: number, frame thumbnail, title with status meta, source, size in
   pixels, action. The filter (All, Ready, Planned) shows counts; past 12 entries the list
   pages 12 at a time, and "Showing n of m" sits under it.
-- The frame thumbnail follows the aspect-ratio rule (6.4): a slot of 10.5 by 4rem with the
-  image contained at its true proportions. An image not yet tiled shows a hatched box at
+- The frame thumbnail is a slot of 10.5 by 4rem that the image covers, never distorted (6.4,
+  D15). An image not yet tiled shows a hatched box at
   its true proportions when its size is verified, and a full hatched slot with
   "Not yet tiled" when it is not. A size is shown only when `docs/science/sources.md`
   verifies it; otherwise the row reads "Size to be checked".
@@ -152,7 +152,7 @@ No separate "tools" pages. Removing them is the main structural change.
 
 ```
 +---------------------------+
-| SOLARIA              [=]  |
+| <> SOLARIA   [o] [*] [=]  |  Search, theme, menu (7.5)
 |                           |
 |   (live image, drifting)  |
 |                           |
@@ -161,10 +161,20 @@ No separate "tools" pages. Removing them is the main structural change.
 | [ Begin at stop 01 -> ]   |  full width, 3rem tall
 +---------------------------+
 | Journeys   [All|Ready|..] |
-| 01 [frame] Andromeda      |  one row per journey,
-| 02 [frame] Pillars ...    |  meta on a second line
+| +-----------------------+ |  the frame spans the content,
+| |01| image              | |  10.5 to 4; the number is a
+| |--+                    | |  tag flush in its corner
+| +-----------------------+ |
+| Andromeda                 |  title, summary, meta
+| 42 208 x 9 870 px         |
+| [ Begin ->              ] |
 +---------------------------+
 ```
+
+Below 48rem a Journey row is one column (frame, text, size, Begin), all on the content's two
+edges. The number is a tag flush in the frame's top left corner, over its border, white on
+`--viewer-canvas` in both themes, so it takes no width from the text. It is rounded at the
+frame's corner and at the opposite one; forced colors give it a 1px border.
 
 On the phone the loupe is not shown on Home (no hover, and the strip is too short to
 aim); tapping a stop opens the Journey at that stop.
@@ -546,7 +556,9 @@ r = width / height of the image file:
 - Markers keep a fixed screen size on any overview. A number tag flips to the other side
   of its marker when it would leave the overview.
 - Rulers on the viewer label image pixels on both axes for every image.
-- Journeys index thumbnails: a fixed slot with the image contained at true proportions.
+- Journeys index thumbnails: a slot of 10.5 to 4 that the image covers (cropped, never
+  stretched): 10.5 by 4rem from 48rem up, the content's width below. The crop is centered, or
+  taken inside the footprint (15.5, D15). `srcset` offers `thumbnail.jpg` and `preview.jpg`.
 - The loupe stays square; its view box on the overview is square in image pixels.
 - Mockup `C-Journey-Story-tall` shows the tall case with the Webb Pillars of Creation
   frame, 8 423 by 14 589 px (r = 0.58), as a labeled placeholder.
@@ -672,12 +684,20 @@ of Sprint 14.
 
 - The header of Home and About is sticky (`--header-h`, 3.5rem, on `--ground`), so the way
   back stays on screen.
-- The nav holds Search, Journeys, "Nancy Grace Roman's Collection" (`/roman/`), About and the
-  theme switch. Search and the theme switch stay put; the three links share one row that, below
-  40rem, scrolls sideways inside the header under a 1rem fade at its end (a focused link
-  scrolls into view), so the page never widens. From 40rem to 64rem the collection's name takes
-  two lines; from 64rem one. Below 30rem the links keep their 2.75rem height but lose padding,
-  the gaps and some tracking, so more of the row shows. Kiosk keeps its 3.5rem targets.
+- From 48rem up the nav holds Search, Journeys, "Nancy Grace Roman's Collection" (`/roman/`),
+  About and the theme switch in one row. Up to 64rem the collection's name takes two lines;
+  from 64rem one.
+- Below 48rem the header shows icons only: Search, the theme switch and Menu (Lucide `menu`,
+  `x` while open), each a `--target` square, the last glyph ending on the gutter. Menu opens
+  the three links as a panel under the header, full width on `--ground`, one `--target` row
+  each; it scrolls when the screen is shorter than it. It fades and moves 0.25rem (`--dur-base`
+  in, `--dur-fast` out; instant under reduced motion). The current page (Roman, About) has
+  `aria-current="page"`, a 2px `--accent` bar at the left and weight 600.
+- The menu is a disclosure (`aria-expanded`, `aria-controls`), not a `role="menu"`; closed, its
+  links take no focus. Escape closes it and returns focus to the button. A press outside, focus
+  leaving it or the browser's Back only closes it. Journeys closes it and focus lands on the
+  heading; Roman and About close it and focus the button; a modified click leaves it open.
+- Kiosk: 3.5rem targets 0.5rem apart, the panel's rows included, and no theme switch.
 - Journeys (`/#journeys`) and the footer's About anchors (`#credits`, `#accessibility`) land
   their heading `--anchor-gap` (1.5rem) below the header: `scroll-margin-top` is built from
   `--anchor-offset`, less the section's top padding where the target is a section.
@@ -1421,10 +1441,11 @@ descriptions, stop bodies and credits, all from validated data.
 - **D14, Compare shows each image only inside its footprint.** The reference is cut to its
   own footprint in every layout (left of the divider in Wipe), as the moving image already
   was, so the black frame of an orthorectified image never shows past the overlap.
-- **D15, a framed image's thumbnail covers its Journey slot.** In the Journeys index an image
-  with a footprint shows the largest crop of the slot's shape inside that footprint, centered
-  on it, so a tall orthorectified strip fills the slot. Any other image keeps its true shape
-  (6.4).
+- **D15, every image covers its Journey slot.** In the Journeys index an image with a
+  footprint shows the largest crop of the slot's shape inside that footprint, centered on it,
+  so a tall orthorectified strip fills the slot without its black frame. Any other image covers
+  the slot from its center (6.4). One exception: Hubble's 2014 Pillars sit at 25% of the height,
+  because a centered crop cuts off their tops.
 - **D16, a stop's reticle clears the overlays.** When a stop's reticle (with its ticks) or
   its chip would come within 1rem of the top bar or the overview card, Story frames the stop
   off its center by the smallest pan that clears it, on a grid of 8 screen pixels. The pan

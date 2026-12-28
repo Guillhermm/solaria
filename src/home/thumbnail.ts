@@ -50,3 +50,8 @@ export const coverCrop = (footprint: Point[][] | undefined, image: Size, aspect:
   const width = Math.floor(lo * aspect);
   return { x: Math.round(cx - width / 2), y: Math.round(cy - height / 2), width, height };
 };
+
+// How many times wider than its slot a thumbnail that covers it is drawn (for `sizes`): the crop's
+// share of the image, or, without a crop, the overhang of an image wider than the slot.
+export const coverScale = (image: Size, crop: Crop | null, aspect: number) =>
+  crop ? image.width / crop.width : Math.max(1, image.width / image.height / aspect);

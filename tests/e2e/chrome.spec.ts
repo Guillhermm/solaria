@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { readContent } from "./content";
+import { mainNav, openMenu } from "./nav";
 
 const source = JSON.parse(readFileSync("data/sources/andromeda-phat-phast-2025.json", "utf8"));
 
@@ -60,18 +61,23 @@ test("the footer links About, credits and accessibility, and says which links le
   await expect(page.getByRole("contentinfo")).toContainText("Solaria is an independent project. It is not endorsed by NASA or ESA.");
 });
 
-test("the header links the Journeys index and About", async ({ page }) => {
-  await page.goto("/about/");
-  const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about/");
-  await nav.getByRole("link", { name: "Journeys" }).click();
-  await expect(page).toHaveURL(/\/#journeys$/);
-  await expect(page.getByRole("heading", { name: "Journeys", level: 2 })).toBeInViewport();
-});
+for (const width of [1280, 390]) {
+  test(`the header links the Journeys index and About at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/about/");
+    await openMenu(page);
+    const nav = mainNav(page);
+    await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about/");
+    await nav.getByRole("link", { name: "Journeys" }).click();
+    await expect(page).toHaveURL(/\/#journeys$/);
+    await expect(page.getByRole("heading", { name: "Journeys", level: 2 })).toBeInViewport();
+  });
+}
 
 test("header and footer controls meet the 2.75rem target and fit a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await openMenu(page);
   // The search dialog's own buttons are measured with it open (search.spec.ts).
   const targets = page.locator("header a:visible, header button:visible, footer a");
   for (const target of await targets.all()) {
@@ -107,7 +113,8 @@ for (const width of [1440, 390]) {
         wordmark: box(q("header a"))[0],
         heroTitle: box(q("h1"))[0],
         journeysTitle: box(q("#journeys-title"))[0],
-        toggle: box(q("header nav > button:last-child"))[1],
+        last: box([...document.querySelectorAll("header nav > button")].filter((b) => b.getBoundingClientRect().width > 0).at(-1)!)[1],
+        glyph: box([...document.querySelectorAll("header nav > button > svg")].filter((g) => g.getBoundingClientRect().width > 0).at(-1)!)[1],
         begin: box(q("#journeys a[aria-label^=Begin]"))[1],
       };
     });
@@ -115,7 +122,8 @@ for (const width of [1440, 390]) {
     expect(edges.wordmark).toBe(edges.header[0]);
     expect(edges.heroTitle).toBe(edges.header[0]);
     expect(edges.journeysTitle).toBe(edges.header[0]);
-    expect(edges.toggle).toBe(edges.header[1]);
+    // On a phone the last glyph ends on the edge, and its target reaches past it.
+    expect(width < 768 ? edges.glyph : edges.last).toBe(edges.header[1]);
     expect(edges.begin).toBe(edges.header[1]);
   });
 }

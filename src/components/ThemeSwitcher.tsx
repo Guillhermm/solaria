@@ -5,7 +5,7 @@ import { useKiosk } from "@/kiosk/useKiosk";
 import { useTheme } from "@/theme/useTheme";
 import styles from "./ThemeSwitcher.module.css";
 
-const ThemeSwitcher = () => {
+const ThemeSwitcher = ({ className }: { className?: string }) => {
   const [theme, toggle] = useTheme();
   const kiosk = useKiosk();
   const next = theme === "light" ? "dark" : "light";
@@ -15,7 +15,7 @@ const ThemeSwitcher = () => {
   return (
     <button
       type="button"
-      className={styles.toggle}
+      className={className ? `${styles.toggle} ${className}` : styles.toggle}
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
     >

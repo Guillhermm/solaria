@@ -39,115 +39,188 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  min-width: 0;
-}
-
-.nav > :not(.links) {
-  flex: none;
-}
-
-/* The links row. The Roman collection's full name is long: below 40rem the row scrolls sideways
-   under a soft fade at its end, from 40rem to 64rem the name takes two lines, from 64rem one. A
-   focused link scrolls itself into view; the block padding keeps its focus ring in the scroller. */
-.links {
-  display: flex;
-  align-items: center;
-  gap: inherit;
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding-block: 0.25rem;
-  margin-block: -0.25rem;
-  white-space: nowrap;
-}
-
-.links::-webkit-scrollbar {
-  display: none;
-}
-
-.links > a {
-  flex: none;
-}
-
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-  .long {
-    max-inline-size: 13rem;
-    white-space: normal;
-    line-height: 1.25;
-  }
-}
-
-@media (max-width: 39.99rem) {
-  .links {
-    mask-image: linear-gradient(to left, transparent, #000 1rem);
-    padding-inline-end: 1rem;
-  }
-}
-
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target);
-  padding-inline: var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--text-2);
-  border-radius: var(--radius-control);
-}
-
-/* Search joined the nav (design.md 15.2, Q4): on a phone the links give up a little padding so
-   the row fits before the web fonts load, with no shift when they do. */
-@media (max-width: 47.99rem) {
-  .nav a {
-    padding-inline: var(--space-2);
-  }
-}
-
-/* Below 30rem the row tightens once more (each link keeps its 2.75rem height and well over
-   24 px of width, WCAG 2.5.8), so more of the scrolling links row shows on a 375 px phone. */
-@media (max-width: 29.99rem) {
-  .wordmark {
-    gap: var(--space-2);
-    letter-spacing: 0.2em;
-  }
-
-  .nav {
-    gap: 0;
-  }
-
-  .nav a {
-    padding-inline: var(--space-1);
-    letter-spacing: 0.04em;
-  }
 }
 
 .nav a:hover {
   color: var(--accent);
 }
 
+/* Not on touch, where the hover would stick after a tap. */
+@media (hover: hover) {
+  .menu:hover {
+    color: var(--accent);
+  }
+}
+
+.menu {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.menu svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* From 48rem up: the links in a row. The Roman collection's full name is long, so it takes two
+   lines up to 64rem. */
+@media (min-width: 48rem) {
+  .menu,
+  .nav > .phoneOnly {
+    display: none;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    white-space: nowrap;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-2);
+    border-radius: var(--radius-control);
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .links .long {
+    max-inline-size: 13rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
+/* Below 48rem: icons only, and the links are the panel under the header that Menu opens. */
+@media (max-width: 47.99rem) {
+  .nav {
+    gap: 0;
+    /* The last glyph, not its target, ends on the gutter; the target stops at the screen's edge. */
+    margin-inline-end: max((var(--icon) - var(--target)) / 2, -1 * var(--gutter));
+  }
+
+  .nav > .wideOnly {
+    display: none;
+  }
+
+  /* Inside its box: the target reaches past the gutter, where an outer ring would be cut off. */
+  .menu:focus-visible,
+  .links a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .links {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--header-h));
+    padding-block: var(--space-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ground);
+    border-bottom: 1px solid var(--hairline);
+    /* Hidden, so its links take no focus; the visibility holds until the fade has ended. */
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity var(--dur-fast) var(--ease-exit),
+      translate var(--dur-fast) var(--ease-exit),
+      visibility var(--dur-fast);
+  }
+
+  .links[data-open] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+    /* Visible at once, so a quick Tab finds the links. */
+    transition:
+      opacity var(--dur-base) var(--ease-standard),
+      translate var(--dur-base) var(--ease-standard);
+  }
+
+  .links a {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: max(var(--gutter), env(safe-area-inset-left, 0rem)) max(var(--gutter), env(safe-area-inset-right, 0rem));
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .links a[aria-current] {
+    font-weight: 600;
+  }
+
+  .links a[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--accent);
+  }
+}
+
+@media (max-width: 47.99rem) and (prefers-reduced-motion: reduce) {
+  .links,
+  .links[data-open] {
+    transition-duration: 0s;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .wordmark {
+    gap: var(--space-2);
+    letter-spacing: 0.2em;
+  }
+}
+
 .wordmark:hover .mark {
   border-color: var(--accent);
 }
-
 
 @media (forced-colors: active) {
   .mark {
     border-color: CanvasText;
   }
+
+  .links a[aria-current]::before {
+    background: Highlight;
+  }
 }
 
-/* Kiosk (design.md 14.3, K9): 0.5rem between targets. */
+/* Kiosk (design.md 14.3, K9): 0.5rem between targets, the panel's rows included. */
 :global(:root[data-kiosk]) .header,
-:global(:root[data-kiosk]) .nav {
+:global(:root[data-kiosk]) .nav,
+:global(:root[data-kiosk]) .links {
   gap: var(--space-2);
 }
 
-/* A short link (Roman, About) keeps the kiosk's 3.5rem target on a tightened phone row. */
-:global(:root[data-kiosk]) .nav a {
-  justify-content: center;
-  min-width: var(--target);
+/* A short link (About) keeps the kiosk's 3.5rem target. */
+@media (min-width: 48rem) {
+  :global(:root[data-kiosk]) .links a {
+    justify-content: center;
+    min-width: var(--target);
+  }
 }

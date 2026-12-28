@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { homeJourneys } from "./content";
+import { mainNav, openMenu } from "./nav";
 import { newJourney } from "../../src/content/journey";
 import { isRomanJourney, ROMAN_JOURNEY_SLUGS, ROMAN_TARGETS } from "../../src/roman/roman";
 import { buildDate } from "../../src/weekly/pick";
@@ -61,9 +62,10 @@ test.describe("ways into /roman", () => {
     test(`the header links /roman, at ${name} width`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto("/about/");
-      // The long name never widens the page: on a phone the links row scrolls inside the header.
+      // The long name never widens the page: on a phone it is in the menu.
+      await openMenu(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Nancy Grace Roman’s Collection", exact: true }).click();
+      await mainNav(page).getByRole("link", { name: "Nancy Grace Roman’s Collection", exact: true }).click();
       await expect(page).toHaveURL(/\/roman\/$/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Roman’s first images");
     });

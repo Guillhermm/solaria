@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { mainNav, openMenu } from "./nav";
 
 // The clear space between the sticky header's bottom edge and a heading reached by an anchor
 // (--anchor-gap, 1.5rem).
@@ -49,7 +50,10 @@ const expectBelowHeader = async (page: Page, heading: Locator) => {
   expect(await page.evaluate(() => scrollY)).toBe(y);
 };
 
-const journeysLink = (page: Page) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journeys" });
+const chooseJourneys = async (page: Page) => {
+  await openMenu(page);
+  await mainNav(page).getByRole("link", { name: "Journeys" }).click();
+};
 const journeysHeading = (page: Page) => page.getByRole("heading", { name: "Journeys", level: 2, exact: true });
 
 for (const { width, height } of [
@@ -61,14 +65,14 @@ for (const { width, height } of [
 
     test("Journeys in the header lands its heading below the header on Home", async ({ page }) => {
       await page.goto("/");
-      await journeysLink(page).click();
+      await chooseJourneys(page);
       await expect(page).toHaveURL(/\/#journeys$/);
       await expectBelowHeader(page, journeysHeading(page));
     });
 
     test("Journeys in the header lands its heading below the header from About", async ({ page }) => {
       await page.goto("/about/");
-      await journeysLink(page).click();
+      await chooseJourneys(page);
       await expect(page).toHaveURL(/\/#journeys$/);
       await expectBelowHeader(page, journeysHeading(page));
     });
@@ -91,7 +95,7 @@ test("the scroll to an anchor animates when motion is allowed, from Home and fro
   for (const start of ["/", "/about/"]) {
     await page.goto(start);
     await recordScroll(page);
-    await journeysLink(page).click();
+    await chooseJourneys(page);
     await expect(page).toHaveURL(/\/#journeys$/);
     await page.waitForTimeout(100);
     const mid = await page.evaluate(() => scrollY);
@@ -108,7 +112,7 @@ test("the scroll to an anchor is instant under reduced motion, from Home and fro
   for (const start of ["/", "/about/"]) {
     await page.goto(start);
     await recordScroll(page);
-    await journeysLink(page).click();
+    await chooseJourneys(page);
     await expect(page).toHaveURL(/\/#journeys$/);
     await settled(page);
     const end = await page.evaluate(() => scrollY);

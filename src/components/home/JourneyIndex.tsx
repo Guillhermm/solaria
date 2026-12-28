@@ -1,8 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { LuArrowRight } from "react-icons/lu";
 import type { ImageManifest, Journey, Source } from "@/content/types";
-import { coverCrop } from "@/home/thumbnail";
+import { coverCrop, coverScale } from "@/home/thumbnail";
 import { journeyModes, stopNumber } from "@/viewer/story";
 import { formatInt } from "@/viewer/view";
 import styles from "./JourneyIndex.module.css";
@@ -15,20 +14,42 @@ export interface JourneyEntry {
   isNew?: boolean; // tagged New on Home, decided at build time
 }
 
-// The thumbnail slot is 10.5 by 4rem (JourneyIndex.module.css).
+// The thumbnail slot's shape: 10.5 by 4rem, or the content's width on a phone (JourneyIndex.module.css).
 const SLOT_ASPECT = 10.5 / 4;
 
-// An image with a black frame around its data (an orthorectified strip) is cropped to cover the
-// slot from inside that data; any other keeps its true shape (design.md 6.4).
-const thumbnailStyle = (image: ImageManifest) => {
-  const crop = coverCrop(image.footprint, image.tiles, SLOT_ASPECT);
-  if (!crop) return undefined;
-  return {
-    width: `${(image.tiles.width / crop.width) * 100}%`,
-    height: `${(image.tiles.height / crop.height) * 100}%`,
-    left: `${(-crop.x / crop.width) * 100}%`,
-    top: `${(-crop.y / crop.height) * 100}%`,
-  };
+// Covering the slot from the image's center would cut off the tops of the pillars.
+const POSITION: Record<string, string> = { "pillars-hubble-2014": "50% 25%" };
+
+// Every image covers the slot (design.md 6.4). One with a black frame around its data (an
+// orthorectified strip) does so from inside that data; any other from its center.
+const Thumbnail = ({ image, base }: { image: ImageManifest; base: string }) => {
+  const { tiles } = image;
+  const crop = coverCrop(image.footprint, tiles, SLOT_ASPECT);
+  const scale = coverScale(tiles, crop, SLOT_ASPECT).toFixed(2);
+  return (
+    // next/image cannot take a hand-made srcset.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      loading="lazy"
+      decoding="async"
+      sizes={`(max-width: 47.99rem) calc((100vw - 2rem) * ${scale}), calc(10.5rem * ${scale})`}
+      srcSet={`${base}/thumbnail.jpg ${tiles.thumbnail.width}w, ${base}/preview.jpg ${tiles.preview.width}w`}
+      src={`${base}/thumbnail.jpg`}
+      width={tiles.thumbnail.width}
+      height={tiles.thumbnail.height}
+      alt=""
+      style={
+        crop
+          ? {
+              width: `${(tiles.width / crop.width) * 100}%`,
+              height: `${(tiles.height / crop.height) * 100}%`,
+              left: `${(-crop.x / crop.width) * 100}%`,
+              top: `${(-crop.y / crop.height) * 100}%`,
+            }
+          : { objectPosition: POSITION[image.id] }
+      }
+    />
+  );
 };
 
 // design.md 5.1: a list, not a card grid, so it holds one entry or forty. Filters and paging
@@ -44,15 +65,7 @@ const JourneyIndex = ({ entries, tileBaseUrl }: { entries: JourneyEntry[]; tileB
           <li key={journey.slug} className={styles.row}>
             <span className={styles.number}>{stopNumber(i)}</span>
             <span className={styles.frame} data-theme="dark">
-              <Image
-                src={`${tileBaseUrl}/${image.id}/thumbnail.jpg`}
-                width={image.tiles.thumbnail.width}
-                height={image.tiles.thumbnail.height}
-                alt=""
-                unoptimized
-                className={thumbnailStyle(image) ? styles.cropped : undefined}
-                style={thumbnailStyle(image)}
-              />
+              <Thumbnail image={image} base={`${tileBaseUrl}/${image.id}`} />
             </span>
             <div className={styles.body}>
               {/* The name is set whole: Chrome's computed name would put a space before a hidden
