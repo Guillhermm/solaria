@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { isNew } from "../../src/content/journey";
 import { buildDate } from "../../src/weekly/pick";
@@ -248,6 +248,13 @@ test.describe("Journey cards", () => {
   for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     // design.md 6.4 and D15: the slot is 10.5 by 4 everywhere, and every image covers it undistorted.
     test(`every image covers its slot at its true proportions (${viewport.width})`, async ({ page }) => {
+      // Not every image's files are in git (.gitignore): where one is missing, as in CI, a tracked
+      // image stands in. The slot's geometry comes from the manifest, not from the file.
+      await page.route(/\/tiles\/[^/]+\/(thumbnail|preview)\.jpg$/, (route) =>
+        existsSync(`public${new URL(route.request().url()).pathname}`)
+          ? route.fallback()
+          : route.fulfill({ path: "public/tiles/andromeda-phat-phast-2025/thumbnail.jpg" }),
+      );
       await page.setViewportSize(viewport);
       await page.goto("/");
       if (viewport.width < 768) expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
